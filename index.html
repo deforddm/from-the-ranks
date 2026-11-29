@@ -5696,7 +5696,7 @@ PK.rider = (x, y, k, fill, lance = false, flip = false, bare = false) => SIL.hor
   PK.plate('roads/empire', 'The long road north-west, wide of Pale, toward Genabaris and a ship', P => {
     let s = PK.sky(P, [[0, '#2e3446'], [.5, '#7a6a72'], [.8, '#d08a62'], [1, '#e8a870']]);
     s += PK.sun(P, 140, 196, 10, '#ffc890', .8) + `<rect y="198" width="660" height="12" fill="${P.lin([[0, '#a07a70'], [1, '#6a5660']])}"/>`; // the sea, far
-    s += PK.ship(P, 110, 204, .32, '#2a2228', '#c8a890') + PK.ship(170, 205, .22, '#2a2228', '#b89880');
+    s += PK.ship(P, 110, 204, .32, '#2a2228', '#c8a890') + PK.ship(P, 170, 205, .22, '#2a2228', '#b89880'); // v13.71.0: the second ship was missing P (a NaN path, caught by play 3)
     s += PK.ridge(214, 10, 71, '#4a3a38', .7) + PK.ridge(236, 16, 72, '#3a2c28', .8);
     s += `<path d="M-10 400 L-10 262 Q200 250 400 256 Q560 262 670 270 L670 400 Z" fill="${P.lin([[0, '#4a3628'], [1, '#1e1610']])}"/>`;
     const road = roadPts(520, 410, 150, 224, -70, 26, 1.4); s += ruts(road, '#c8a070', 2, .35);
@@ -10651,7 +10651,7 @@ function glossHTML(){
 
 /* what's new: shown once after an update (to a player with a save), and again from the version number on the title */
 const NOTES = [
-  ['13.71.0', ['New, and only if you want it: at the start of Book One\'s Chapter 3, as the Fourth comes down to the Worry Gate, a "Look over the city" button opens a slow flight over Darujhistan at night: the lake, the harbour, the districts climbing to Majesty Hill, and Moon\'s Spawn over the water. "Into the city" carries on as before. "Back to the squad", or the phone\'s Back, returns you to the page.', 'It is a trial. If it plays well, other great cities may get one. It needs 3D graphics; on a phone it lowers its own detail to keep smooth. After the first look it also works offline.', 'Nothing in your save changes.']],
+  ['13.71.0', ['New, and only if you want it: at the start of Book One\'s Chapter 3, as the Fourth comes down to the Worry Gate, a "Look over the city" button opens a slow flight over Darujhistan at night: the lake, the harbour, the districts climbing to Majesty Hill, and Moon\'s Spawn over the water. "Into the city" carries on as before. "Back to the squad", or the phone\'s Back, returns you to the page.', 'It is a trial. If it plays well, other great cities may get one. It needs 3D graphics; on a phone it lowers its own detail to keep smooth. After the first look it also works offline.', 'Fixed: replaying a chapter, or switching to another sergeant, without closing the game could hide a one-time choice you had already seen once (Book Two\'s whistle on the wall at Aren).', 'Fixed: the second, smaller ship in Book One\'s "road to the Empire" ending picture was not drawn.', 'Nothing in your save changes.']],
   ['13.70.0', ['Pictures: Book One\'s chapter-end and road pictures are repainted. The horses, mules, wagons and people are proper shapes now, and the cart ruts stop at the hilltop instead of running into the sky. The far marchers, wagons and riders in every book\'s chapter pictures are redrawn the same way.']],
   ['13.69.3', ['Book One: the streets and roofs of Darujhistan now show the same Moon\'s Spawn as everywhere else. Their backdrops still had the old plain rock.']],
   ['13.69.2', ['On a narrow phone the place name now sits under the buttons at the top, on its own line, so a long name like Darujhistan no longer breaks in the middle of the word.']],

@@ -180,7 +180,7 @@
   PK.plate('roads/empire', 'The long road north-west, wide of Pale, toward Genabaris and a ship', P => {
     let s = PK.sky(P, [[0, '#2e3446'], [.5, '#7a6a72'], [.8, '#d08a62'], [1, '#e8a870']]);
     s += PK.sun(P, 140, 196, 10, '#ffc890', .8) + `<rect y="198" width="660" height="12" fill="${P.lin([[0, '#a07a70'], [1, '#6a5660']])}"/>`; // the sea, far
-    s += PK.ship(P, 110, 204, .32, '#2a2228', '#c8a890') + PK.ship(170, 205, .22, '#2a2228', '#b89880');
+    s += PK.ship(P, 110, 204, .32, '#2a2228', '#c8a890') + PK.ship(P, 170, 205, .22, '#2a2228', '#b89880'); // v13.71.0: the second ship was missing P (a NaN path, caught by play 3)
     s += PK.ridge(214, 10, 71, '#4a3a38', .7) + PK.ridge(236, 16, 72, '#3a2c28', .8);
     s += `<path d="M-10 400 L-10 262 Q200 250 400 256 Q560 262 670 270 L670 400 Z" fill="${P.lin([[0, '#4a3628'], [1, '#1e1610']])}"/>`;
     const road = roadPts(520, 410, 150, 224, -70, 26, 1.4); s += ruts(road, '#c8a070', 2, .35);
