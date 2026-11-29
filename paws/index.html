@@ -3,37 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paws &amp; Effect</title>
-<meta name="description" content="Paws & Effect, a cozy 3D cat simulator you play in your browser on a PC.">
-<style>
-html,body{margin:0;height:100%;background:#10131a;color:#f4efe6;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
-h1{margin:0 0 8px;font-size:34px}h1 span{color:#f2a541}
-p{margin:0;color:#b8b1a3}a{color:#ffcf7a}
-</style>
+<title>Paws &amp; Effect has moved</title>
+<link rel="canonical" href="https://deforddm.github.io/paws-and-effect/">
+<style>html,body{margin:0;height:100%;background:#10131a;color:#f4efe6;font:16px/1.4 system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}a{color:#ffcf7a}</style>
 </head>
 <body>
-<div><h1>Paws <span>&amp;</span> Effect</h1><p id="msg">Fetching the newest version&hellip;</p></div>
+<!-- Paws & Effect moved to its own repo on Nov 28, 2026 (deforddm/paws-and-effect); this page only sends players there. -->
+<p>Paws &amp; Effect has moved to <a href="https://deforddm.github.io/paws-and-effect/">deforddm.github.io/paws-and-effect</a>.</p>
 <script>
-/* This page always opens the newest version. The site's service worker keeps a copy of every page it has served, so each
-   version of the game lives at its own address (./v1.0/, ./v1.1/ ...), and the newest version number is read from GitHub,
-   which the service worker does not touch. If GitHub can't be reached, the version written below is opened instead. */
-(function () {
-  var FALLBACK = '2.84';
-  var done = false;
-  function open(v) { location.replace('./v' + v + '/'); }
-  /* GitHub's version number can change a minute before the new version's page is up; if it isn't there yet, open the
-     version written below, which is always up because it was published with this page. */
-  function go(v) { if (done) return; done = true;
-    if (v === FALLBACK) return open(v);
-    fetch('./v' + v + '/', { method: 'HEAD', cache: 'no-store' }).then(function (r) { open(r.ok ? v : FALLBACK); }, function () { open(FALLBACK); }); }
-  setTimeout(function () { go(FALLBACK); }, 3000);
-  fetch('https://raw.githubusercontent.com/deforddm/from-the-ranks/main/paws/latest.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { go(j && /^\d+\.\d+(\.\d+)?$/.test(j.version) ? j.version : FALLBACK); })
-    .catch(function () { go(FALLBACK); });
-})();
+/* Carry this address's Paws saves to the new one, in the #carry= part (never sent to a server). */
+(function () { var to = 'https://deforddm.github.io/paws-and-effect/', d = {}, n = 0;
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pawsAndEffect.v1') === 0) { d[k] = localStorage.getItem(k); n++; } }); } catch (e) {}
+  try { if (localStorage.getItem('pawsCarried')) n = 0; } catch (e) {}
+  if (n) try { to += '#carry=' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); localStorage.setItem('pawsCarried', '1'); } catch (e) {}
+  location.replace(to); })();
 </script>
-<noscript><p>Paws &amp; Effect needs JavaScript. <a href="./v2.84/">Open version 2.84</a>.</p></noscript>
+<noscript><meta http-equiv="refresh" content="0; url=https://deforddm.github.io/paws-and-effect/"></noscript>
 </body>
 </html>
