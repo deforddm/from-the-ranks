@@ -80,7 +80,7 @@ start();
    back up. With nothing open, Back asks first: "Press Back again to leave", and only a second Back within a few seconds
    leaves. The level-up picks can't be backed out of. The guard is pushed from a tap or a key, since Chrome skips history
    entries a page adds without the player touching it. */
-const OVERLAYS = ['#chars', '#settings', '#modal', '#mg'];
+const OVERLAYS = ['#chars', '#settings', '#modal', '#mg', '#fly'];
 const ovOpen = () => OVERLAYS.some(s => !$(s).hidden), picksOpen = () => !$('#modal').hidden && !!$('#modal .picks');
 let leaveArmed = 0, leaveT = 0, selfBack = false;
 const gLevel = () => (history.state && history.state.g) || 0;
@@ -89,6 +89,7 @@ function guardUp(){ try { if (gLevel() < 1) history.pushState({g:1}, ''); if (gL
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (leaveArmed) { leaveArmed = 0; clearTimeout(leaveT); leaveToast(false); } guardUp(); }, {capture:true, passive:true})); // touching the game again: stay
 /* close the top thing that is open; false when nothing was */
 function backTop(){
+  if (typeof flyOpen === 'function' && flyOpen()) { AUDIO.play('click'); closeFly(); return true; } // a flyover (037b)
   if (typeof artViewOpen === 'function' && artViewOpen()) { $('#avClose').click(); return true; }
   if (!$('#cardfx').hidden) { const cf = $('#cardfx'), b = cf.dataset.shown ? cf.querySelector('#cfGo') : null; if (b) b.click(); else cf.click(); return true; } // a reading: Back hurries it like a tap, and once the words are up it puts the cards away (v6.11.0)
   if (picksOpen()) return true; // the level-up choice has to be made

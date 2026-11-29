@@ -143,6 +143,7 @@ function showChapterIntro(){
   AUDIO.setScene(sceneAmb(G.sceneKind, 'explore')); AUDIO.play('chapter'); // the chapter's sting, in the book's voice (v6.8.0)
   $('#bGo').onclick = () => { AUDIO.play('click'); $('#bGo').disabled = true; startExplore(CH.area.id); if (I.node) talk(I.node); };
   $('#bSq').onclick = () => { AUDIO.play('click'); openChars(0); };
+  if (typeof bindFlyIntro === 'function') bindFlyIntro(I); // v13.71.0: a flyover, where the chapter has one (037b)
   bindHud();
 }
 /* ============ the finale: the road taken, a page per squadmate, the sergeant, and the end of the book ============ */

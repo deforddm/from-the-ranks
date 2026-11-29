@@ -1,0 +1,58 @@
+// Flyovers (v13.71.0; David, Nov 28, 2026: "let's pilot the flyovers as an addition"; src/037b_flyover.js).
+// The pilot: Book One, Chapter 3's intro offers "Look over the city", a 3D flight over Darujhistan in a frame over the game.
+// Held here: only a chapter with a flyover shows the button; it opens the frame on the game's own address; Back closes it and
+// gives focus back to the button; the chapter's own button still goes on; the flyover page and its 3D library are all on the
+// game's own address (offline once seen); the page names no one Book One has not named yet by Chapter 3 (Rake: Chapter 5).
+import fs from 'fs'; import path from 'path';
+import { server, browser, openGame, root } from './page.mjs';
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail = 1; };
+
+/* the files */
+const fly = path.join(root, 'flyover', 'darujhistan.html'), html = fs.existsSync(fly) ? fs.readFileSync(fly, 'utf8') : '';
+ok(!!html, 'flyover/darujhistan.html exists');
+const map = (html.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [])[1] || '{}';
+const imports = JSON.parse(map).imports || {};
+ok(Object.values(imports).length >= 2 && Object.values(imports).every(u => u.startsWith('./')), 'the 3D library comes from the game\'s own address ' + JSON.stringify(imports));
+ok(!/cdn\.jsdelivr|unpkg\.com|cdnjs/.test(html), 'no script from a CDN');
+const need = ['three.module.min.js', 'addons/controls/OrbitControls.js', 'addons/postprocessing/EffectComposer.js', 'addons/postprocessing/RenderPass.js',
+  'addons/postprocessing/UnrealBloomPass.js', 'addons/postprocessing/OutputPass.js', 'addons/postprocessing/Pass.js', 'addons/postprocessing/ShaderPass.js',
+  'addons/postprocessing/MaskPass.js', 'addons/shaders/CopyShader.js', 'addons/shaders/LuminosityHighPassShader.js', 'addons/shaders/OutputShader.js', 'LICENSE'];
+const missing = need.filter(f => !fs.existsSync(path.join(root, 'flyover', 'three', f)));
+ok(!missing.length, 'every file the flyover imports is in flyover/three ' + missing.join(' '));
+/* every relative import inside the vendored addons resolves to a vendored file */
+const bad = [];
+for (const f of need.filter(f => f.startsWith('addons/'))) { const p = path.join(root, 'flyover', 'three', f), s = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  for (const m of s.matchAll(/from\s+'(\.[^']+)'/g)) if (!fs.existsSync(path.resolve(path.dirname(p), m[1]))) bad.push(f + ' -> ' + m[1]); }
+ok(!bad.length, 'the addons\' own imports resolve ' + bad.join(' '));
+ok(!/Rake|Anomander|Tiste Andii|Son of Darkness/.test(html), 'the flyover names no one Book One holds back at Chapter 3 (Rake is first named in Chapter 5)');
+ok(!/!\s*<|!['"]/.test((html.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0]), 'no exclamation marks in the captions');
+
+/* the game */
+const srv = await server(); const br = await browser();
+const { page, errors } = await openGame(br, srv.url, { fast:true, width:412, height:915 });
+const r = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const o = {};
+  setBook('gotm'); S = newState('Hask'); S.picksDue = []; migrate(S); save();
+  startChapter(1); await wait(200); o.ch1 = !!document.querySelector('#bFly');
+  startChapter(3); await wait(200); const b = document.querySelector('#bFly'); o.ch3 = !!b; o.label = b && b.textContent;
+  o.order = [...document.querySelectorAll('.row .btn')].map(x => x.id);
+  b.click(); await wait(400); const f = document.querySelector('#fly'), fr = f && f.querySelector('iframe');
+  o.open = !!f && !f.hidden && flyOpen(); o.src = fr && fr.getAttribute('src'); o.closeBtn = !!document.querySelector('#flyX');
+  o.esc = ovOpen();
+  o.back = backTop(); await wait(100); o.closed = f.hidden && !f.querySelector('iframe'); o.focus = document.activeElement && document.activeElement.id;
+  o.view = view; b.click(); await wait(200); document.querySelector('#flyX').click(); await wait(100); o.closed2 = document.querySelector('#fly').hidden;
+  document.querySelector('#bGo').click(); await wait(300); o.after = view; o.flyStill = flyOpen();
+  return o; });
+ok(!r.ch1, 'Chapter 1\'s intro has no flyover button');
+ok(r.ch3 && r.label === 'Look over the city', 'Chapter 3\'s intro offers "Look over the city"');
+ok(r.order[0] === 'bGo', 'the chapter\'s own button still comes first ' + r.order.join(','));
+ok(r.open && r.closeBtn && r.src === 'flyover/darujhistan.html', 'the flyover opens in a frame on the game\'s own address ' + r.src);
+ok(r.esc, 'an open flyover counts as an overlay (Esc closes it)');
+ok(r.back && r.closed, 'Back closes the flyover and removes the frame');
+ok(r.focus === 'bFly' && r.view === 'intro', 'focus goes back to the button, on the same intro');
+ok(r.closed2, 'its own button closes it too');
+ok(r.after !== 'intro' && !r.flyStill, 'the chapter goes on as before ' + r.after);
+/* the frame's page loads from the test server */
+const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
+const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');
+ok(!errors.length, 'no page errors ' + errors.join(' | '));
+await br.close(); srv.kill(); process.exit(fail);

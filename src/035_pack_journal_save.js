@@ -196,6 +196,7 @@ function glossHTML(){
 
 /* what's new: shown once after an update (to a player with a save), and again from the version number on the title */
 const NOTES = [
+  ['13.71.0', ['New, and only if you want it: at the start of Book One\'s Chapter 3, as the Fourth comes down to the Worry Gate, a "Look over the city" button opens a slow flight over Darujhistan at night: the lake, the harbour, the districts climbing to Majesty Hill, and Moon\'s Spawn over the water. "Into the city" carries on as before. "Back to the squad", or the phone\'s Back, returns you to the page.', 'It is a trial. If it plays well, other great cities may get one. It needs 3D graphics; on a phone it lowers its own detail to keep smooth. After the first look it also works offline.', 'Nothing in your save changes.']],
   ['13.70.0', ['Pictures: Book One\'s chapter-end and road pictures are repainted. The horses, mules, wagons and people are proper shapes now, and the cart ruts stop at the hilltop instead of running into the sky. The far marchers, wagons and riders in every book\'s chapter pictures are redrawn the same way.']],
   ['13.69.3', ['Book One: the streets and roofs of Darujhistan now show the same Moon\'s Spawn as everywhere else. Their backdrops still had the old plain rock.']],
   ['13.69.2', ['On a narrow phone the place name now sits under the buttons at the top, on its own line, so a long name like Darujhistan no longer breaks in the middle of the word.']],

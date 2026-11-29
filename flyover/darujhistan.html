@@ -184,8 +184,8 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "./three/three.module.min.js",
+    "three/addons/": "./three/addons/"
   }
 }
 </script>
@@ -1071,7 +1071,7 @@ function buildWorld(THREE, opts = {}) {
     lg.setAttribute('aSize', new THREE.Float32BufferAttribute(ls, 1));
     lg.setAttribute('aPhase', new THREE.Float32BufferAttribute(lph, 1));
     const lpts = new THREE.Points(lg, lampMaterial(false)); lpts.frustumCulled = false; spawn.add(lpts);
-    spawn.position.set(190, 330, 230);
+    spawn.position.set(60, 190, -260); // FTR: over Lake Azur, as Book One tells it (Ch 3, 4)
     spawn.rotation.z = 0.05;
     scene.add(spawn);
   }
@@ -1116,7 +1116,7 @@ function buildWorld(THREE, opts = {}) {
     K([150, 92, -48], [C0x + 20, hillTop, C0z + 60], 'estates'),
     K([430, 64, -48], [350, 26, 8], 'worry'),
     K([150, 150, 430], [90, 20, 20], 'hills'),
-    K([-180, 150, -250], [150, 215, 190], 'spawn'),
+    K([250, 95, 230], [70, 120, -200], 'spawn'),
     K([250, 170, -400], [80, 50, 100], 'city'),
     K([-120, 100, -560], [20, 30, 40], 'overview'),
   ];
@@ -1144,7 +1144,7 @@ function buildWorld(THREE, opts = {}) {
     U.uTime.value = time;
     skyGroup.position.copy(camera.position);
     spawn.rotation.y = time * 0.006;
-    spawn.position.y = 330 + Math.sin(time * 0.15) * 3;
+    spawn.position.y = 190 + Math.sin(time * 0.15) * 3;
   }
   function setFogDensity(d) { U.uFogDensity.value = d; scene.fog.density = d; }
   function setViewport(heightPx, fovDeg, pixelRatio) {
@@ -1187,7 +1187,7 @@ const CAPTIONS = {
   estates: ['Estate District', 'Noble houses and gardens on the highest tier.'],
   worry: ['Worrytown', 'Shanties and campfires outside the east gate.'],
   hills: ['Gadrobi Hills', 'Swinging out over the hill country south of the walls.'],
-  spawn: ['Moon’s Spawn', 'Anomander Rake’s floating fortress hangs in the sky above the city.'],
+  spawn: ['Moon’s Spawn', 'A mountain of black stone hanging over the lake on nothing. Down in the streets, nobody looks up at it any more.'],
   city: ['The City of Blue Fire', 'Tier on tier of gaslight, from the lakeshore up to Majesty Hill.'],
   overview: ['Lake Azur', 'Darujhistan across the water, its gas lamps burning blue along every street.'],
 };

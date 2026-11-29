@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.70.0'; // repainted Book One end pictures and far figures
+const CACHE = 'ftr-v13.71.0'; // the flyover pilot: Darujhistan from the air (Book One, Chapter 3)
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the 2.5 MB game. Precached once; './' and every navigation are answered from it.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

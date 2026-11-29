@@ -22,7 +22,8 @@ const CH3 = {
 () => `The road comes down out of the Gadrobi Hills in switchbacks, the way a drunk comes down a stair, and the wagon comes down it the same way, with Brisk at the brake and ${S.f.c2_wagon ? 'Pell the mule' : 'the mule'} expressing an opinion at every turn. There are goats on the slopes and goatherds who do not look up at Malazans, and a shrine to a god whose face somebody has chiselled off with care. Kettle has stopped counting munitions. She is counting chimneys.`,
 `Then the hills open, and there is the lake, flat and grey as a slate, and on the near shore a city so large that the eye refuses it and goes looking for its edges, and does not find them. Walls inside walls. Domes, towers, a hill with palaces on it like teeth. Smoke from ten thousand kitchens. You are Sergeant {sgt}, Fourth Squad, and you have seen Pale and Genabaris and Nathilog, and you have never seen anything that made you feel so precisely the size of one wagon.`,
 `Dusk comes on, and the city lights itself. Not with fire. Blue, cold, street by street, as if something beneath it were breathing out. And over the water, not far, not high, a mountain of black stone hangs in the air with nothing under it, where it has hung since Pale. It does not move. It casts no light. Down in the streets, nobody looks up at it any more, and that, Ohl says, is how you know it is a very old city.`],
-    go:'Into the city', node:'c3_start'},
+    go:'Into the city', node:'c3_start',
+    fly:{src:'flyover/darujhistan.html', go:'Look over the city'}}, // v13.71.0: the flyover pilot (037b)
 
   areas:[
     /* 16 columns x 12 rows.  . cobbles  , wet cobbles  # wall  L gas lamp  W wagon  B crates  x stake barrier  < exit west (the Worry Gate proper: the road runs along the wall from the hills) */
