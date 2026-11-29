@@ -160,6 +160,9 @@ function topicHeard(id, c, offers){ // offers: where this node's other choices g
 }
 function talk(id){
   if (S.picksDue && S.picksDue.length) return openPicks(() => talk(id));
+  /* v13.71.0: what was heard belongs to this save and this chapter. G.heard lasted the whole run of the page, so a chapter replayed, or
+     another sergeant loaded, in the same run dropped a one-time choice heard the first time round (Book Two's whistle; aren_test) */
+  if (G.heardFor !== S || G.heardCh !== S.chapter) { G.heard = {}; G.heardFor = S; G.heardCh = S.chapter; }
   const n = DLG[id]();
   S.node = id; save();
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } } // v13.45.0: fxAgain, for an fx that sets a flag only once its condition holds (run once, a visit before the condition left the flag unset for good)

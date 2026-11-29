@@ -54,7 +54,8 @@ ok(pk && !s6.said && /already read once/.test(s6.text), "the picker's Back shows
 await ev(() => { G.said = null; G.heard = {}; talk('__hub'); closeSheet(); talk('__hub'); }); let s7 = await sheet(), c7 = await choices();
 await ev(() => { talk('__hub'); startExplore(); talk('__hub'); }); let s8 = await sheet();
 await ev(() => { talk('__hub'); startBattle('deserters', {}); }); await wait(100); await ev(() => { talk('__hub'); }); let s9 = await sheet();
-ok(s7.said && s8.said && s9.said && c7.length === 4, 'after the sheet closing, the map or a fight, words heard fold, and every topic is offered again');
+/* v13.68.2 (David, Nov 24, 2026: "This conversation keeps repeating"): a topic heard stays dropped when the hub is reopened, so only C (a way out of its own) and Onward come back */
+ok(s7.said && s8.said && s9.said && c7.join('|') === 'Topic C.|Onward.', 'after the sheet closing, the map or a fight, words heard fold, and a topic already heard is not offered again ' + c7.join('|'));
 await ev(() => { G.heard.__hub = 'other words'; closeSheet(); talk('__hub'); }); let s10 = await sheet();
 ok(!s10.said && /already read once/.test(s10.text), 'words that changed since they were heard show whole');
 const vis = await ev(() => { G.said = {x:1}; playVision('v1_paran', () => {}); const r = Object.keys(G.said || {}); VIS = null; document.body.classList.remove('vision'); return r; });
