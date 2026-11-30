@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.74.0';
+const VERSION = '13.74.1';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -8108,7 +8108,7 @@ function showTitle(fresh, want){
   const rows = rowsOf(list.slice(0, 1), true), more = list.length - 1;
   const bookRows = b => { const L = list.filter(e => onShelf(e, b)); return L.length ? `<div class="roster"><div class="rh">Carry on in Book ${BOOKS[b].word}${L.length > 1 ? `: ${L.length} sergeants` : ''}</div>${rowsOf(L, false)}</div>` : ''; };
   const taken = n => list.find(e => sameName(e.name, n));
-  const iosNote = !list.length && IOS() ? `<p class="fine iosnote">Coming from Ashes of the Pale on this iPhone? On its title, tap your sergeant's name under <i>Copy a sergeant's code</i>, then tap <b>Load a backup or save code</b> here and paste it.</p>` : '';
+  const iosNote = ''; // v13.75.1: the Ashes of the Pale hint is gone; David retires the standalone game (Nov 30, 2026)
   toTop(); $('#app').innerHTML = `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
     <span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><div class="series">From the Ranks</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1>
     <p class="tag" id="tTag">${TB.tag}</p>
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.74.1', ['Tidying: the title and the About page no longer point to the old standalone edition of Book One.'], 'm'],
   ['13.74.0', ['A second flyover: Darujhistan years on, for Book Eight. The same city at night with the sky over the lake empty and K\'rul\'s old temple a bar. Look over the city from Book Eight\'s first chapter, or from Maps once a sergeant has reached Book Eight.']],
   ['13.73.2', ['Settings has a link to the About page: installing the game as an app, the credits, and a way to tip the developer if you\'d like to. The game stays free.'], 'm'],
   ['13.73.1', ['Fixed: with a flyover open over Maps, three presses of the phone\'s Back could leave the game without asking first. Back now always asks before it leaves.'], 'm'],
@@ -10934,7 +10935,6 @@ const NOTES = [
   ['5.2.1', ['Keth\'s second spirit-craft is new: the Old Woman\'s Bargain takes a wound out of a squadmate and gives it to the ground, and the ground gives it to the nearest enemy, the same number, no roll. It replaces the Grandmother\'s Hand, which did the same job as Marrow\'s Stanch.']],
   ['5.2.0', ['Book Two has a second recruit: Keth, a young Wickan warlock of the Foolish Dog with his great-grandmother inside him, who talks. Meet him on the west bank of the Sekala, the same day as Ramin. His spirit-craft never sputters: the Land\'s Teeth bites and holds an enemy by the feet, and the Grandmother\'s Hand keeps a squadmate standing at 1 when a blow should drop them.', 'One recruit walks with the squad at a time, as before, but now either can be asked back. Whoever is not with the squad waits at their own people\'s fire on each chapter\'s map, from the Sekala to the Geleen and again at Balahn. Their kit and their loyalty are kept for them.', 'Keth has his own scenes in every chapter after the Sekala, his own choice at the split, and his own page at the end of the book.', 'Hackle has a voice: he barks when he bites, yelps when he is hit, whines when he goes down, growls at an ambush, and makes the sounds the story says he makes.']],
   ['5.1.0', ['Book One carries into Book Two: picking a sergeant from Ashes of the Pale now says what comes with them: the road their Fourth took at the end of Book One. The journal opens with a line from their Book One road, and that road echoes as rumour across the ocean in chapters two and five. You still name a new Third Squad soldier: the Fourth\'s story stays on Genabackis, and reaches Seven Cities as word.', 'Where the books meet: the journal shows a sketch map of Genabackis and Seven Cities across the Meningalle, and when the Chain walks against the Fourth\'s year.', 'Deeds are split by book, with series totals, a Chain route map for Book Two, and a roll of the fallen across every sergeant.']],
-  ['5.0.2', ['On an iPhone or iPad, a fresh From the Ranks says how to bring sergeants from Ashes of the Pale: copy the save code on the Ashes title, then Load a save code here. iPhone home-screen apps keep their saves apart, so the automatic copy can\'t reach them.']],
   ['5.0.1', ['The squad patches carry a flame now, stitched in thread: Pale burning on the Fourth\'s, Hissar on the Third\'s. It replaces the thin red arc, and the same flame is on the app icon.']],
   ['5.0.0', ['Ashes of the Pale is now From the Ranks: one game for the whole series, told by ordinary soldiers. Book One keeps the name Ashes of the Pale; Book Two is The Chain of Dogs. New books will come here.', 'Your sergeants, settings and deeds came with you from Ashes of the Pale. From here on, play on in From the Ranks; Ashes of the Pale stays as it is, Book One only.', 'The title wears the series name above the book\'s own name and patch.']],
   ['4.8.1', ['Each book has its own shoulder patch on the title. Book Two\'s is the Third Squad\'s: III over a Crow Clan feather, the Chain\'s links above and five strokes for five soldiers, on sun-faded cloth.']],

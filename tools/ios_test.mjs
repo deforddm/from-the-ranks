@@ -17,7 +17,7 @@ const r = await page.evaluate(async () => {
   for (const c of [enc(ashes), enc(vesh)]) { openModal('save'); await new Promise(f => setTimeout(f, 150)); $('#imp').value = c; $('#bLoad').click(); await new Promise(f => setTimeout(f, 400)); S = null; showTitle(); }
   return { hint, roster: roster().list.map(e => e.name + ':' + (e.book || 'gotm')).sort(), hintAfter: !!document.querySelector('.iosnote') };
 });
-r.hint ? ok('a fresh title on an iPhone shows the save-code hint') : no('no hint');
+!r.hint ? ok('no Ashes of the Pale hint on a fresh title (v13.75.1: the standalone game is retired)') : no('the Ashes hint is still shown');
 r.roster.join() === 'Hask:gotm,Vesh:dg' ? ok('Ashes save codes load, Book One and Book Two') : no('roster: ' + r.roster.join());
 !r.hintAfter ? ok('the hint goes once sergeants are here') : no('hint still shown');
 const p2 = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage();
