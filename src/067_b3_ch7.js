@@ -134,7 +134,8 @@ ${b3In('kettle') ? 'Kettle has counted the quorl roosts every night. ' : ''}${b3
 
 Whiskeyjack is on the hilltop with Brood and Korlat, and the leg is worse. ${b3In('tuft') ? 'The child is up there too, with the Rhivi, and Tuft has been looking at the hilltop since the sun came up. ' : ''}Somewhere in the mountains to the east, if anyone says it aloud, is the other half of the Host. It is not a thing to say aloud.`,
 ()=>!b3c7Known() ? '' : `This is the last of it. ${b3Mind() === 'haunted' ? 'The Domin is in every head in the squad; nobody has slept well since the Catlin.' : b3Mind() === 'shaken' ? 'The Domin has been in the squad\'s sleep for weeks.' : 'The squad has come through the Domin with its nerve, mostly.'} Whatever happens at Coral happens to all of it.`],
-    go:'To the lines', node:'b3_c7_start'},
+    go:'To the lines', node:'b3_c7_start',
+    fly:{src:'flyover/coral.html', go:'Look over the city'}}, // v13.79.0: the Coral flyover (037b, 038d)
 
   areas:[
     /* 16 x 12. THE LIFT: the hidden entrenchments. . rock  , moss  # cliff  = cedar screen  T the forward trench mouth  F shielded fire  q quorl roost

@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.78.0';
+const VERSION = '13.79.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.79.0', ['A new flyover: Coral at night, for Book Three, before the battle. The keep on its height over the sea, the rooftops and the walls, the rings of fires on the plain, the long hill and the mountains. Look over the city from Book Three\'s last chapter, or open it from Maps.']],
   ['13.78.0', ['A new flyover: Y\'Ghatan at dusk, for Book Six, the evening before the assault. The bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, and the horse lines on the flanks. Look over the city from Book Six\'s third chapter, or open it from Maps.']],
   ['13.77.0', ['A new flyover: Pale at dusk, for Book One, days after the city fell. The walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and a sky with nothing in it. Look over the city from the first chapter, or open it from Maps.']],
   ['13.76.0', ['A new flyover: Aren at dusk, for Book Four. The harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way running inland, and the army in tents on the marshaling ground. Look over the city from Book Four\'s first chapter, or open it from Maps.']],
@@ -13157,7 +13158,10 @@ const FLYOVERS = [
    open:() => true},
   {id:'yghatan', src:'flyover/yghatan.html', name:'Y\'Ghatan from the air',
    blurb:'The old city at dusk before the assault: the bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, the horse lines on the flanks.',
-   open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))}];
+   open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))},
+  {id:'coral', src:'flyover/coral.html', name:'Coral from the air',
+   blurb:'The Pannion city by the sea at night: the keep on its height, the rooftops, the walls, the rings of fires on the plain, the long hill, the mountains.',
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -50795,7 +50799,8 @@ ${b3In('kettle') ? 'Kettle has counted the quorl roosts every night. ' : ''}${b3
 
 Whiskeyjack is on the hilltop with Brood and Korlat, and the leg is worse. ${b3In('tuft') ? 'The child is up there too, with the Rhivi, and Tuft has been looking at the hilltop since the sun came up. ' : ''}Somewhere in the mountains to the east, if anyone says it aloud, is the other half of the Host. It is not a thing to say aloud.`,
 ()=>!b3c7Known() ? '' : `This is the last of it. ${b3Mind() === 'haunted' ? 'The Domin is in every head in the squad; nobody has slept well since the Catlin.' : b3Mind() === 'shaken' ? 'The Domin has been in the squad\'s sleep for weeks.' : 'The squad has come through the Domin with its nerve, mostly.'} Whatever happens at Coral happens to all of it.`],
-    go:'To the lines', node:'b3_c7_start'},
+    go:'To the lines', node:'b3_c7_start',
+    fly:{src:'flyover/coral.html', go:'Look over the city'}}, // v13.79.0: the Coral flyover (037b, 038d)
 
   areas:[
     /* 16 x 12. THE LIFT: the hidden entrenchments. . rock  , moss  # cliff  = cedar screen  T the forward trench mouth  F shielded fire  q quorl roost

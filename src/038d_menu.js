@@ -24,7 +24,10 @@ const FLYOVERS = [
    open:() => true},
   {id:'yghatan', src:'flyover/yghatan.html', name:'Y\'Ghatan from the air',
    blurb:'The old city at dusk before the assault: the bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, the horse lines on the flanks.',
-   open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))}];
+   open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))},
+  {id:'coral', src:'flyover/coral.html', name:'Coral from the air',
+   blurb:'The Pannion city by the sea at night: the keep on its height, the rooftops, the walls, the rings of fires on the plain, the long hill, the mountains.',
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){

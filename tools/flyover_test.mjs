@@ -98,6 +98,17 @@ const r6 = await page.evaluate(async () => { const wait = ms => new Promise(r =>
   const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
   const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
 ok(r6.btn && r6.src === 'flyover/yghatan.html', 'Book Six Ch 3 offers Y\'Ghatan ' + r6.src);
+/* v13.79.0: Coral, the night before the battle: Book Three Ch 7 offers it; nothing in its sky, no one named */
+const coral = fs.readFileSync(path.join(root, 'flyover', 'coral.html'), 'utf8');
+const coralCaps = (coral.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0];
+ok(/The keep/.test(coralCaps) && /Rings of fires/.test(coralCaps) && /long hill/.test(coralCaps), 'Coral: the keep, the fires and the hill are on the tour');
+ok(!/Seer|Moon's Spawn|Rake|Whiskeyjack|Itkovian|Tenescowri|Kallor|Dujek|Brood|Outlook|Black Coral|dies|fall/i.test(coralCaps), 'Coral\'s captions hold back every name and what is coming');
+ok(/spawn\.visible = false/.test(coral), 'nothing hangs over Coral on the tour');
+const r3 = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); $('#fly').hidden = true;
+  setBook('moi'); S = newStateMOI('Fresh'); S.picksDue = []; save(); startChapter(7); await wait(250);
+  const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
+  const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
+ok(r3.btn && r3.src === 'flyover/coral.html', 'Book Three Ch 7 offers Coral ' + r3.src);
 /* the frame's page loads from the test server */
 const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
 const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');
