@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.76.0';
+const VERSION = '13.77.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.77.0', ['A new flyover: Pale at dusk, for Book One, days after the city fell. The walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and a sky with nothing in it. Look over the city from the first chapter, or open it from Maps.']],
   ['13.76.0', ['A new flyover: Aren at dusk, for Book Four. The harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way running inland, and the army in tents on the marshaling ground. Look over the city from Book Four\'s first chapter, or open it from Maps.']],
   ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],
   ['13.74.1', ['Tidying: the title and the About page no longer point to the old standalone edition of Book One.'], 'm'],
@@ -13149,7 +13150,10 @@ const FLYOVERS = [
    open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
   {id:'aren', src:'flyover/aren.html', name:'Aren from the air',
    blurb:'The Malazan capital of Seven Cities at dusk: the harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way, the marshaling ground.',
-   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'pale', src:'flyover/pale.html', name:'Pale from the air',
+   blurb:'The Free City at dusk, days after it fell: the walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and an empty sky.',
+   open:() => true}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -13556,7 +13560,8 @@ const CH1 = {
 `Two nights since the tunnels. The Host has stopped counting its dead and started counting its living, which is a shorter job and a worse one. A new captain rode in this afternoon with a noble's seat on a horse and a commission for the Bridgeburners in his coat, and the Bridgeburners have gone very quiet about it. With the Bridgeburners, quiet is loud.`,
 `You are Sergeant {sgt}, Fourth Squad, Seventh Company marines. The Fourth has been attached to Whiskeyjack for whatever comes next. What comes next hasn't been said. Kettle has counted the munitions twice since supper. Tuft has not slept.`,
 `The runner said: *the Bridgeburners' fire, when you're ready.* Then he looked at your squad, all five, and added, "Sergeant?" and was gone before anyone could tell him.`],
-    go:'Walk the lines', node:'c1_start'},
+    go:'Walk the lines', node:'c1_start',
+    fly:{src:'flyover/pale.html', go:'Look over the city'}}, // v13.77.0: the Pale flyover (037b, 038d)
 
   /* Terrain kit (25b, v13.22): a light touch: crates by Pell's wagon (8), a spear stack (%), the Host's horses on the east picket (@), a trodden patch (:), broken stone in the south-west corner (3); a sentry by the pits and a regular who can't sleep (folk). */
   area:{ id:'pale_night', title:'The Pale · the camp at night', sub:'Bridgeburners\' fire to the east · cadre row north',

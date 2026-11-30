@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.76.0'; // the Aren flyover (flyover/aren.html, 071, 038d)
+const CACHE = 'ftr-v13.77.0'; // the Pale flyover (flyover/pale.html, 040, 038d)
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the 2.5 MB game. Precached once; './' and every navigation are answered from it.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

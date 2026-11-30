@@ -18,7 +18,10 @@ const FLYOVERS = [
    open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
   {id:'aren', src:'flyover/aren.html', name:'Aren from the air',
    blurb:'The Malazan capital of Seven Cities at dusk: the harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way, the marshaling ground.',
-   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'pale', src:'flyover/pale.html', name:'Pale from the air',
+   blurb:'The Free City at dusk, days after it fell: the walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and an empty sky.',
+   open:() => true}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){

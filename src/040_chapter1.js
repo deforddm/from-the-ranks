@@ -55,7 +55,8 @@ const CH1 = {
 `Two nights since the tunnels. The Host has stopped counting its dead and started counting its living, which is a shorter job and a worse one. A new captain rode in this afternoon with a noble's seat on a horse and a commission for the Bridgeburners in his coat, and the Bridgeburners have gone very quiet about it. With the Bridgeburners, quiet is loud.`,
 `You are Sergeant {sgt}, Fourth Squad, Seventh Company marines. The Fourth has been attached to Whiskeyjack for whatever comes next. What comes next hasn't been said. Kettle has counted the munitions twice since supper. Tuft has not slept.`,
 `The runner said: *the Bridgeburners' fire, when you're ready.* Then he looked at your squad, all five, and added, "Sergeant?" and was gone before anyone could tell him.`],
-    go:'Walk the lines', node:'c1_start'},
+    go:'Walk the lines', node:'c1_start',
+    fly:{src:'flyover/pale.html', go:'Look over the city'}}, // v13.77.0: the Pale flyover (037b, 038d)
 
   /* Terrain kit (25b, v13.22): a light touch: crates by Pell's wagon (8), a spear stack (%), the Host's horses on the east picket (@), a trodden patch (:), broken stone in the south-west corner (3); a sentry by the pits and a regular who can't sleep (folk). */
   area:{ id:'pale_night', title:'The Pale · the camp at night', sub:'Bridgeburners\' fire to the east · cadre row north',

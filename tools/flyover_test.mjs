@@ -32,7 +32,7 @@ const srv = await server(); const br = await browser();
 const { page, errors } = await openGame(br, srv.url, { fast:true, width:412, height:915 });
 const r = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const o = {};
   setBook('gotm'); S = newState('Hask'); S.picksDue = []; migrate(S); save();
-  startChapter(1); await wait(200); o.ch1 = !!document.querySelector('#bFly');
+  startChapter(1); await wait(200); o.ch1 = (document.querySelector('#bFly') || {}).id ? (document.querySelector('#bFly').click(), await wait(300), (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src')) : ''; closeFly();
   startChapter(3); await wait(200); const b = document.querySelector('#bFly'); o.ch3 = !!b; o.label = b && b.textContent;
   o.order = [...document.querySelectorAll('.row .btn')].map(x => x.id);
   b.click(); await wait(400); const f = document.querySelector('#fly'), fr = f && f.querySelector('iframe');
@@ -42,7 +42,13 @@ const r = await page.evaluate(async () => { const wait = ms => new Promise(r => 
   o.view = view; b.click(); await wait(200); document.querySelector('#flyX').click(); await wait(100); o.closed2 = document.querySelector('#fly').hidden;
   document.querySelector('#bGo').click(); await wait(300); o.after = view; o.flyStill = flyOpen();
   return o; });
-ok(!r.ch1, 'Chapter 1\'s intro has no flyover button');
+ok(r.ch1 === 'flyover/pale.html', 'Chapter 1 offers Pale ' + r.ch1);
+/* v13.77.0: Pale, days after the fall: no Moon's Spawn, and the captions name no one */
+const pale = fs.readFileSync(path.join(root, 'flyover', 'pale.html'), 'utf8');
+const paleCaps = (pale.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0];
+ok(/cadre row/.test(paleCaps) && /tent lines/.test(paleCaps) && /siege works/.test(paleCaps), 'Pale: the camp, the cadre row and the works are on the tour');
+ok(!/Moon's Spawn|Rake|Tattersail|Tayschrenn|Whiskeyjack|Dujek|Bridgeburner|Darujhistan|Andii/i.test(paleCaps), 'Pale\'s captions name no one and nothing ahead');
+ok(/const noSpawn = true/.test(pale) && /spawn\.visible = false/.test(pale), 'Pale has no Moon\'s Spawn over it');
 ok(r.ch3 && r.label === 'Look over the city', 'Chapter 3\'s intro offers "Look over the city"');
 ok(r.order[0] === 'bGo', 'the chapter\'s own button still comes first ' + r.order.join(','));
 ok(r.open && r.closeBtn && r.src === 'flyover/darujhistan.html', 'the flyover opens in a frame on the game\'s own address ' + r.src);

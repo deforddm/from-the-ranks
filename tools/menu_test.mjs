@@ -40,7 +40,7 @@ ok(await page.evaluate(() => [...document.querySelectorAll('#modal details')].ev
 await page.evaluate(() => openModal('maps'));
 ok(await page.evaluate(() => !!$('#modal canvas[data-route="gotm"]')), 'Maps: this book\'s road');
 ok(await page.evaluate(() => [...document.querySelectorAll('#modal details.meet summary')].some(s => /Where the books meet/.test(s.textContent))), 'Maps: where the books meet');
-ok(await page.evaluate(() => !$('#modal [data-fly]')), 'no flyover before Book One, Chapter 3');
+ok(await page.evaluate(() => !!$('#modal [data-fly="pale"]') && !$('#modal [data-fly="darujhistan"]')), 'at Chapter 1: Pale from the air, and no Darujhistan before Chapter 3');
 
 // Deeds: the record, no maps
 await page.evaluate(() => openModal('deeds'));
