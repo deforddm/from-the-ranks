@@ -148,7 +148,7 @@ function showTitle(fresh, want){
   if ($('#bImp')) $('#bImp').onclick = () => { AUDIO.play('click'); openModal('save'); };
   bindBackupLine(); // v8.2: the backup reminder under the roster (35b)
   const bindLoads = root => root.querySelectorAll('.sgtrow .load').forEach(el => el.onclick = () => { AUDIO.play('click'); const s = loadSlot(el.dataset.id);
-    if (!s) { dropSlot(el.dataset.id); return showTitle(); } S = s; resume(); });
+    if (!s) { dropSlot(el.dataset.id); return showTitle(); } S = s; ftrCount('/book/' + countBook() + '/continue', 'Book ' + countBook() + ', continued', true); resume(); }); // v13.71.1: a returning player (011b)
   if (form) {
     const msg = t => { $('#nmMsg').textContent = t; }, b = $('#bNew'), nm = $('#nm');
     const label = () => `Begin Book ${BOOKS[book].word}`;
@@ -188,7 +188,7 @@ function showTitle(fresh, want){
       if (book === 'hoc') { S = newStateHOC(n, imp, imp ? (t ? t.id : newSid()) : undefined); S.diff = diff; save(); return startChapter(1); }
       if (book === 'mt') { S = newStateMT(n); S.diff = diff; save(); return startChapter(1); } // v8.0: a new cast, nothing carried in (80)
       if (book === 'tth') { S = newStateTTH(n, imp, t ? t.id : undefined); S.diff = diff; save(); return startChapter(1); } // v11.0: the Fourth again (140)
-      S = newState(n); S.diff = diff; save(); showIntro(); };
+      S = newState(n); S.diff = diff; save(); ftrCount('/book/gotm/new', 'Book gotm, new game (prologue)', true); showIntro(); }; // v13.71.1: Book One opens on the prologue, before startChapter(1) counts (011b)
     let diff = 'soldier', book = tb;
     const disarm = () => { if (b.dataset.arm) { delete b.dataset.arm; b.classList.remove('warn'); b.classList.add('primary'); msg(''); } b.textContent = label(); };
     document.querySelectorAll('.bseg [data-book]').forEach(x => x.onclick = () => { AUDIO.play('click'); book = x.dataset.book; document.querySelectorAll('.bseg [data-book]').forEach(y => y.classList.toggle('on', y === x));
