@@ -94,7 +94,8 @@ const B5CH1 = {
 ()=>{ const v = b51Four().map(id => TPL[id].name);
   return `You are Sergeant {sgt}, of the Sixth. You were born two streets back from the Quillas Canal, and you owe the army ${b5Coin(b5Debt('sgt'))} for the privilege of having left. ${v.length ? `${b51And(v)} ${v.length > 1 ? 'are' : 'is'} yours: ${v.length > 1 ? 'the squad you would pick if anyone had asked you, which nobody did' : 'the squad, such as it is'}.` : 'The squad, this year, is you.'} Finadd Ravel Ennic signs what you put in front of him, and lets you run the company.`; },
 `The company is billeted in an old barracks near the Drownings District, which the Sixth believes is a joke somebody in the army's offices made on purpose. Tomorrow is the first day of the Errant's festival. The city is already counting what it will make from it.`],
-    go:'Into the yard', node:'b5_c1_start'},
+    go:'Into the yard', node:'b5_c1_start',
+    fly:{src:'flyover/letheras.html', go:'Look over the city'}}, // v13.75.0: the Letheras flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b5_c1_barracks, night).  . flagstones  # the yard wall  = barrack eaves  b a bunk-house door  t the clerk's table  F the

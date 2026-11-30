@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.74.1';
+const VERSION = '13.75.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],
   ['13.74.1', ['Tidying: the title and the About page no longer point to the old standalone edition of Book One.'], 'm'],
   ['13.74.0', ['A second flyover: Darujhistan years on, for Book Eight. The same city at night with the sky over the lake empty and K\'rul\'s old temple a bar. Look over the city from Book Eight\'s first chapter, or from Maps once a sergeant has reached Book Eight.']],
   ['13.73.2', ['Settings has a link to the About page: installing the game as an app, the credits, and a way to tip the developer if you\'d like to. The game stays free.'], 'm'],
@@ -13141,7 +13142,10 @@ const FLYOVERS = [
    open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)},
   {id:'darujhistan-tth', src:'flyover/darujhistan.html?era=tth', name:'Darujhistan, years on',
    blurb:'The same city in Book Eight: the sky over the lake empty now, K\'rul\'s old temple a bar, the gas still burning blue.',
-   open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'letheras', src:'flyover/letheras.html', name:'Letheras from the air',
+   blurb:'The capital of Lether at dusk, before the war: the river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, the unfinished Eternal Domicile.',
+   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -66541,7 +66545,8 @@ const B5CH1 = {
 ()=>{ const v = b51Four().map(id => TPL[id].name);
   return `You are Sergeant {sgt}, of the Sixth. You were born two streets back from the Quillas Canal, and you owe the army ${b5Coin(b5Debt('sgt'))} for the privilege of having left. ${v.length ? `${b51And(v)} ${v.length > 1 ? 'are' : 'is'} yours: ${v.length > 1 ? 'the squad you would pick if anyone had asked you, which nobody did' : 'the squad, such as it is'}.` : 'The squad, this year, is you.'} Finadd Ravel Ennic signs what you put in front of him, and lets you run the company.`; },
 `The company is billeted in an old barracks near the Drownings District, which the Sixth believes is a joke somebody in the army's offices made on purpose. Tomorrow is the first day of the Errant's festival. The city is already counting what it will make from it.`],
-    go:'Into the yard', node:'b5_c1_start'},
+    go:'Into the yard', node:'b5_c1_start',
+    fly:{src:'flyover/letheras.html', go:'Look over the city'}}, // v13.75.0: the Letheras flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b5_c1_barracks, night).  . flagstones  # the yard wall  = barrack eaves  b a bunk-house door  t the clerk's table  F the

@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],
   ['13.74.1', ['Tidying: the title and the About page no longer point to the old standalone edition of Book One.'], 'm'],
   ['13.74.0', ['A second flyover: Darujhistan years on, for Book Eight. The same city at night with the sky over the lake empty and K\'rul\'s old temple a bar. Look over the city from Book Eight\'s first chapter, or from Maps once a sergeant has reached Book Eight.']],
   ['13.73.2', ['Settings has a link to the About page: installing the game as an app, the credits, and a way to tip the developer if you\'d like to. The game stays free.'], 'm'],

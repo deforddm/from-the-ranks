@@ -12,7 +12,10 @@ const FLYOVERS = [
    open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)},
   {id:'darujhistan-tth', src:'flyover/darujhistan.html?era=tth', name:'Darujhistan, years on',
    blurb:'The same city in Book Eight: the sky over the lake empty now, K\'rul\'s old temple a bar, the gas still burning blue.',
-   open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'letheras', src:'flyover/letheras.html', name:'Letheras from the air',
+   blurb:'The capital of Lether at dusk, before the war: the river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, the unfinished Eternal Domicile.',
+   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
