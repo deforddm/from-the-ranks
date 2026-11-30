@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.73.1', ['Fixed: with a flyover open over Maps, three presses of the phone\'s Back could leave the game without asking first. Back now always asks before it leaves.'], 'm'],
   ['13.73.0', ['The menu is tidier. Five tabs: Squad, Pack, Journal, Maps and Deeds. The roster is a switch inside Squad, beside Soldier and Story.',
              'Maps is new: this book\'s road, the painted maps, where the books meet and every other book\'s road. Once a sergeant on this device has reached Book One\'s third chapter, Darujhistan from the air is there too, to fly over whenever you like. M opens it from the keyboard.',
              'The Journal keeps to this book: where you are, the road so far, your notes, the papers and the visions, with the glossary and the timeline folded at the foot. Deeds is the record and no longer repeats the maps. The Pack puts the kit before the Deck card.',

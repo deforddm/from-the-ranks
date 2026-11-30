@@ -13,6 +13,16 @@ await page.evaluate("openModal('journal'); artView('map/pale')"); await page.wai
 await page.evaluate("if (!artViewOpen()) artView('map/pale')"); await page.waitForTimeout(200);
 await back(); ok(await onGame() && !(await page.evaluate('artViewOpen()')) && await page.evaluate("!$('#modal').hidden"), 'two open: the first Back closes the viewer');
 await back(); ok(await onGame() && await page.evaluate("$('#modal').hidden"), 'two open: the second Back closes the journal, still in the game');
+await back(); ok(await onGame() && await page.evaluate("!!$('#leavet')"), 'two open: a third Back still asks first (v13.73.1, three guards)');
+await page.mouse.click(200, 300); await page.waitForTimeout(200);
+// a flyover over Maps, touched inside: Back closes it, Back closes Maps, the third Back asks (David's phone, Nov 29)
+await page.evaluate(() => { S.chapter = 3; save(); openModal('maps'); }); await page.waitForTimeout(150);
+await page.click('#modal [data-fly="darujhistan"]'); await page.waitForTimeout(1500);
+await page.frameLocator('#fly iframe').locator('body').click({ position: { x: 150, y: 400 } }).catch(() => {}); await page.waitForTimeout(200);
+await back(); ok(await onGame() && await page.evaluate("!flyOpen() && !$('#modal').hidden"), 'flyover over Maps: Back closes the flight');
+await back(); ok(await onGame() && await page.evaluate("$('#modal').hidden"), 'flyover over Maps: Back closes Maps');
+await back(); ok(await onGame() && await page.evaluate("!!$('#leavet')"), 'flyover over Maps: the third Back asks before leaving');
+await page.mouse.click(200, 300); await page.waitForTimeout(200);
 await page.mouse.click(200, 300); await page.waitForTimeout(200);
 for (const [what, open, isOpen] of [
   ['journal', "openModal('journal')", "!$('#modal').hidden"],

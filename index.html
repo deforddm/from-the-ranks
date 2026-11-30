@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.73.0';
+const VERSION = '13.73.1';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10666,6 +10666,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.73.1', ['Fixed: with a flyover open over Maps, three presses of the phone\'s Back could leave the game without asking first. Back now always asks before it leaves.'], 'm'],
   ['13.73.0', ['The menu is tidier. Five tabs: Squad, Pack, Journal, Maps and Deeds. The roster is a switch inside Squad, beside Soldier and Story.',
              'Maps is new: this book\'s road, the painted maps, where the books meet and every other book\'s road. Once a sergeant on this device has reached Book One\'s third chapter, Darujhistan from the air is there too, to fly over whenever you like. M opens it from the keyboard.',
              'The Journal keeps to this book: where you are, the road so far, your notes, the papers and the visions, with the glossary and the timeline folded at the foot. Deeds is the record and no longer repeats the maps. The Pack puts the kit before the Deck card.',
@@ -12574,7 +12575,9 @@ function openFly(src, from){
   flyFrom = from || null; AUDIO.play('click');
   f.innerHTML = `<iframe src="${esc(src)}" title="A flight over the city" allow="fullscreen"></iframe><button class="btn flyx" id="flyX" type="button">Back to the squad</button>`;
   f.hidden = false; $('#flyX').onclick = () => { AUDIO.play('click'); closeFly(); };
-  try { const fr = f.querySelector('iframe'); fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch(e) {} }); } catch(e) {}
+  try { const fr = f.querySelector('iframe'); fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch(e) {}
+    // v13.73.1: a touch inside the flight tops up the Back guards as a touch on the game does (990); same address, so this reaches in
+    try { if (typeof touchedGame === 'function') ['pointerdown', 'keydown', 'touchstart'].forEach(ev => fr.contentWindow.addEventListener(ev, touchedGame, {capture:true, passive:true})); } catch(e) {} }); } catch(e) {}
   ftrCount('/flyover/' + String(src).replace(/^.*\//, '').replace(/\.html$/, ''), 'Flyover', true); // 011b: off in tests and at any host but the two real ones
 }
 function closeFly(){
@@ -125344,9 +125347,13 @@ const OVERLAYS = ['#chars', '#settings', '#modal', '#mg', '#fly'];
 const ovOpen = () => OVERLAYS.some(s => !$(s).hidden), picksOpen = () => !$('#modal').hidden && !!$('#modal .picks');
 let leaveArmed = 0, leaveT = 0, selfBack = false;
 const gLevel = () => (history.state && history.state.g) || 0;
-/* two guards deep, so two Backs in a row (a map or an item in the picture viewer, then the journal or sheet under it) both stay in the game */
-function guardUp(){ try { if (gLevel() < 1) history.pushState({g:1}, ''); if (gLevel() < 2) history.pushState({g:2}, ''); } catch(e) {} }
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (leaveArmed) { leaveArmed = 0; clearTimeout(leaveT); leaveToast(false); } guardUp(); }, {capture:true, passive:true})); // touching the game again: stay
+/* three guards deep (v13.73.1; two before): two layers closed by two Backs in a row (a flyover over Maps, a map in the picture
+   viewer over the journal) still leave one guard to catch the third Back and ask "Press Back again to leave". David's phone,
+   Nov 29, 2026: with two guards, Back closed the flyover, then Maps, and the third Back left the game without asking. */
+const GUARDS = 3;
+function guardUp(){ try { for (let g = gLevel() + 1; g <= GUARDS; g++) history.pushState({g}, ''); } catch(e) {} }
+function touchedGame(){ if (leaveArmed) { leaveArmed = 0; clearTimeout(leaveT); leaveToast(false); } guardUp(); } // touching the game again: stay
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, touchedGame, {capture:true, passive:true}));
 /* close the top thing that is open; false when nothing was */
 function backTop(){
   if (typeof flyOpen === 'function' && flyOpen()) { AUDIO.play('click'); closeFly(); return true; } // a flyover (037b)

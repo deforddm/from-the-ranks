@@ -84,9 +84,13 @@ const OVERLAYS = ['#chars', '#settings', '#modal', '#mg', '#fly'];
 const ovOpen = () => OVERLAYS.some(s => !$(s).hidden), picksOpen = () => !$('#modal').hidden && !!$('#modal .picks');
 let leaveArmed = 0, leaveT = 0, selfBack = false;
 const gLevel = () => (history.state && history.state.g) || 0;
-/* two guards deep, so two Backs in a row (a map or an item in the picture viewer, then the journal or sheet under it) both stay in the game */
-function guardUp(){ try { if (gLevel() < 1) history.pushState({g:1}, ''); if (gLevel() < 2) history.pushState({g:2}, ''); } catch(e) {} }
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (leaveArmed) { leaveArmed = 0; clearTimeout(leaveT); leaveToast(false); } guardUp(); }, {capture:true, passive:true})); // touching the game again: stay
+/* three guards deep (v13.73.1; two before): two layers closed by two Backs in a row (a flyover over Maps, a map in the picture
+   viewer over the journal) still leave one guard to catch the third Back and ask "Press Back again to leave". David's phone,
+   Nov 29, 2026: with two guards, Back closed the flyover, then Maps, and the third Back left the game without asking. */
+const GUARDS = 3;
+function guardUp(){ try { for (let g = gLevel() + 1; g <= GUARDS; g++) history.pushState({g}, ''); } catch(e) {} }
+function touchedGame(){ if (leaveArmed) { leaveArmed = 0; clearTimeout(leaveT); leaveToast(false); } guardUp(); } // touching the game again: stay
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, touchedGame, {capture:true, passive:true}));
 /* close the top thing that is open; false when nothing was */
 function backTop(){
   if (typeof flyOpen === 'function' && flyOpen()) { AUDIO.play('click'); closeFly(); return true; } // a flyover (037b)
