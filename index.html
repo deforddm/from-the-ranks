@@ -693,6 +693,13 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 /* v13.62.0: the hold switch under a healing trick on the sheet */
 .abl .holdbtn{display:block;margin-top:8px;font-size:.82rem;padding:6px 10px}
 .abl .holdbtn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass2)}
+/* v13.73.0: the menu (038d): the roster's switch under Squad, the flyover rows on Maps */
+.tabs.sub{border-bottom:0;margin:-6px 0 10px;gap:6px}
+.tabs.sub .tab{min-height:34px;padding:4px 10px;font-size:.85rem;border:1px solid var(--line);border-radius:999px}
+.tabs.sub .tab.on{border-color:var(--brass);color:var(--brass2)}
+.flylist{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.btn.flyrow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px 12px;white-space:normal}
+.btn.flyrow small{font-family:var(--body);letter-spacing:0;color:var(--mute);font-size:.85rem;line-height:1.35}
 </style>
 <style>[hidden]{display:none!important}body{margin:0}</style>
 </head><body>
@@ -710,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.72.0';
+const VERSION = '13.73.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -4062,11 +4069,13 @@ function artJournalHTML(){
   const r = artReach(), maps = ART_MAPS.filter(m => m[2] <= r);
   const faces = Object.keys(ART_META).filter(k => (k.startsWith('cast/') || k.startsWith('originals/')) && ART_META[k].ch <= Math.min(r, 7) && (ART_META[k].ch < 7 || r >= 7));
   const papers = [r >= 3 ? 'file' : '', r >= 7 ? 'rations' : ''].filter(Boolean);
-  return `${maps.length ? `<h4 class="jh">Maps</h4><div class="jmaps">${maps.map(([k, t, , d]) => `<button class="jmap" data-map="${k}">${art(k, 'thumb')}<b>${t}</b><small>${d}</small></button>`).join('')}</div>` : ''}
-    ${papers.length ? `<h4 class="jh">Papers</h4><div class="jpapers">${papers.map(k => `<div class="paper p-${k}">${paperFor(k)}</div>`).join('')}</div>` : ''}
+  return `${papers.length ? `<h4 class="jh">Papers</h4><div class="jpapers">${papers.map(k => `<div class="paper p-${k}">${paperFor(k)}</div>`).join('')}</div>` : ''}
     ${faces.length ? `<details class="gloss faces"><summary>Faces on the road <small>${faces.length}</small></summary><div class="jfaces">${faces.map(k => { const L = ART_META[k].lines;
       return `<div class="face">${art(k, 'med')}<b>${esc(L[0])}</b><small>${esc(L[1] || '')}</small><i>${esc(L[L.length - 1] || '')}</i></div>`; }).join('')}</div></details>` : ''}`;
 }
+/* v13.73.0: the painted maps moved to the Maps tab (038d) */
+function artMapsHTML(){ if (!ARTON() || !S) return ''; const r = artReach(), maps = ART_MAPS.filter(m => m[2] <= r);
+  return maps.length ? `<h4 class="jh">Painted maps</h4><div class="jmaps">${maps.map(([k, t, , d]) => `<button class="jmap" data-map="${k}">${art(k, 'thumb')}<b>${t}</b><small>${d}</small></button>`).join('')}</div>` : ''; }
 function bindArtJournal(m){ m.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { AUDIO.play('flip'); artView(b.dataset.map); }); }
 
 /* the chapter-end backdrop where the canvas has a vista for it */
@@ -8003,7 +8012,7 @@ function offerInstall(){
   const way = installWay(); if (!way || installLater(way)) { slot.innerHTML = ''; return; }
   slot.innerHTML = way === 'prompt'
     ? `<div class="inst" id="instOffer"><div><b>Play it as a desktop app</b><small>Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.</small></div><div class="row"><button class="btn primary" id="bInst">Install</button><button class="btn" id="bInstNo">Not now</button></div></div>`
-    : `<div class="inst" id="instOffer"><div><b>Play it as a Mac app</b><small>In Safari's menu bar: File › Add to Dock. The Dock app keeps its own saves, so copy your sergeant's save code first (Squad › Save) and load it there.</small></div><div class="row"><button class="btn" id="bInstNo">Got it</button></div></div>`;
+    : `<div class="inst" id="instOffer"><div><b>Play it as a Mac app</b><small>In Safari's menu bar: File › Add to Dock. The Dock app keeps its own saves, so copy your sergeant's save code first (Settings › Saves and backups) and load it there.</small></div><div class="row"><button class="btn" id="bInstNo">Got it</button></div></div>`;
   if ($('#bInst')) $('#bInst').onclick = async () => { AUDIO.play('click'); const ok = await runInstall();
     slot.innerHTML = ok ? `<p class="fine inst-ok">Installed. It opens in its own window from your desktop, taskbar or Start menu; this tab can close.</p>` : ''; };
   $('#bInstNo').onclick = () => { AUDIO.play('click'); installMark(way === 'dock' ? 'dock-seen' : 'later'); slot.innerHTML = ''; };
@@ -10394,7 +10403,8 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
     <div class="cshead"><button class="btn nav" id="cPrev" aria-label="Previous">‹</button><h2 class="m" style="text-align:center">${(BOOKS[(S && S.book) || 'gotm'] || BOOKS.gotm).squad} · ${charIdx + 1} of ${SQ.length}</h2><button class="btn nav" id="cNext" aria-label="Next">›</button></div>
     <div class="portrait"><canvas id="pcv" width="720" height="540"></canvas><div class="plate"><h3>${esc(NAME(id))}</h3><div class="r">${c.role}</div><div class="ep">${c.epithet}</div></div></div>
     <div class="dots">${SQ.map((p,k) => `<i class="${k === charIdx ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="tabs"><button class="tab ${charTab === 'soldier' ? 'on' : ''}" data-t="soldier">Soldier</button><button class="tab ${charTab === 'story' ? 'on' : ''}" data-t="story">Story</button><button class="tab" data-t="roster">Roster</button><span style="flex:1"></span><button class="tab" data-t="pack">Pack</button><button class="tab" data-t="journal">Journal</button><button class="tab" data-t="save">Save</button></div>
+    <div class="tabs"><button class="tab on" data-t="squad">Squad</button>${menuTabs().map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs sub"><button class="tab ${charTab === 'soldier' ? 'on' : ''}" data-t="soldier">Soldier</button><button class="tab ${charTab === 'story' ? 'on' : ''}" data-t="story">Story</button><button class="tab" data-t="roster">Roster</button></div>
     <div>${charTab === 'soldier' ? soldier : story}</div>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="cClose">Close</button></div></div>`);
   const pcv = $('#pcv'), pctx = pcv.getContext('2d'); charAnim = t => { if (!pcv.isConnected) { charAnim = null; return; } drawPortrait(pctx, id, 720, 540, t); };
@@ -10405,7 +10415,7 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
   m.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { AUDIO.play('coin'); equip(id, b.dataset.eq); openChars(charIdx); });
   if ($('#bAlloc')) $('#bAlloc').onclick = () => { AUDIO.play('coin'); const changed = allocateGear(); openChars(charIdx); const k = $('#chars').querySelector('.allocrow .fine'); if (k) k.textContent = changed ? 'Done. Everyone is carrying what suits them best.' : 'Already as good as it gets.'; };
   m.querySelectorAll('[data-uneq]').forEach(b => b.onclick = () => { AUDIO.play('click'); unequip(id, b.dataset.uneq); openChars(charIdx); });
-  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); const tb = b.dataset.t; if (tb === 'soldier' || tb === 'story') openChars(charIdx, tb); else { closeChars(); openModal(tb); } });
+  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); const tb = b.dataset.t; if (tb === 'squad') return; if (tb === 'soldier' || tb === 'story') openChars(charIdx, tb); else { closeChars(); openModal(tb); } });
   let sx = null; m.ontouchstart = e => { sx = e.touches[0].clientX; }; m.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 70) { AUDIO.play('flip'); openChars(charIdx + (dx < 0 ? 1 : -1)); } };
   m.onclick = e => { if (e.target === m) closeChars(); };
 }
@@ -10434,9 +10444,10 @@ function openSettings(){
       ${FINE() ? `<div class="opt keyhelp"><label>Keyboard</label><small><b>Talking</b> <kbd>1</kbd>–<kbd>9</kbd> pick a choice · <kbd>Space</kbd> takes the only one, or hurries the die<br>
         <b>The map</b> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Space</kbd> or <kbd>E</kbd> talk to whoever is beside you<br>
         <b>A fight</b> <kbd>1</kbd>–<kbd>9</kbd> abilities · <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move the target square · <kbd>Enter</kbd> act on it · <kbd>Space</kbd> or <kbd>E</kbd> end the turn · <kbd>Esc</kbd> drop an aimed ability<br>
-        <b>Anywhere</b> <kbd>J</kbd> journal · <kbd>P</kbd> pack · <kbd>C</kbd> squad · <kbd>F</kbd> full screen · <kbd>Esc</kbd> settings, or close what's open · <kbd>Enter</kbd> the page's main button</small></div>` : ''}
+        <b>Anywhere</b> <kbd>J</kbd> journal · <kbd>P</kbd> pack · <kbd>M</kbd> maps · <kbd>C</kbd> squad · <kbd>F</kbd> full screen · <kbd>Esc</kbd> settings, or close what's open · <kbd>Enter</kbd> the page's main button</small></div>` : ''}
       ${installWay() === 'prompt' ? `<div class="opt"><label>${FINE() ? 'Desktop app' : 'Install'}</label><button class="btn" id="sInst">Install as an app</button><small>${FINE() ? 'Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.' : 'On your home screen, full screen, and it works offline.'}</small></div>`
-        : installWay() === 'dock' ? `<div class="opt"><label>Mac app</label><small>In Safari's menu bar: File \u203a Add to Dock. The Dock app keeps its own saves: copy your sergeant's save code first (Squad \u203a Save) and load it there.</small></div>` : ''}
+        : installWay() === 'dock' ? `<div class="opt"><label>Mac app</label><small>In Safari's menu bar: File \u203a Add to Dock. The Dock app keeps its own saves: copy your sergeant's save code first (Settings \u203a Saves and backups) and load it there.</small></div>` : ''}
+      <div class="opt"><label>Saves and backups</label><button class="btn" id="sSaves">Backups and save codes</button><small>A backup file keeps every sergeant safe from a cleared browser. A save code moves one sergeant to another device.</small></div>
       ${S || roster().list.length ? `<div class="opt"><label>This device</label><button class="btn" id="sReset">${S ? `Erase Sergeant ${esc(S.name)}` : 'Erase every sergeant'}</button><small>${S ? 'Only this sergeant\'s save. Anyone else on this device keeps theirs.' : 'Every sergeant saved on this device.'} Settings are kept separately and survive this.</small></div>` : ''}
       <div class="opt"><label>Version ${VERSION}</label><button class="btn" id="sNotes">What's new</button><small>Every change, newest first.</small></div>
     </div></div>`;
@@ -10447,6 +10458,7 @@ function openSettings(){
   if ($('#sReset')) $('#sReset').onclick = () => { const b = $('#sReset'); AUDIO.play('click');
     if (b.dataset.arm) { if (S) dropSlot(S.sid); else roster().list.forEach(e => dropSlot(e.id)); S = null; m.hidden = true; m.innerHTML = ''; showTitle(); }
     else { b.textContent = tapWord('Tap again to erase'); b.classList.add('warn'); b.dataset.arm = 1; } };
+  $('#sSaves').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openModal('save'); }; // v13.73.0: Save left the tab row (038d)
   $('#sNotes').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openNotes(null); };
   $('#sClose').onclick = () => { AUDIO.play('close'); m.hidden = true; m.innerHTML = ''; };
   m.onclick = e => { if (e.target === m) { m.hidden = true; m.innerHTML = ''; } };
@@ -10457,16 +10469,17 @@ function openSettings(){
 function openModal(tab){
   if (tab === 'roster' && S) return openRoster(null); // v7.2: the roster (38c)
   const m = $('#modal'); if (m.hidden) AUDIO.play('open'); m.hidden = false; m.scrollTop = 0;
-  const tabs = S ? ['pack','journal','save','deeds'] : ['save','deeds']; routeAnim = null;
+  const tabs = menuTabs(); routeAnim = null; // v13.73.0: Squad, Pack, Journal, Maps, Deeds; Save lives in Settings (038d)
   const body = {
     pack:()=>`<div class="kv">${S.book === 'dg' ? `<span>Water</span><span>${chainW()} skin${chainW() === 1 ? '' : 's'}</span>` : S.book === 'mt' ? `<span>Docks</span><span>${S.silver}</span>${typeof b5DebtTotal === 'function' ? `<span>The squad's debts</span><span>${b5DebtTotal()} docks</span>` : ''}` : `<span>Silver</span><span>${S.silver}</span>`}${S.book === 'mt' ? `<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>` : `<span>${zoomArt('munitions/sharper', 'ico', 'Sharpers', true)}</span><span>${S.inv.sharper}</span><span>${zoomArt('munitions/burner', 'ico', 'Burners', true)}</span><span>${S.inv.burner}</span><span>${zoomArt('munitions/cusser', 'ico', 'Cussers', true)}</span><span>${S.inv.cusser}</span>${S.inv.smoker > 0 || S.f.gotSmokers ? `<span>${zoomArt('munitions/smoker', 'ico', 'Smokers', true)}</span><span>${S.inv.smoker}</span>` : ''}<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>`}
       <span>Squad level</span><span>${S.lvl} (${S.xp}/${S.lvl < lvCap() ? LEVELS[S.lvl] : '—'} xp)</span>${S.card ? `<span>${S.book === 'mt' ? 'Tile reading' : 'Deck reading'}</span><span>${CARDS[S.card].name}</span>` : ''}</div>
-      ${S.card ? `<div class="cardinline" style="margin-top:12px"><canvas id="icard" width="240" height="360"></canvas></div><p class="fine" style="text-align:center">${CARDS[S.card].fx}</p>` : ''}
-      ${packKitHTML()}
       ${S.wounds ? `<h4 class="jh">Wounds carried (Bridgeburner)</h4><div class="kv wounds">${SQUAD().map(id => woundOf(id) == null ? '' : `<span>${esc(NAME(id))}</span><span>${woundOf(id)} / ${S.wounds[id + '_max'] || '?'} health ${S.inv.salve > 0 && woundOf(id) < (S.wounds[id + '_max'] || 0) ? `<button class="btn sm" data-salve="${id}">Salve +8</button>` : ''}</span>`).join('')}</div><p class="fine">Wounds close when the squad rests: at the start of a chapter, or where the story lets them sleep.</p>` : ''}
+      ${packKitHTML()}
+      ${S.card ? `<div class="cardinline" style="margin-top:16px"><canvas id="icard" width="240" height="360"></canvas></div><p class="fine" style="text-align:center">${CARDS[S.card].fx}</p>` : ''}
       <p class="fine" style="margin-top:10px">${S.book === 'mt' ? 'Lether has no Moranth munitions. ' : 'Moranth munitions hit everything in the blast, your own squad included. '}${S.book === 'mt' ? 'Sorcery, and the surgeon\'s hands, build strain' : 'Warren magic builds strain'}; past ${strMax()}, the caster pays in blood (the limit grows at levels 4 and 7).</p>`,
     deeds:()=>deedsHTML(),
-    journal:()=>`${journalHead()}<div class="route sm"><canvas id="jRoute"></canvas></div><h4 class="jh">Notes</h4><ul class="jl">${journalNotes().map(l => `<li>${l}</li>`).join('')}</ul>${artJournalHTML()}${typeof visionsHTML === 'function' ? visionsHTML() : ''}${glossHTML()}${typeof whereBooksMeetHTML === 'function' ? whereBooksMeetHTML(false) : ''}${typeof timelineHTML === 'function' ? timelineHTML(false) : ''}`,
+    journal:()=>`${journalHead()}<h4 class="jh">Notes</h4><ul class="jl">${journalNotes().map(l => `<li>${l}</li>`).join('')}</ul>${artJournalHTML()}${typeof visionsHTML === 'function' ? visionsHTML() : ''}${glossHTML()}${typeof timelineHTML === 'function' ? timelineHTML(false) : ''}`,
+    maps:()=>mapsHTML(),
     save:()=>`${S ? `<p class="fine">Playing as <b class="who">Sergeant ${esc(S.name)}</b>. The game saves itself on this device as you play, under your sergeant's name. Anyone else can start their own sergeant from the title, and each keeps a save of their own.</p>
       <div class="row" style="margin:8px 0 16px"><button class="btn" id="bSwitch">Switch sergeant</button></div>` : ''}
       <h4 class="jh">Keep your saves safe</h4>
@@ -10482,8 +10495,8 @@ function openModal(tab){
       <label class="fine" for="imp">Paste a save code to load it</label><textarea id="imp" placeholder="Paste code here"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn primary" id="bLoad">Load code</button></div><p class="fine" id="impMsg"></p>`,
   };
-  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">${S ? ((BOOKS[(S.book) || 'gotm'] || BOOKS.gotm).squad || 'The squad') : tab === 'deeds' ? 'Deeds' : 'Saves and backups'}</h2><button class="btn" id="bClose">Close</button></div>
-    <div class="tabs">${S ? `<button class="tab" data-t="squad">Squad</button><button class="tab" data-t="roster">Roster</button>` : ''}${tabs.map(k => `<button class="tab ${k === tab ? 'on' : ''}" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">${tab === 'save' ? 'Saves and backups' : S ? ((BOOKS[(S.book) || 'gotm'] || BOOKS.gotm).squad || 'The squad') : tab === 'maps' ? 'Maps' : 'Deeds'}</h2><button class="btn" id="bClose">Close</button></div>
+    <div class="tabs">${S ? `<button class="tab" data-t="squad">Squad</button>` : ''}${tabs.map(k => `<button class="tab ${k === tab ? 'on' : ''}" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     <div>${body[tab]()}</div></div>`);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); if (b.dataset.t === 'squad') { m.hidden = true; openChars(0); } else openModal(b.dataset.t); });
   $('#bClose').onclick = () => { AUDIO.play('close'); m.hidden = true; };
@@ -10493,7 +10506,7 @@ function openModal(tab){
   if (tab === 'deeds') bindDeeds();
   if (tab === 'journal') bindArtJournal(m);
   if (tab === 'journal' && typeof bindVisions === 'function') bindVisions(m);
-  if (tab === 'journal') { const cv = $('#jRoute'); routeAnim = t => { if (!cv.isConnected || $('#modal').hidden) { routeAnim = null; return; } drawRoute(cv, S, t); }; }
+  if (tab === 'maps') bindMaps(m); // 038d
   if (tab === 'save') {
     if ($('#bCopy')) $('#bCopy').onclick = () => { const ta = $('#exp'), b = $('#bCopy'); ta.focus(); ta.select(); AUDIO.play('click');
       const done = ok => { b.textContent = ok ? 'Copied' : 'Selected: copy it by hand'; };
@@ -10653,6 +10666,10 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.73.0', ['The menu is tidier. Five tabs: Squad, Pack, Journal, Maps and Deeds. The roster is a switch inside Squad, beside Soldier and Story.',
+             'Maps is new: this book\'s road, the painted maps, where the books meet and every other book\'s road. Once a sergeant on this device has reached Book One\'s third chapter, Darujhistan from the air is there too, to fly over whenever you like. M opens it from the keyboard.',
+             'The Journal keeps to this book: where you are, the road so far, your notes, the papers and the visions, with the glossary and the timeline folded at the foot. Deeds is the record and no longer repeats the maps. The Pack puts the kit before the Deck card.',
+             'Backups and save codes are in Settings now, under Saves and backups. Nothing in your save changes.']],
   ['13.72.0', ['What\'s new is shorter. After an update it shows only the changes worth knowing about, three versions at most, with the rest counted underneath. An update that only touches up the looks no longer opens this box at all. Every change is still listed under All changes, and tapping the version number on the title screen opens it.']],
   ['13.71.0', ['New, and only if you want it: at the start of Book One\'s Chapter 3, as the Fourth comes down to the Worry Gate, a "Look over the city" button opens a slow flight over Darujhistan at night: the lake, the harbour, the districts climbing to Majesty Hill, and Moon\'s Spawn over the water. "Into the city" carries on as before. "Back to the squad", or the phone\'s Back, returns you to the page.', 'It is a trial. If it plays well, other great cities may get one. It needs 3D graphics; on a phone it lowers its own detail to keep smooth. After the first look it also works offline.', 'Fixed: replaying a chapter, or switching to another sergeant, without closing the game could hide a one-time choice you had already seen once (Book Two\'s whistle on the wall at Aren).', 'Fixed: the second, smaller ship in Book One\'s "road to the Empire" ending picture was not drawn.', 'Nothing in your save changes.']],
   ['13.70.0', ['Pictures: Book One\'s chapter-end and road pictures are repainted. The horses, mules, wagons and people are proper shapes now, and the cart ruts stop at the hilltop instead of running into the sky. The far marchers, wagons and riders in every book\'s chapter pictures are redrawn the same way.']],
@@ -12816,7 +12833,7 @@ function bookDeedsHTML(b, all){
     extra = `<h4 class="jh">The Chain</h4><div class="kv">${rows2.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div><h4 class="jh">At the fires</h4><div class="kv">${fires.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>`; }
   const open = (S ? bookOf(S) : BOOK) === b;
   return `<details class="gloss bookdeeds"${open ? ' open' : ''}><summary>Book ${B.word} · ${esc(B.name || B.title)} <small>${mine.length} sergeant${mine.length === 1 ? '' : 's'}${done ? `, ${done} finished` : ''}</small></summary>
-    <div class="route"><canvas data-route="${b}"></canvas></div><ol class="deeds-road">${rows}</ol>${extra}</details>`;
+    <ol class="deeds-road">${rows}</ol>${extra}</details>`;
 }
 function fallenHTML(all){
   const rows = []; all.forEach(({e, s}) => Object.entries(s.dead || {}).forEach(([id, dd]) => { const t = TPL[id]; if (!t || (dd && dd.from)) return; // a Book Four save carries Book Two's dead (from:'dg'): the Book Two save lists them
@@ -12833,8 +12850,7 @@ deedsHTML = function(){
     ${fallenHTML(all)}
     ${S ? `<h4 class="jh">Sergeant ${esc(S.name)}'s count <small>Book ${(BOOKS[bookOf(S)] || BOOKS.gotm).word}</small></h4>${statsHTML(S)}` : ''}
     ${S ? `<h4 class="jh">Play a chapter again</h4>${doneR.length ? `<p class="fine">Any chapter Sergeant ${esc(baseName())} has finished can be played again, to try the other roads. It starts as a new save, ${esc(baseName())} (Ch <i>n</i>), with the squad, the kit and the tricks as they stood when that chapter began; this save stays as it is.</p>
-      <div class="row chsel">${doneR.map(n => `<button class="btn" data-replay="${n}">${replayLabel(n)}</button>`).join('')}</div><p class="fine" id="replayMsg"></p>` : `<p class="fine">Finish a chapter, and it can be played again from here.</p>`}` : ''}
-    ${whereBooksMeetHTML(false)}${timelineHTML(false)}`;
+      <div class="row chsel">${doneR.map(n => `<button class="btn" data-replay="${n}">${replayLabel(n)}</button>`).join('')}</div><p class="fine" id="replayMsg"></p>` : `<p class="fine">Finish a chapter, and it can be played again from here.</p>`}` : ''}`; // v13.73.0: the maps and the timeline are on Maps (038d)
 };
 { const _bd = bindDeeds; bindDeeds = function(){ _bd();
     const cvs = [...document.querySelectorAll('canvas[data-route]')];
@@ -13012,11 +13028,12 @@ function rosterLockWords(){ const b = S.book || 'gotm';
   return b === 'hoc' ? 'Radde\'s muster comes first.' : b === 'dg' ? 'Nobody can be sent for on this stretch. At the next halt.' : 'Nobody can be sent for here.'; }
 /* open the screen; back: the fire node to show again on Done (or null for the map) */
 function openRoster(back){ if (!S) return; if (back !== undefined) rosterBack = back; const m = $('#modal'); if (m.hidden) AUDIO.play('open'); m.hidden = false; m.scrollTop = 0; routeAnim = null;
-  const tabs = ['pack', 'journal', 'save', 'deeds'];
+  const tabs = menuTabs(); // v13.73.0 (038d)
   m.innerHTML = smartq(`<div class="mbox roster"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">The roster</h2><button class="btn" id="bClose">Close</button></div>
-    <div class="tabs"><button class="tab" data-t="squad">Squad</button><button class="tab on" data-t="roster">Roster</button>${tabs.map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs"><button class="tab on" data-t="squad">Squad</button>${tabs.map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs sub"><button class="tab" data-t="squad">Soldier</button><button class="tab" data-t="story">Story</button><button class="tab on" data-t="roster">Roster</button></div>
     <div>${rosterHTML()}</div></div>`);
-  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); rosterSel = {out:null, inn:null}; if (b.dataset.t === 'roster') return; if (b.dataset.t === 'squad') { m.hidden = true; openChars(0); } else openModal(b.dataset.t); });
+  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); rosterSel = {out:null, inn:null}; if (b.dataset.t === 'roster') return; if (b.dataset.t === 'squad' || b.dataset.t === 'story') { m.hidden = true; openChars(0, b.dataset.t === 'story' ? 'story' : 'soldier'); } else openModal(b.dataset.t); });
   const shut = () => { AUDIO.play('close'); closeRoster(); };
   $('#bClose').onclick = shut; $('#rDone').onclick = shut;
   m.querySelectorAll('[data-rout]').forEach(b => b.onclick = () => { AUDIO.play('click'); const id = b.dataset.rout; rosterSel.out = rosterSel.out === id ? null : id; if (rosterSel.inn && rosterSel.out && !rosterCanSwap(rosterSel.out, rosterSel.inn)) rosterSel.inn = null; openRoster(); });
@@ -13102,6 +13119,41 @@ function wearWords(g){ const it = ITEMS[g]; if (!it) return ''; if (gearRolesN !
 /* the map and a fight start from a tidy kit: one wearer per piece, and a squadmate back from wherever the story sent them wears theirs again */
 { const _se = startExplore; startExplore = function(){ try { gearTidy(); } catch(e) { console.warn('gearTidy', e); } return _se.apply(this, arguments); }; }
 { const _sb = startBattle; startBattle = function(){ try { gearTidy(); } catch(e) { console.warn('gearTidy', e); } return _sb.apply(this, arguments); }; }
+
+/* ============ v13.73.0: the menu (David, Nov 29, 2026: "the entire journal deeds pack etc. need an overhaul") ============
+   Five tabs: Squad (the sheets, with the roster as a switch inside it), Pack, Journal (this book only), Maps and Deeds (the record).
+   Save moved to Settings ("Saves and backups"); openModal('save') still opens it, from Settings, the title and the backup line.
+   Maps holds this book's road, the painted maps, the flyovers, where the books meet and every other book's road.
+   Without a sergeant (the title) the tabs are Deeds, Maps and Save. */
+function menuTabs(){ return S ? ['pack', 'journal', 'maps', 'deeds'] : ['deeds', 'maps', 'save']; }
+
+/* flyovers: each opens once any sergeant on this device has reached the place in its book (never before, so nothing is shown early) */
+const FLYOVERS = [
+  {id:'darujhistan', src:'flyover/darujhistan.html', name:'Darujhistan from the air',
+   blurb:'The city at night in the year of the Pale campaign: the lake, the harbour, the districts climbing to Majesty Hill, Moon\'s Spawn over the water.',
+   open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)}];
+const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
+
+function mapsHTML(){
+  const all = allSergeants(), cur = S ? bookOf(S) : null, B = cur ? (BOOKS[cur] || BOOKS.gotm) : null;
+  const played = shelfBooks().map(x => x.id).filter(b => b !== cur && all.some(({s}) => bookOf(s) === b));
+  const fly = flyoversOpen();
+  return `${S ? `<h4 class="jh">The road <small>Book ${B.word} · ${esc(B.name || B.title)}</small></h4><div class="route"><canvas data-route="${cur}"></canvas></div>` : `<p class="fine">Every book's road, and where the books meet.</p>`}
+    ${typeof artMapsHTML === 'function' ? artMapsHTML() : ''}
+    ${fly.length ? `<h4 class="jh">Flyovers</h4><div class="flylist">${fly.map(f => `<button class="btn flyrow" data-fly="${f.id}"><b>${f.name}</b><small>${f.blurb}</small></button>`).join('')}</div>` : ''}
+    ${typeof whereBooksMeetHTML === 'function' ? whereBooksMeetHTML(!S) : ''}
+    ${played.length ? `<h4 class="jh">${S ? 'The other roads' : 'The roads'}</h4>${played.map(b => { const X = BOOKS[b];
+      return `<details class="gloss bookroad"><summary>Book ${X.word} · ${esc(X.name || X.title)}</summary><div class="route"><canvas data-route="${b}"></canvas></div></details>`; }).join('')}` : ''}`;
+}
+function bindMaps(m){
+  if (typeof bindArtJournal === 'function') bindArtJournal(m);
+  m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const f = FLYOVERS.find(x => x.id === b.dataset.fly); if (f) openFly(f.src, b); });
+  const cvs = [...m.querySelectorAll('canvas[data-route]')];
+  const farthest = b => { if (S && bookOf(S) === b) return S; const mine = allSergeants().filter(({s}) => bookOf(s) === b).map(({s}) => s);
+    return mine.sort((x, y) => (bookDone(y) - bookDone(x)) || ((y.chapter || 0) - (x.chapter || 0)))[0] || {chapter:0, book:b}; };
+  routeAnim = cvs.length ? t => { const live = cvs.filter(c => c.isConnected && !$('#modal').hidden); if (!live.length) { routeAnim = null; return; }
+    live.forEach(c => { if (c.closest('details') && !c.closest('details').open) return; drawRoute(c, Object.assign({}, farthest(c.dataset.route), {book:c.dataset.route}), t); }); } : null;
+}
 
 /* ============ the prologue: dialogue (Tattersail, the tunnels under the Pale) ============ */
 /* who did it, from a flag that kept a roller's id (S.f.x = ROLL().who): the id while they are still in the squad, else '' */
@@ -125324,7 +125376,7 @@ window.addEventListener('popstate', () => {
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ovOpen() && !picksOpen()) { e.preventDefault(); backTop(); } });
 /* the keyboard, for a PC. Talking: 1-9 pick a choice, Space or Enter takes the only one (or hurries the die). The map: the arrow keys or WASD
    walk a tile, Space or E talks to whoever is beside you. A fight: 1-9 the abilities, Space or E ends the turn, Esc drops an aimed ability.
-   Anywhere in the game: J journal, P pack, C squad, Esc settings; Space or Enter presses a page's main button (the next chapter, and so on). */
+   Anywhere in the game: J journal, P pack, M maps, C squad, Esc settings; Space or Enter presses a page's main button (the next chapter, and so on). */
 const typing = e => { const t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e) || picksOpen()) return;
@@ -125358,7 +125410,7 @@ window.addEventListener('keydown', e => {
     if ((k === ' ' || low === 'e' || (k === 'Enter' && !onBtn))) { const n = AREA().npcs.find(n => (!n.show || n.show()) && cheb(S.pos, n) <= 1) || folkNow().find(p => cheb(S.pos, p) <= 1); if (n) { e.preventDefault(); exploreTap(n.x, n.y); } return; }
   }
   if (view === 'explore' && walking && /^Arrow/.test(k)) { e.preventDefault(); return; } // a held arrow key keeps the page still between steps
-  if (low === 'j' || low === 'p') { e.preventDefault(); AUDIO.play('click'); openModal(low === 'j' ? 'journal' : 'pack'); return; }
+  if (low === 'j' || low === 'p' || low === 'm') { e.preventDefault(); AUDIO.play('click'); openModal(low === 'j' ? 'journal' : low === 'm' ? 'maps' : 'pack'); return; } // v13.73.0: M maps (038d)
   if (low === 'c') { e.preventDefault(); AUDIO.play('click'); openChars(0); return; }
   if (k === 'Escape') { e.preventDefault(); AUDIO.play('click'); openSettings(); return; }
   if (go && !onBtn && view !== 'explore' && view !== 'battle') press($('#app .btn.primary:not([disabled])'));

@@ -2,16 +2,17 @@
 function openModal(tab){
   if (tab === 'roster' && S) return openRoster(null); // v7.2: the roster (38c)
   const m = $('#modal'); if (m.hidden) AUDIO.play('open'); m.hidden = false; m.scrollTop = 0;
-  const tabs = S ? ['pack','journal','save','deeds'] : ['save','deeds']; routeAnim = null;
+  const tabs = menuTabs(); routeAnim = null; // v13.73.0: Squad, Pack, Journal, Maps, Deeds; Save lives in Settings (038d)
   const body = {
     pack:()=>`<div class="kv">${S.book === 'dg' ? `<span>Water</span><span>${chainW()} skin${chainW() === 1 ? '' : 's'}</span>` : S.book === 'mt' ? `<span>Docks</span><span>${S.silver}</span>${typeof b5DebtTotal === 'function' ? `<span>The squad's debts</span><span>${b5DebtTotal()} docks</span>` : ''}` : `<span>Silver</span><span>${S.silver}</span>`}${S.book === 'mt' ? `<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>` : `<span>${zoomArt('munitions/sharper', 'ico', 'Sharpers', true)}</span><span>${S.inv.sharper}</span><span>${zoomArt('munitions/burner', 'ico', 'Burners', true)}</span><span>${S.inv.burner}</span><span>${zoomArt('munitions/cusser', 'ico', 'Cussers', true)}</span><span>${S.inv.cusser}</span>${S.inv.smoker > 0 || S.f.gotSmokers ? `<span>${zoomArt('munitions/smoker', 'ico', 'Smokers', true)}</span><span>${S.inv.smoker}</span>` : ''}<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>`}
       <span>Squad level</span><span>${S.lvl} (${S.xp}/${S.lvl < lvCap() ? LEVELS[S.lvl] : '—'} xp)</span>${S.card ? `<span>${S.book === 'mt' ? 'Tile reading' : 'Deck reading'}</span><span>${CARDS[S.card].name}</span>` : ''}</div>
-      ${S.card ? `<div class="cardinline" style="margin-top:12px"><canvas id="icard" width="240" height="360"></canvas></div><p class="fine" style="text-align:center">${CARDS[S.card].fx}</p>` : ''}
-      ${packKitHTML()}
       ${S.wounds ? `<h4 class="jh">Wounds carried (Bridgeburner)</h4><div class="kv wounds">${SQUAD().map(id => woundOf(id) == null ? '' : `<span>${esc(NAME(id))}</span><span>${woundOf(id)} / ${S.wounds[id + '_max'] || '?'} health ${S.inv.salve > 0 && woundOf(id) < (S.wounds[id + '_max'] || 0) ? `<button class="btn sm" data-salve="${id}">Salve +8</button>` : ''}</span>`).join('')}</div><p class="fine">Wounds close when the squad rests: at the start of a chapter, or where the story lets them sleep.</p>` : ''}
+      ${packKitHTML()}
+      ${S.card ? `<div class="cardinline" style="margin-top:16px"><canvas id="icard" width="240" height="360"></canvas></div><p class="fine" style="text-align:center">${CARDS[S.card].fx}</p>` : ''}
       <p class="fine" style="margin-top:10px">${S.book === 'mt' ? 'Lether has no Moranth munitions. ' : 'Moranth munitions hit everything in the blast, your own squad included. '}${S.book === 'mt' ? 'Sorcery, and the surgeon\'s hands, build strain' : 'Warren magic builds strain'}; past ${strMax()}, the caster pays in blood (the limit grows at levels 4 and 7).</p>`,
     deeds:()=>deedsHTML(),
-    journal:()=>`${journalHead()}<div class="route sm"><canvas id="jRoute"></canvas></div><h4 class="jh">Notes</h4><ul class="jl">${journalNotes().map(l => `<li>${l}</li>`).join('')}</ul>${artJournalHTML()}${typeof visionsHTML === 'function' ? visionsHTML() : ''}${glossHTML()}${typeof whereBooksMeetHTML === 'function' ? whereBooksMeetHTML(false) : ''}${typeof timelineHTML === 'function' ? timelineHTML(false) : ''}`,
+    journal:()=>`${journalHead()}<h4 class="jh">Notes</h4><ul class="jl">${journalNotes().map(l => `<li>${l}</li>`).join('')}</ul>${artJournalHTML()}${typeof visionsHTML === 'function' ? visionsHTML() : ''}${glossHTML()}${typeof timelineHTML === 'function' ? timelineHTML(false) : ''}`,
+    maps:()=>mapsHTML(),
     save:()=>`${S ? `<p class="fine">Playing as <b class="who">Sergeant ${esc(S.name)}</b>. The game saves itself on this device as you play, under your sergeant's name. Anyone else can start their own sergeant from the title, and each keeps a save of their own.</p>
       <div class="row" style="margin:8px 0 16px"><button class="btn" id="bSwitch">Switch sergeant</button></div>` : ''}
       <h4 class="jh">Keep your saves safe</h4>
@@ -27,8 +28,8 @@ function openModal(tab){
       <label class="fine" for="imp">Paste a save code to load it</label><textarea id="imp" placeholder="Paste code here"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn primary" id="bLoad">Load code</button></div><p class="fine" id="impMsg"></p>`,
   };
-  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">${S ? ((BOOKS[(S.book) || 'gotm'] || BOOKS.gotm).squad || 'The squad') : tab === 'deeds' ? 'Deeds' : 'Saves and backups'}</h2><button class="btn" id="bClose">Close</button></div>
-    <div class="tabs">${S ? `<button class="tab" data-t="squad">Squad</button><button class="tab" data-t="roster">Roster</button>` : ''}${tabs.map(k => `<button class="tab ${k === tab ? 'on' : ''}" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">${tab === 'save' ? 'Saves and backups' : S ? ((BOOKS[(S.book) || 'gotm'] || BOOKS.gotm).squad || 'The squad') : tab === 'maps' ? 'Maps' : 'Deeds'}</h2><button class="btn" id="bClose">Close</button></div>
+    <div class="tabs">${S ? `<button class="tab" data-t="squad">Squad</button>` : ''}${tabs.map(k => `<button class="tab ${k === tab ? 'on' : ''}" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     <div>${body[tab]()}</div></div>`);
   m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); if (b.dataset.t === 'squad') { m.hidden = true; openChars(0); } else openModal(b.dataset.t); });
   $('#bClose').onclick = () => { AUDIO.play('close'); m.hidden = true; };
@@ -38,7 +39,7 @@ function openModal(tab){
   if (tab === 'deeds') bindDeeds();
   if (tab === 'journal') bindArtJournal(m);
   if (tab === 'journal' && typeof bindVisions === 'function') bindVisions(m);
-  if (tab === 'journal') { const cv = $('#jRoute'); routeAnim = t => { if (!cv.isConnected || $('#modal').hidden) { routeAnim = null; return; } drawRoute(cv, S, t); }; }
+  if (tab === 'maps') bindMaps(m); // 038d
   if (tab === 'save') {
     if ($('#bCopy')) $('#bCopy').onclick = () => { const ta = $('#exp'), b = $('#bCopy'); ta.focus(); ta.select(); AUDIO.play('click');
       const done = ok => { b.textContent = ok ? 'Copied' : 'Selected: copy it by hand'; };
@@ -198,6 +199,10 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.73.0', ['The menu is tidier. Five tabs: Squad, Pack, Journal, Maps and Deeds. The roster is a switch inside Squad, beside Soldier and Story.',
+             'Maps is new: this book\'s road, the painted maps, where the books meet and every other book\'s road. Once a sergeant on this device has reached Book One\'s third chapter, Darujhistan from the air is there too, to fly over whenever you like. M opens it from the keyboard.',
+             'The Journal keeps to this book: where you are, the road so far, your notes, the papers and the visions, with the glossary and the timeline folded at the foot. Deeds is the record and no longer repeats the maps. The Pack puts the kit before the Deck card.',
+             'Backups and save codes are in Settings now, under Saves and backups. Nothing in your save changes.']],
   ['13.72.0', ['What\'s new is shorter. After an update it shows only the changes worth knowing about, three versions at most, with the rest counted underneath. An update that only touches up the looks no longer opens this box at all. Every change is still listed under All changes, and tapping the version number on the title screen opens it.']],
   ['13.71.0', ['New, and only if you want it: at the start of Book One\'s Chapter 3, as the Fourth comes down to the Worry Gate, a "Look over the city" button opens a slow flight over Darujhistan at night: the lake, the harbour, the districts climbing to Majesty Hill, and Moon\'s Spawn over the water. "Into the city" carries on as before. "Back to the squad", or the phone\'s Back, returns you to the page.', 'It is a trial. If it plays well, other great cities may get one. It needs 3D graphics; on a phone it lowers its own detail to keep smooth. After the first look it also works offline.', 'Fixed: replaying a chapter, or switching to another sergeant, without closing the game could hide a one-time choice you had already seen once (Book Two\'s whistle on the wall at Aren).', 'Fixed: the second, smaller ship in Book One\'s "road to the Empire" ending picture was not drawn.', 'Nothing in your save changes.']],
   ['13.70.0', ['Pictures: Book One\'s chapter-end and road pictures are repainted. The horses, mules, wagons and people are proper shapes now, and the cart ruts stop at the hilltop instead of running into the sky. The far marchers, wagons and riders in every book\'s chapter pictures are redrawn the same way.']],

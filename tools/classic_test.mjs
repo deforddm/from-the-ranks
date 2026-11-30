@@ -25,7 +25,8 @@ const SCREENS = [
   ['Deck reading (Hounds)', () => { startExplore(CHAPTERS[3].area.id); cardSequence(() => {}, { card: 'hounds' }); }, '#ccv', '#cardfx'],
   ['pack', () => { startExplore(CHAPTERS[3].area.id); openModal('pack'); }, '#icard', '#modal'],
   ['squad sheet', () => { startExplore(CHAPTERS[3].area.id); openChars(SQUAD().indexOf('tuft')); }, '#pcv', '#chars'],
-  ['journal', () => { startExplore(CHAPTERS[3].area.id); openModal('journal'); document.querySelectorAll('#modal details').forEach(d => d.open = true); }, '#jRoute', '#modal'],
+  ['journal', () => { startExplore(CHAPTERS[3].area.id); openModal('journal'); document.querySelectorAll('#modal details').forEach(d => d.open = true); }, '#modal .jl', '#modal'],
+  ['maps', () => { startExplore(CHAPTERS[3].area.id); openModal('maps'); }, 'canvas[data-route]', '#modal'], // v13.73.0: the road map moved to Maps
 ];
 const prep = () => page.evaluate(d => { S = newState('Hask'); S.chapter = 7; S.chapters = d; S.squad = ['sgt', 'brisk', 'kettle', 'tuft', 'ohl', 'ellis']; migrate(S);
   S.kit = Object.keys(ITEMS); S.kit.forEach(g => placeGear(g)); S.card = 'hounds'; S.picksDue = []; notes = []; save(); }, DONE);

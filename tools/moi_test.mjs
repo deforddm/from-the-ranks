@@ -94,7 +94,7 @@ const r = await page.evaluate(async () => {
   S = newStateMOI('Corl'); save(); openModal('deeds'); await wait(30);
   out.deeds = [...document.querySelectorAll('.bookdeeds summary')].map(s => s.textContent.replace(/\s+/g, ' ').trim());
   out.alliance = !![...document.querySelectorAll('.bookdeeds h4')].find(h => /Alliance/.test(h.textContent)); out.count = /Trust, now/.test(document.querySelector('#modal').textContent);
-  out.meet = /Book Three, The Fair Exchange/.test(document.querySelector('#modal').textContent);
+  openModal('maps'); out.meet = /Book Three, The Fair Exchange/.test(document.querySelector('#modal .meet').textContent); openModal('deeds'); // v13.73.0: where the books meet is on Maps
   $('#modal').hidden = true;
   openModal('journal'); await wait(30); out.jhead = (document.querySelector('#modal .jbook') || {}).textContent || ''; $('#modal').hidden = true;
   out.gloss = GLOSSX.moi.length;

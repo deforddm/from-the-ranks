@@ -666,3 +666,10 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 /* v13.62.0: the hold switch under a healing trick on the sheet */
 .abl .holdbtn{display:block;margin-top:8px;font-size:.82rem;padding:6px 10px}
 .abl .holdbtn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass2)}
+/* v13.73.0: the menu (038d): the roster's switch under Squad, the flyover rows on Maps */
+.tabs.sub{border-bottom:0;margin:-6px 0 10px;gap:6px}
+.tabs.sub .tab{min-height:34px;padding:4px 10px;font-size:.85rem;border:1px solid var(--line);border-radius:999px}
+.tabs.sub .tab.on{border-color:var(--brass);color:var(--brass2)}
+.flylist{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.btn.flyrow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px 12px;white-space:normal}
+.btn.flyrow small{font-family:var(--body);letter-spacing:0;color:var(--mute);font-size:.85rem;line-height:1.35}

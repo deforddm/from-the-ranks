@@ -1,0 +1,34 @@
+/* ============ v13.73.0: the menu (David, Nov 29, 2026: "the entire journal deeds pack etc. need an overhaul") ============
+   Five tabs: Squad (the sheets, with the roster as a switch inside it), Pack, Journal (this book only), Maps and Deeds (the record).
+   Save moved to Settings ("Saves and backups"); openModal('save') still opens it, from Settings, the title and the backup line.
+   Maps holds this book's road, the painted maps, the flyovers, where the books meet and every other book's road.
+   Without a sergeant (the title) the tabs are Deeds, Maps and Save. */
+function menuTabs(){ return S ? ['pack', 'journal', 'maps', 'deeds'] : ['deeds', 'maps', 'save']; }
+
+/* flyovers: each opens once any sergeant on this device has reached the place in its book (never before, so nothing is shown early) */
+const FLYOVERS = [
+  {id:'darujhistan', src:'flyover/darujhistan.html', name:'Darujhistan from the air',
+   blurb:'The city at night in the year of the Pale campaign: the lake, the harbour, the districts climbing to Majesty Hill, Moon\'s Spawn over the water.',
+   open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)}];
+const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
+
+function mapsHTML(){
+  const all = allSergeants(), cur = S ? bookOf(S) : null, B = cur ? (BOOKS[cur] || BOOKS.gotm) : null;
+  const played = shelfBooks().map(x => x.id).filter(b => b !== cur && all.some(({s}) => bookOf(s) === b));
+  const fly = flyoversOpen();
+  return `${S ? `<h4 class="jh">The road <small>Book ${B.word} · ${esc(B.name || B.title)}</small></h4><div class="route"><canvas data-route="${cur}"></canvas></div>` : `<p class="fine">Every book's road, and where the books meet.</p>`}
+    ${typeof artMapsHTML === 'function' ? artMapsHTML() : ''}
+    ${fly.length ? `<h4 class="jh">Flyovers</h4><div class="flylist">${fly.map(f => `<button class="btn flyrow" data-fly="${f.id}"><b>${f.name}</b><small>${f.blurb}</small></button>`).join('')}</div>` : ''}
+    ${typeof whereBooksMeetHTML === 'function' ? whereBooksMeetHTML(!S) : ''}
+    ${played.length ? `<h4 class="jh">${S ? 'The other roads' : 'The roads'}</h4>${played.map(b => { const X = BOOKS[b];
+      return `<details class="gloss bookroad"><summary>Book ${X.word} · ${esc(X.name || X.title)}</summary><div class="route"><canvas data-route="${b}"></canvas></div></details>`; }).join('')}` : ''}`;
+}
+function bindMaps(m){
+  if (typeof bindArtJournal === 'function') bindArtJournal(m);
+  m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const f = FLYOVERS.find(x => x.id === b.dataset.fly); if (f) openFly(f.src, b); });
+  const cvs = [...m.querySelectorAll('canvas[data-route]')];
+  const farthest = b => { if (S && bookOf(S) === b) return S; const mine = allSergeants().filter(({s}) => bookOf(s) === b).map(({s}) => s);
+    return mine.sort((x, y) => (bookDone(y) - bookDone(x)) || ((y.chapter || 0) - (x.chapter || 0)))[0] || {chapter:0, book:b}; };
+  routeAnim = cvs.length ? t => { const live = cvs.filter(c => c.isConnected && !$('#modal').hidden); if (!live.length) { routeAnim = null; return; }
+    live.forEach(c => { if (c.closest('details') && !c.closest('details').open) return; drawRoute(c, Object.assign({}, farthest(c.dataset.route), {book:c.dataset.route}), t); }); } : null;
+}

@@ -45,7 +45,8 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
     <div class="cshead"><button class="btn nav" id="cPrev" aria-label="Previous">‹</button><h2 class="m" style="text-align:center">${(BOOKS[(S && S.book) || 'gotm'] || BOOKS.gotm).squad} · ${charIdx + 1} of ${SQ.length}</h2><button class="btn nav" id="cNext" aria-label="Next">›</button></div>
     <div class="portrait"><canvas id="pcv" width="720" height="540"></canvas><div class="plate"><h3>${esc(NAME(id))}</h3><div class="r">${c.role}</div><div class="ep">${c.epithet}</div></div></div>
     <div class="dots">${SQ.map((p,k) => `<i class="${k === charIdx ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="tabs"><button class="tab ${charTab === 'soldier' ? 'on' : ''}" data-t="soldier">Soldier</button><button class="tab ${charTab === 'story' ? 'on' : ''}" data-t="story">Story</button><button class="tab" data-t="roster">Roster</button><span style="flex:1"></span><button class="tab" data-t="pack">Pack</button><button class="tab" data-t="journal">Journal</button><button class="tab" data-t="save">Save</button></div>
+    <div class="tabs"><button class="tab on" data-t="squad">Squad</button>${menuTabs().map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs sub"><button class="tab ${charTab === 'soldier' ? 'on' : ''}" data-t="soldier">Soldier</button><button class="tab ${charTab === 'story' ? 'on' : ''}" data-t="story">Story</button><button class="tab" data-t="roster">Roster</button></div>
     <div>${charTab === 'soldier' ? soldier : story}</div>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="cClose">Close</button></div></div>`);
   const pcv = $('#pcv'), pctx = pcv.getContext('2d'); charAnim = t => { if (!pcv.isConnected) { charAnim = null; return; } drawPortrait(pctx, id, 720, 540, t); };
@@ -56,7 +57,7 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
   m.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { AUDIO.play('coin'); equip(id, b.dataset.eq); openChars(charIdx); });
   if ($('#bAlloc')) $('#bAlloc').onclick = () => { AUDIO.play('coin'); const changed = allocateGear(); openChars(charIdx); const k = $('#chars').querySelector('.allocrow .fine'); if (k) k.textContent = changed ? 'Done. Everyone is carrying what suits them best.' : 'Already as good as it gets.'; };
   m.querySelectorAll('[data-uneq]').forEach(b => b.onclick = () => { AUDIO.play('click'); unequip(id, b.dataset.uneq); openChars(charIdx); });
-  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); const tb = b.dataset.t; if (tb === 'soldier' || tb === 'story') openChars(charIdx, tb); else { closeChars(); openModal(tb); } });
+  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); const tb = b.dataset.t; if (tb === 'squad') return; if (tb === 'soldier' || tb === 'story') openChars(charIdx, tb); else { closeChars(); openModal(tb); } });
   let sx = null; m.ontouchstart = e => { sx = e.touches[0].clientX; }; m.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 70) { AUDIO.play('flip'); openChars(charIdx + (dx < 0 ? 1 : -1)); } };
   m.onclick = e => { if (e.target === m) closeChars(); };
 }

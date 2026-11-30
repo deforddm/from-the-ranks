@@ -116,7 +116,7 @@ window.addEventListener('popstate', () => {
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ovOpen() && !picksOpen()) { e.preventDefault(); backTop(); } });
 /* the keyboard, for a PC. Talking: 1-9 pick a choice, Space or Enter takes the only one (or hurries the die). The map: the arrow keys or WASD
    walk a tile, Space or E talks to whoever is beside you. A fight: 1-9 the abilities, Space or E ends the turn, Esc drops an aimed ability.
-   Anywhere in the game: J journal, P pack, C squad, Esc settings; Space or Enter presses a page's main button (the next chapter, and so on). */
+   Anywhere in the game: J journal, P pack, M maps, C squad, Esc settings; Space or Enter presses a page's main button (the next chapter, and so on). */
 const typing = e => { const t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e) || picksOpen()) return;
@@ -150,7 +150,7 @@ window.addEventListener('keydown', e => {
     if ((k === ' ' || low === 'e' || (k === 'Enter' && !onBtn))) { const n = AREA().npcs.find(n => (!n.show || n.show()) && cheb(S.pos, n) <= 1) || folkNow().find(p => cheb(S.pos, p) <= 1); if (n) { e.preventDefault(); exploreTap(n.x, n.y); } return; }
   }
   if (view === 'explore' && walking && /^Arrow/.test(k)) { e.preventDefault(); return; } // a held arrow key keeps the page still between steps
-  if (low === 'j' || low === 'p') { e.preventDefault(); AUDIO.play('click'); openModal(low === 'j' ? 'journal' : 'pack'); return; }
+  if (low === 'j' || low === 'p' || low === 'm') { e.preventDefault(); AUDIO.play('click'); openModal(low === 'j' ? 'journal' : low === 'm' ? 'maps' : 'pack'); return; } // v13.73.0: M maps (038d)
   if (low === 'c') { e.preventDefault(); AUDIO.play('click'); openChars(0); return; }
   if (k === 'Escape') { e.preventDefault(); AUDIO.play('click'); openSettings(); return; }
   if (go && !onBtn && view !== 'explore' && view !== 'battle') press($('#app .btn.primary:not([disabled])'));

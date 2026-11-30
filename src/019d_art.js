@@ -89,11 +89,13 @@ function artJournalHTML(){
   const r = artReach(), maps = ART_MAPS.filter(m => m[2] <= r);
   const faces = Object.keys(ART_META).filter(k => (k.startsWith('cast/') || k.startsWith('originals/')) && ART_META[k].ch <= Math.min(r, 7) && (ART_META[k].ch < 7 || r >= 7));
   const papers = [r >= 3 ? 'file' : '', r >= 7 ? 'rations' : ''].filter(Boolean);
-  return `${maps.length ? `<h4 class="jh">Maps</h4><div class="jmaps">${maps.map(([k, t, , d]) => `<button class="jmap" data-map="${k}">${art(k, 'thumb')}<b>${t}</b><small>${d}</small></button>`).join('')}</div>` : ''}
-    ${papers.length ? `<h4 class="jh">Papers</h4><div class="jpapers">${papers.map(k => `<div class="paper p-${k}">${paperFor(k)}</div>`).join('')}</div>` : ''}
+  return `${papers.length ? `<h4 class="jh">Papers</h4><div class="jpapers">${papers.map(k => `<div class="paper p-${k}">${paperFor(k)}</div>`).join('')}</div>` : ''}
     ${faces.length ? `<details class="gloss faces"><summary>Faces on the road <small>${faces.length}</small></summary><div class="jfaces">${faces.map(k => { const L = ART_META[k].lines;
       return `<div class="face">${art(k, 'med')}<b>${esc(L[0])}</b><small>${esc(L[1] || '')}</small><i>${esc(L[L.length - 1] || '')}</i></div>`; }).join('')}</div></details>` : ''}`;
 }
+/* v13.73.0: the painted maps moved to the Maps tab (038d) */
+function artMapsHTML(){ if (!ARTON() || !S) return ''; const r = artReach(), maps = ART_MAPS.filter(m => m[2] <= r);
+  return maps.length ? `<h4 class="jh">Painted maps</h4><div class="jmaps">${maps.map(([k, t, , d]) => `<button class="jmap" data-map="${k}">${art(k, 'thumb')}<b>${t}</b><small>${d}</small></button>`).join('')}</div>` : ''; }
 function bindArtJournal(m){ m.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { AUDIO.play('flip'); artView(b.dataset.map); }); }
 
 /* the chapter-end backdrop where the canvas has a vista for it */

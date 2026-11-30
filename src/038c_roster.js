@@ -167,11 +167,12 @@ function rosterLockWords(){ const b = S.book || 'gotm';
   return b === 'hoc' ? 'Radde\'s muster comes first.' : b === 'dg' ? 'Nobody can be sent for on this stretch. At the next halt.' : 'Nobody can be sent for here.'; }
 /* open the screen; back: the fire node to show again on Done (or null for the map) */
 function openRoster(back){ if (!S) return; if (back !== undefined) rosterBack = back; const m = $('#modal'); if (m.hidden) AUDIO.play('open'); m.hidden = false; m.scrollTop = 0; routeAnim = null;
-  const tabs = ['pack', 'journal', 'save', 'deeds'];
+  const tabs = menuTabs(); // v13.73.0 (038d)
   m.innerHTML = smartq(`<div class="mbox roster"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m">The roster</h2><button class="btn" id="bClose">Close</button></div>
-    <div class="tabs"><button class="tab" data-t="squad">Squad</button><button class="tab on" data-t="roster">Roster</button>${tabs.map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs"><button class="tab on" data-t="squad">Squad</button>${tabs.map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="tabs sub"><button class="tab" data-t="squad">Soldier</button><button class="tab" data-t="story">Story</button><button class="tab on" data-t="roster">Roster</button></div>
     <div>${rosterHTML()}</div></div>`);
-  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); rosterSel = {out:null, inn:null}; if (b.dataset.t === 'roster') return; if (b.dataset.t === 'squad') { m.hidden = true; openChars(0); } else openModal(b.dataset.t); });
+  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { AUDIO.play('click'); rosterSel = {out:null, inn:null}; if (b.dataset.t === 'roster') return; if (b.dataset.t === 'squad' || b.dataset.t === 'story') { m.hidden = true; openChars(0, b.dataset.t === 'story' ? 'story' : 'soldier'); } else openModal(b.dataset.t); });
   const shut = () => { AUDIO.play('close'); closeRoster(); };
   $('#bClose').onclick = shut; $('#rDone').onclick = shut;
   m.querySelectorAll('[data-rout]').forEach(b => b.onclick = () => { AUDIO.play('click'); const id = b.dataset.rout; rosterSel.out = rosterSel.out === id ? null : id; if (rosterSel.inn && rosterSel.out && !rosterCanSwap(rosterSel.out, rosterSel.inn)) rosterSel.inn = null; openRoster(); });
