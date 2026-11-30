@@ -14,4 +14,13 @@ ok(!r.cf, 'no Cloudflare beacon in a test browser');
 ok(r.intro === 'intro' && r.fin === 'finale' && r.book === 'gotm', 'a chapter start and a finale run with the counter in them ' + JSON.stringify(r));
 ok(!hits.length, 'nothing sent to a counter ' + hits.join(' '));
 ok(!errors.length, 'no page errors ' + errors.join(' | '));
+/* v13.80.2: the About page counts too (a visit, Play now, Copy link), and the same rules hold there */
+const ap = await br.newPage(); const aerr = []; const ahits = [];
+ap.on('pageerror', e => aerr.push(e.message)); ap.on('request', q => { if (/goatcounter|cloudflareinsights|zgo\.at/.test(q.url())) ahits.push(q.url()); });
+await ap.goto(`http://127.0.0.1:${srv.port}/about/`, { waitUntil: 'load' }); await ap.waitForTimeout(400);
+const ar = await ap.evaluate(() => ({ has: !!window.ftrAboutCount, on: window.ftrAboutCount && window.ftrAboutCount.on }));
+await ap.click('#copy').catch(() => {}); await ap.waitForTimeout(200);
+ok(ar.has && ar.on === false, 'the About page has its counter, off in a test browser');
+ok(!ahits.length, 'the About page sends nothing to a counter ' + ahits.join(' '));
+ok(!aerr.length, 'no About page errors ' + aerr.join(' | '));
 await br.close(); srv.kill(); process.exit(fail);

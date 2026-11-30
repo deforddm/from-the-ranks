@@ -267,6 +267,30 @@ section>p{margin:12px 0 0}
     el.querySelector('h3').appendChild(tag);
     how.insertBefore(el, how.children[1]);
   }
+  // v13.80.2: count this page (David, Mon Nov 30, 2026, 3:53 PM PST: "let's add a counter for the about page").
+  // GoatCounter, as the game does (src/011b_count.js): a hit for /about, with the site that sent the visitor, and an event when
+  // Play now or Copy link is used. No cookie, nothing about the visitor kept; only at the game's real addresses, never in a test
+  // browser, and never on a device that opened the game with ?nocount=1 (the same switch, shared by both pages).
+  var gc = 'https://fromtheranks.goatcounter.com/count';
+  var host = ''; try { host = location.hostname.replace(/^www\./, ''); } catch(e) {}
+  var countOn = false; try {
+    var q = /[?&]nocount=([01])\b/.exec(location.search);
+    if (q) { if (q[1] === '1') localStorage.setItem('from-the-ranks-nocount', '1'); else localStorage.removeItem('from-the-ranks-nocount'); }
+    countOn = !navigator.webdriver && localStorage.getItem('from-the-ranks-nocount') !== '1' && (host === 'playfromtheranks.com' || host === 'deforddm.github.io');
+  } catch(e) {}
+  function count(path, title, ev){
+    if (!countOn) return;
+    try {
+      var ref = ''; try { ref = document.referrer && new URL(document.referrer).hostname !== location.hostname ? document.referrer : ''; } catch(e) {}
+      var u = gc + '?p=' + encodeURIComponent((host === 'deforddm.github.io' ? '/old' : '') + path) + '&t=' + encodeURIComponent(title) + (ev ? '&e=true' : (ref ? '&r=' + encodeURIComponent(ref) : ''))
+        + '&s=' + encodeURIComponent((screen.width || 0) + ',' + (screen.height || 0) + ',' + (window.devicePixelRatio || 1)) + '&rnd=' + Date.now().toString(36);
+      if (navigator.sendBeacon && navigator.sendBeacon(u)) return;
+      fetch(u, {mode:'no-cors', keepalive:true, credentials:'omit'}).catch(function(){});
+    } catch(e) {}
+  }
+  window.ftrAboutCount = { on: countOn, count: count };
+  count('/about', 'About page');
+  try { document.getElementById('play').addEventListener('click', function(){ count('/about/play', 'About page: Play now', true); }); } catch(e) {}
   // copy the game's link
   var full = 'https://playfromtheranks.com/'; try { full = new URL('../', location.href).href; document.getElementById('url').textContent = full.replace(/^https?:\/\//, '').replace(/\/$/, ''); } catch(e) {} // wherever this page is served from
   var btn = document.getElementById('copy'), toast = document.getElementById('toast'), t;
@@ -274,6 +298,7 @@ section>p{margin:12px 0 0}
   function selectUrl(){ try { var r = document.createRange(); r.selectNodeContents(document.getElementById('url')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch(e) {} }
   btn.addEventListener('click', function(){
     if (navigator.clipboard && navigator.clipboard.writeText) {
+      count('/about/copy', 'About page: Copy link', true);
       navigator.clipboard.writeText(full).then(function(){ say('Link copied'); }, function(){ selectUrl(); say('Selected, press copy'); });
     } else { selectUrl(); say('Selected, press copy'); }
   });
