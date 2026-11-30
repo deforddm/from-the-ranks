@@ -51,6 +51,15 @@ ok(r.back && r.closed, 'Back closes the flyover and removes the frame');
 ok(r.focus === 'bFly' && r.view === 'intro', 'focus goes back to the button, on the same intro');
 ok(r.closed2, 'its own button closes it too');
 ok(r.after !== 'intro' && !r.flyStill, 'the chapter goes on as before ' + r.after);
+/* v13.74.0: Book Eight's Darujhistan, years on (?era=tth): no Moon's Spawn, no toggle for it, K'rul's a bar; offered on Book Eight Ch 1's intro */
+ok(/era'\) === 'tth'/.test(html) && /noSpawn && l\.spawn/.test(html) && /if \(noSpawn\) spawn\.visible = false/.test(html) && /ERA === 'tth'\) bSpawn\.hidden = true/.test(html), 'the Book Eight era hides the Spawn, its label and its toggle');
+const tthCaps = (html.match(/if \(ERA === 'tth'\) Object\.assign\(CAPTIONS, \{[\s\S]*?\}\);/) || [''])[0];
+ok(/K’rul’s Bar/.test(tthCaps) && !/Moon’s Spawn|Rake/.test(tthCaps), 'Book Eight\'s captions: K\'rul\'s Bar, and nothing names the Spawn or its lord');
+const r8 = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); $('#fly').hidden = true;
+  setBook('tth'); S = newStateTTH('Fresh'); S.picksDue = []; save(); startChapter(1); await wait(250);
+  const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
+  const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
+ok(r8.btn && r8.src === 'flyover/darujhistan.html?era=tth', 'Book Eight Ch 1 offers Darujhistan years on ' + r8.src);
 /* the frame's page loads from the test server */
 const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
 const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');

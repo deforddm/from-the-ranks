@@ -85,7 +85,8 @@ const B8CH1 = {
 ()=>{ const v = b81Mates().map(id => NAME(id));
   return `You are Sergeant {sgt}, once of the Fourth Squad, Seventh Company, and now of nothing in particular. ${b8ArriveWords()} ${v.length ? `${v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] : v[0]} ${v.length > 1 ? 'are' : 'is'} still with you, which none of you planned either.` : 'The rest of the Fourth is a column in the ledger now. You keep it anyway.'}`; },
 `The rent is paid. The ledger balances. Tonight the bar went across the door early, for no reason anyone said out loud.`],
-    go:'To the table', node:'b8_c1_start'},
+    go:'To the table', node:'b8_c1_start',
+    fly:{src:'flyover/darujhistan.html?era=tth', go:'Look over the city'}}, // v13.74.0: Darujhistan years on, no Moon's Spawn (037b, 038d)
 
   areas:[
     /* 16 x 12 (city_night). . cobbles  , gutter  # house fronts  D the Fourth's door  g the alley mouth  L gas-lamps  B barrels

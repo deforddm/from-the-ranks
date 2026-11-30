@@ -99,6 +99,7 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     max-width: calc(100% - 32px);
   }
+  #bar button[hidden] { display: none; }
   #bar button {
     appearance: none; border: 0; cursor: pointer; border-radius: 999px; padding: 10px 14px; min-height: 40px;
     font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; white-space: nowrap;
@@ -199,6 +200,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // Darujhistan, City of Blue Fire: procedural scene (no DOM; runs in the page and in node tests)
 function buildWorld(THREE, opts = {}) {
+  const noSpawn = opts.era === 'tth'; // Book Eight: Moon's Spawn is long gone from Darujhistan
   const rnd = mulberry32(opts.seed || 20261124);
   const rand = (a = 0, b = 1) => a + (b - a) * rnd();
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
@@ -1089,7 +1091,7 @@ function buildWorld(THREE, opts = {}) {
     { id: 'quips', name: "Quip's Bar", pos: [LM.quips[0], gy(...LM.quips, 10), LM.quips[1]], far: 240 },
     { id: 'daru', name: 'Daru District', pos: [LM.daru[0], gy(...LM.daru, 24), LM.daru[1]], far: 900 },
     { id: 'phoenix', name: 'Phoenix Inn', pos: [LM.phoenix[0], gy(...LM.phoenix, 18), LM.phoenix[1]], far: 280 },
-    { id: 'krul', name: "K'rul's belfry", pos: [S_HALL.krulTop[0], S_HALL.krulTop[1] + 4, S_HALL.krulTop[2]], far: 420 },
+    { id: 'krul', name: noSpawn ? "K'rul's Bar" : "K'rul's belfry", pos: [S_HALL.krulTop[0], S_HALL.krulTop[1] + 4, S_HALL.krulTop[2]], far: 420 },
     { id: 'hinter', name: "Hinter's Tower", pos: [LM.hinter[0] + 2, S_HALL.hinter[1] + 52, LM.hinter[1]], far: 420 },
     { id: 'estates', name: 'Estate District', pos: [LM.estates[0], gy(...LM.estates, 26), LM.estates[1]], far: 900 },
     { id: 'hill', name: 'Majesty Hill', pos: [C0x - 30, hillTop - 2, C0z + 36], far: 700 },
@@ -1098,7 +1100,8 @@ function buildWorld(THREE, opts = {}) {
     { id: 'worry', name: 'Worrytown', pos: [LM.worry[0] + 30, gy(LM.worry[0] + 30, LM.worry[1], 14), LM.worry[1]], far: 600 },
     { id: 'hills', name: 'Gadrobi Hills', pos: [LM.hills[0], gy(...LM.hills, 40), LM.hills[1]], far: 2000 },
     { id: 'spawn', name: "Moon's Spawn", pos: [spawn.position.x, spawn.position.y + 90, spawn.position.z], far: 3000, spawn: true },
-  ];
+  ].filter(l => !(noSpawn && l.spawn));
+  if (noSpawn) spawn.visible = false;
 
   const K = (p, t, cap) => ({ p: new THREE.Vector3(...p), t: new THREE.Vector3(...t), cap });
   const keys = [
@@ -1171,6 +1174,9 @@ function mulberry32(a) {
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage'), loader = $('#loader');
 
+// v13.74.0: ?era=tth is Book Eight (Toll the Hounds): the city years on, no Moon's Spawn over the lake,
+// K'rul's temple a bar. The default is Book One (Gardens of the Moon), Chapter 3.
+const ERA = (() => { try { return new URLSearchParams(location.search).get('era') === 'tth' ? 'tth' : 'gotm'; } catch (e) { return 'gotm'; } })();
 // Short captions for each stop on the tour (our own words).
 const CAPTIONS = {
   lake: ['Lake Azur', 'Dropping low over the water toward the harbour.'],
@@ -1191,6 +1197,11 @@ const CAPTIONS = {
   city: ['The City of Blue Fire', 'Tier on tier of gaslight, from the lakeshore up to Majesty Hill.'],
   overview: ['Lake Azur', 'Darujhistan across the water, its gas lamps burning blue along every street.'],
 };
+if (ERA === 'tth') Object.assign(CAPTIONS, {
+  krul: ['K’rul’s Bar', 'The old temple is a bar now, kept by a few soldiers who came home. The belfry still stands over the Daru rooftops.'],
+  spawn: ['Over the lake', 'Open sky above the water now, where a mountain once hung.'],
+  overview: ['Lake Azur', 'Darujhistan years on, its gas lamps still burning blue along every street.'],
+});
 
 const ICON_EXPLORE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 5.6 9 9 5.6 10.4 7 7z" fill="currentColor"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>';
@@ -1231,7 +1242,7 @@ async function main() {
   stage.appendChild(renderer.domElement);
   renderer.domElement.tabIndex = 0;
 
-  const world = buildWorld(THREE, {});
+  const world = buildWorld(THREE, { era: ERA });
   const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 1, 9000);
 
   // post-processing: bloom for the gas fire
@@ -1292,6 +1303,7 @@ async function main() {
 
   // ---------- UI ----------
   const bMode = $('#bMode'), bLabels = $('#bLabels'), bSpawn = $('#bSpawn');
+  if (ERA === 'tth') bSpawn.hidden = true; // Book Eight: nothing to toggle
   const hint = $('#hint'), caption = $('#caption'), capH = caption.querySelector('h2'), capP = caption.querySelector('p');
   const labelsEl = $('#labels');
   let hintTimer = 0;

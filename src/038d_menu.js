@@ -9,7 +9,10 @@ function menuTabs(){ return S ? ['pack', 'journal', 'maps', 'deeds'] : ['deeds',
 const FLYOVERS = [
   {id:'darujhistan', src:'flyover/darujhistan.html', name:'Darujhistan from the air',
    blurb:'The city at night in the year of the Pale campaign: the lake, the harbour, the districts climbing to Majesty Hill, Moon\'s Spawn over the water.',
-   open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)}];
+   open:s => bookOf(s) !== 'gotm' || (s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)},
+  {id:'darujhistan-tth', src:'flyover/darujhistan.html?era=tth', name:'Darujhistan, years on',
+   blurb:'The same city in Book Eight: the sky over the lake empty now, K\'rul\'s old temple a bar, the gas still burning blue.',
+   open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
