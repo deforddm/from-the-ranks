@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.78.0', ['A new flyover: Y\'Ghatan at dusk, for Book Six, the evening before the assault. The bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, and the horse lines on the flanks. Look over the city from Book Six\'s third chapter, or open it from Maps.']],
   ['13.77.0', ['A new flyover: Pale at dusk, for Book One, days after the city fell. The walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and a sky with nothing in it. Look over the city from the first chapter, or open it from Maps.']],
   ['13.76.0', ['A new flyover: Aren at dusk, for Book Four. The harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way running inland, and the army in tents on the marshaling ground. Look over the city from Book Four\'s first chapter, or open it from Maps.']],
   ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],

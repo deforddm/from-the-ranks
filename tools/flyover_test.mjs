@@ -88,6 +88,16 @@ const r4 = await page.evaluate(async () => { const wait = ms => new Promise(r =>
   const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
   const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
 ok(r4.btn && r4.src === 'flyover/aren.html', 'Book Four Ch 1 offers Aren ' + r4.src);
+/* v13.78.0: Y'Ghatan, the evening before the assault: Book Six Ch 3 offers it, and nothing of the fire is told */
+const ygh = fs.readFileSync(path.join(root, 'flyover', 'yghatan.html'), 'utf8');
+const yghCaps = (ygh.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0];
+ok(/siege lines/.test(yghCaps) && /barrows/.test(yghCaps) && /palace/.test(yghCaps), 'Y\'Ghatan: the lines, the barrows and the palace are on the tour');
+ok(!/fire|burn|oil|flame|Leoman|Dassem|Keneb|Blistig|Adjunct|Tavore|Sinn|tunnel|trap/i.test(yghCaps), 'Y\'Ghatan\'s captions hold back the fire and every name');
+const r6 = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); $('#fly').hidden = true;
+  setBook('bh'); S = newStateBH('Fresh', 'Other'); S.picksDue = []; save(); startChapter(3); await wait(250);
+  const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
+  const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
+ok(r6.btn && r6.src === 'flyover/yghatan.html', 'Book Six Ch 3 offers Y\'Ghatan ' + r6.src);
 /* the frame's page loads from the test server */
 const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
 const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');

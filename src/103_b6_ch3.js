@@ -114,7 +114,8 @@ const B6CH3 = {
   return `You are Sergeant {sgt}, Third squad, 9th Legion. ${v.length ? `${b63And(v)} ${v.length > 1 ? 'are' : 'is'} with you, sitting in a scrape behind the 9th's line with your backs to the spoil.` : 'The Third, today, is you, sitting in a scrape behind the 9th\'s line with your back to the spoil.'}${b6In('mehet') ? ' Mehet is looking at the walls. He grew up behind them.' : ''}`; },
 `The assault goes in at dusk. The marines lead it. Fist Keneb's and Tene Baralta's people go in after them. Blistig's 9th holds the reserve. The Wickans and the Khundryl ride the plain outside the walls, for anyone who tries to leave.`,
 `The reserve, the old soldiers say, is where you sit and watch other people get killed, and are grateful, and then get sent in anyway.`],
-    go:'To the line', node:'b6_c3_start'},
+    go:'To the line', node:'b6_c3_start',
+    fly:{src:'flyover/yghatan.html', go:'Look over the city'}}, // v13.78.0: the Y'Ghatan flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b6_c3_line, dusk; Book Two's Odhan at night). The 9th's reserve line on the plain south of the walls: ^ forward to the

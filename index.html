@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.77.0';
+const VERSION = '13.78.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.78.0', ['A new flyover: Y\'Ghatan at dusk, for Book Six, the evening before the assault. The bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, and the horse lines on the flanks. Look over the city from Book Six\'s third chapter, or open it from Maps.']],
   ['13.77.0', ['A new flyover: Pale at dusk, for Book One, days after the city fell. The walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and a sky with nothing in it. Look over the city from the first chapter, or open it from Maps.']],
   ['13.76.0', ['A new flyover: Aren at dusk, for Book Four. The harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way running inland, and the army in tents on the marshaling ground. Look over the city from Book Four\'s first chapter, or open it from Maps.']],
   ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],
@@ -13153,7 +13154,10 @@ const FLYOVERS = [
    open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
   {id:'pale', src:'flyover/pale.html', name:'Pale from the air',
    blurb:'The Free City at dusk, days after it fell: the walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and an empty sky.',
-   open:() => true}];
+   open:() => true},
+  {id:'yghatan', src:'flyover/yghatan.html', name:'Y\'Ghatan from the air',
+   blurb:'The old city at dusk before the assault: the bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, the horse lines on the flanks.',
+   open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -80398,7 +80402,8 @@ const B6CH3 = {
   return `You are Sergeant {sgt}, Third squad, 9th Legion. ${v.length ? `${b63And(v)} ${v.length > 1 ? 'are' : 'is'} with you, sitting in a scrape behind the 9th's line with your backs to the spoil.` : 'The Third, today, is you, sitting in a scrape behind the 9th\'s line with your back to the spoil.'}${b6In('mehet') ? ' Mehet is looking at the walls. He grew up behind them.' : ''}`; },
 `The assault goes in at dusk. The marines lead it. Fist Keneb's and Tene Baralta's people go in after them. Blistig's 9th holds the reserve. The Wickans and the Khundryl ride the plain outside the walls, for anyone who tries to leave.`,
 `The reserve, the old soldiers say, is where you sit and watch other people get killed, and are grateful, and then get sent in anyway.`],
-    go:'To the line', node:'b6_c3_start'},
+    go:'To the line', node:'b6_c3_start',
+    fly:{src:'flyover/yghatan.html', go:'Look over the city'}}, // v13.78.0: the Y'Ghatan flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b6_c3_line, dusk; Book Two's Odhan at night). The 9th's reserve line on the plain south of the walls: ^ forward to the
