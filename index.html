@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.75.0';
+const VERSION = '13.76.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.76.0', ['A new flyover: Aren at dusk, for Book Four. The harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way running inland, and the army in tents on the marshaling ground. Look over the city from Book Four\'s first chapter, or open it from Maps.']],
   ['13.75.0', ['A new flyover: Letheras at dusk, for Book Five. The river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, and the Eternal Domicile still under scaffolding. Look over the city from Book Five\'s first chapter, or from Maps once a sergeant has reached Book Five.']],
   ['13.74.1', ['Tidying: the title and the About page no longer point to the old standalone edition of Book One.'], 'm'],
   ['13.74.0', ['A second flyover: Darujhistan years on, for Book Eight. The same city at night with the sky over the lake empty and K\'rul\'s old temple a bar. Look over the city from Book Eight\'s first chapter, or from Maps once a sergeant has reached Book Eight.']],
@@ -13145,7 +13146,10 @@ const FLYOVERS = [
    open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))},
   {id:'letheras', src:'flyover/letheras.html', name:'Letheras from the air',
    blurb:'The capital of Lether at dusk, before the war: the river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, the unfinished Eternal Domicile.',
-   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'aren', src:'flyover/aren.html', name:'Aren from the air',
+   blurb:'The Malazan capital of Seven Cities at dusk: the harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way, the marshaling ground.',
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -55174,7 +55178,8 @@ const B4CH1 = {
   const owed = typeof b4MusterDue === 'function' && b4MusterDue() ? (S.f.b4_musterDue || 1) : 0; // v7.1: the empty places are the sergeant's pick at the muster (70e)
   return `You are Sergeant {sgt}, Third squad, 9th Legion, the Fourteenth Army. The army broke the Chain's survivors up when it took them in and dealt them out across its three legions like cards, so the recruits would have somebody to copy. You were dealt to Blistig's 9th, to its Second Company. ${v.length ? `${b4And(v)} came off the Chain with you and ${v.length > 1 ? 'were' : 'was'} dealt with you.` : 'Nobody else from the Chain was dealt with you.'} ${owed ? `The Fourteenth owes the squad ${numw(owed)} soldier${owed > 1 ? 's' : ''} to make it five, and the company's sergeant has the roll.` : n.length ? `The Fourteenth made the squad up to five with ${b4And(n.map(id => fill[id]))}.` : 'The Fourteenth looked at the squad, counted it, and left it as it was.'}`; },
 `This morning the Adjunct is reviewing her army on the marshaling ground. Half of it came off the transports from Quon Tali a month ago and has never heard a sword drawn in anger. The other half is trying not to show it. The 9th is drawn up on the far side of the ground from the Adjunct, which Radde, the company's sergeant, says is the best place in any army to be.`],
-    go:'Into the line', get node(){ return typeof b4MusterDue === 'function' && b4MusterDue() ? 'b4_muster' : 'b4_c1_start'; }}, // v7.1: the muster first, while the squad has places to fill (70e)
+    go:'Into the line', get node(){ return typeof b4MusterDue === 'function' && b4MusterDue() ? 'b4_muster' : 'b4_c1_start'; },
+    fly:{src:'flyover/aren.html', go:'Look over the city'}}, // v13.76.0: the Aren flyover (037b, 038d). v7.1: the muster first, while the squad has places to fill (70e)
 
   areas:[
     /* 16 x 12 (b4_c1_aren, day).  , the marshaling ground's dust  . paving  # wall  c a munitions cart  w a well  = the officers' awning  > east, into the streets

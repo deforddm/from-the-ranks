@@ -15,7 +15,10 @@ const FLYOVERS = [
    open:s => ['tth', 'dod', 'tcg'].includes(bookOf(s))},
   {id:'letheras', src:'flyover/letheras.html', name:'Letheras from the air',
    blurb:'The capital of Lether at dusk, before the war: the river quays, the Quillas Canal and the Low Walk, the Old Palace, the Azath in its yard, the unfinished Eternal Domicile.',
-   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
+   open:s => ['mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))},
+  {id:'aren', src:'flyover/aren.html', name:'Aren from the air',
+   blurb:'The Malazan capital of Seven Cities at dusk: the harbour and the fleet, the Keep, the walls and the landward gate, the Aren Way, the marshaling ground.',
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s))}];
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){

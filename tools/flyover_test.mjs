@@ -71,6 +71,17 @@ const r5 = await page.evaluate(async () => { const wait = ms => new Promise(r =>
   const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
   const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
 ok(r5.btn && r5.src === 'flyover/letheras.html', 'Book Five Ch 1 offers Letheras ' + r5.src);
+/* v13.76.0: Aren, offered on Book Four Ch 1's intro; its captions keep Book Four's opening (no one named, nothing ahead told) */
+const aren = fs.readFileSync(path.join(root, 'flyover', 'aren.html'), 'utf8');
+const arenCaps = (aren.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0];
+ok(/The Aren Way/.test(arenCaps) && /marshaling ground/.test(arenCaps) && /The Keep/.test(arenCaps), 'Aren: the Way, the marshaling ground and the Keep are on the tour');
+ok(!/Tavore|Adjunct|Coltaine|Pormqual|Blistig|Keneb|Y'Ghatan|Raraku|Sha'ik|Whirlwind|Leoman|crucif/i.test(arenCaps), 'Aren\'s captions hold back names and what Book Four has not reached');
+ok(!/cdn\.jsdelivr|unpkg\.com|cdnjs/.test(aren) && /"three": "\.\/three\/three\.module\.min\.js"/.test(aren), 'Aren loads the 3D library from the game\'s own address');
+const r4 = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); $('#fly').hidden = true;
+  setBook('hoc'); S = newStateHOC('Fresh'); S.picksDue = []; S.f.b4_musterDue = 0; save(); startChapter(1); await wait(250);
+  const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
+  const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
+ok(r4.btn && r4.src === 'flyover/aren.html', 'Book Four Ch 1 offers Aren ' + r4.src);
 /* the frame's page loads from the test server */
 const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
 const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');
