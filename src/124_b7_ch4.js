@@ -99,7 +99,8 @@ const B7CH4 = {
   return `What is left is being mustered. You are Sergeant {sgt}, Sixth Company, the Whitefinder Battalion, and the Sixth marched out of Letheras with it, four companies of what used to be a battalion, to a camp on the slopes below a hill called Kravos. ${v.length ? `${b74And(v)} ${v.length > 1 ? 'march' : 'marches'} with you.` : 'The squad, these days, is you.'}`; },
 `Somewhere to the west, the broadsheets do not say where, foreigners have come ashore and are burning things. Lether is raising an army against them out of what it has left. It is counting what it has left very carefully.`,
 `On the top of the hill are the commanders' banners. On its shoulder are the Edur, who have their own fires, and do not come down.`],
-    go:'Into the lines', node:'b7_c4_tent'},
+    go:'Into the lines', node:'b7_c4_tent',
+    fly:{src:'flyover/kravos.html', go:'Look over the camp'}}, // v13.80.0: the Kravos Hill flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b7_c4_lines, dusk). , trodden grass  . the lane  = tents  F the Sixth's fire  ^ the hill road (the banners above)  > east to the horse lines

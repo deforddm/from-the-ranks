@@ -717,7 +717,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.79.0';
+const VERSION = '13.80.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -10668,6 +10668,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.80.0', ['Every book now has a flyover of its own. Four new ones: the Chain of Dogs strung out across the Odhan at dusk (Book Two, Chapter 4), the Letherii army camped below Kravos Hill (Book Seven, Chapter 4), the march across the Wastes late in the day (Book Nine, Chapter 5), and the Glass Desert by night, stars overhead and underfoot (Book Ten, Chapter 3). Each is offered on its chapter\'s first page, and kept in Maps.']],
   ['13.79.0', ['A new flyover: Coral at night, for Book Three, before the battle. The keep on its height over the sea, the rooftops and the walls, the rings of fires on the plain, the long hill and the mountains. Look over the city from Book Three\'s last chapter, or open it from Maps.']],
   ['13.78.0', ['A new flyover: Y\'Ghatan at dusk, for Book Six, the evening before the assault. The bone-coloured walls, the palace and the temple, the Fourteenth\'s siege lines and camp, the barrows along the road, and the horse lines on the flanks. Look over the city from Book Six\'s third chapter, or open it from Maps.']],
   ['13.77.0', ['A new flyover: Pale at dusk, for Book One, days after the city fell. The walls, the old hall, the Second Army\'s tent lines and the cadre row, the siege works, the burned ground, and a sky with nothing in it. Look over the city from the first chapter, or open it from Maps.']],
@@ -13161,7 +13162,25 @@ const FLYOVERS = [
    open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))},
   {id:'coral', src:'flyover/coral.html', name:'Coral from the air',
    blurb:'The Pannion city by the sea at night: the keep on its height, the rooftops, the walls, the rings of fires on the plain, the long hill, the mountains.',
-   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))}];
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))},
+  {id:'chain', src:'flyover/chain.html', name:'The Chain of Dogs from the air',
+   blurb:'The column on the Odhan at dusk, walking west: the rearguard, the walking, the wagons and the herds, the riders gone ahead, and the river.',
+   open:s => flyReached(s, 'dg', 4)},
+  {id:'kravos', src:'flyover/kravos.html', name:'Kravos Hill from the air',
+   blurb:'The Letherii army camped below Kravos Hill at dusk: the tents, the commanders\' banners, the Edur fires apart, the farmland and the road west.',
+   open:s => flyReached(s, 'rg', 4)},
+  {id:'wastes', src:'flyover/wastes.html', name:'The Wastes from the air',
+   blurb:'The army on the march across the Wastes, late in the day: the files, the wagons, a herd far off, the escort behind, and a sky too big.',
+   open:s => flyReached(s, 'dod', 5)},
+  {id:'glass', src:'flyover/glass.html', name:'The Glass Desert from the air',
+   blurb:'The column crossing the glass by night without a lamp, stars overhead and underfoot.',
+   open:s => flyReached(s, 'tcg', 3)}];
+/* v13.80.0: open once a sergeant on this device has reached that book's chapter, or any later book */
+function flyReached(s, book, ch){
+  const order = ['gotm', 'dg', 'moi', 'hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'], b = bookOf(s);
+  if (order.indexOf(b) > order.indexOf(book)) return true;
+  return b === book && ((s.chapter || 0) >= ch || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= ch));
+}
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){
@@ -31254,7 +31273,8 @@ const B2CH4 = {
 `After Gelor Ridge there are no more Tithansi at the tail of the column at night. There is something worse, and it does not need to come close. Korbolo Dom follows a day behind, with Reloe's broken armies put back together and a great many more besides, and he does not waste one of them on a raid.`,
 `He doesn't have to. He was a Fist of the Empire. He knows how the Seventh marches, how far it can go in a day, where it will have to stop. He knows it will have to stop at the Vathar.`,
 `The river is the last thing between the column and the old forest beyond it. The Foolish Dog ride ahead to find the ford. The rest of you walk.`],
-    go:'On', node:'b2_c4_start'},
+    go:'On', node:'b2_c4_start',
+    fly:{src:'flyover/chain.html', go:'Look over the column'}}, // v13.80.0: the Chain of Dogs flyover (037b, 038d)
 
   areas:[
     /* 16 x 12.  . mud  , reeds  ~ the river (blocks)  - ford shallows  # steep bank  x drowned tree  W overturned wagon  c cart
@@ -90876,7 +90896,8 @@ const B7CH4 = {
   return `What is left is being mustered. You are Sergeant {sgt}, Sixth Company, the Whitefinder Battalion, and the Sixth marched out of Letheras with it, four companies of what used to be a battalion, to a camp on the slopes below a hill called Kravos. ${v.length ? `${b74And(v)} ${v.length > 1 ? 'march' : 'marches'} with you.` : 'The squad, these days, is you.'}`; },
 `Somewhere to the west, the broadsheets do not say where, foreigners have come ashore and are burning things. Lether is raising an army against them out of what it has left. It is counting what it has left very carefully.`,
 `On the top of the hill are the commanders' banners. On its shoulder are the Edur, who have their own fires, and do not come down.`],
-    go:'Into the lines', node:'b7_c4_tent'},
+    go:'Into the lines', node:'b7_c4_tent',
+    fly:{src:'flyover/kravos.html', go:'Look over the camp'}}, // v13.80.0: the Kravos Hill flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b7_c4_lines, dusk). , trodden grass  . the lane  = tents  F the Sixth's fire  ^ the hill road (the banners above)  > east to the horse lines
@@ -110718,7 +110739,8 @@ const B9CH5 = {
 ()=>{ const v = b95Mates().map(id => NAME(id));
   return `You are Sergeant {sgt}, Third squad, 9th Legion, marching with the heavies. ${v.length ? `${b95And(v)} ${v.length > 1 ? 'walk' : 'walks'} with you, a hole further in on every belt.` : 'The Third, today, is you, a hole further in on the belt.'} The clerks still say Kolanse. The clerks are eating the same biscuit as everybody else, and say it less often.`; },
 `Tonight the quartermaster cut the ration again.`],
-    go:'Into the camp', node:'b9_c5_start'},
+    go:'Into the camp', node:'b9_c5_start',
+    fly:{src:'flyover/wastes.html', go:'Look over the march'}}, // v13.80.0: the Wastes flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b9_c5_wastes, night). The column's camp on open ground: r bare stone  T tents  W the company's ration wagons  H Harro's
@@ -117936,7 +117958,8 @@ const B10CH3 = {
 ()=>{ const v = (S.squad || []).filter(id => id !== 'sgt' && b10In(id)).map(id => NAME(id));
   return `You are Sergeant {sgt}, Third squad, with the heavies${b103South() ? ', lent to the Letherii as drill-sergeants, which out here means guarding a wagon' : ''}. ${v.length ? `${v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] + ' are' : v[0] + ' is'} the Third, still.` : 'The Third, still, is you.'}`; },
 `The water is counted at every halt. The beasts are dying. The army has not been told why it is out here, and it has stopped expecting to be.`],
-    go:'To the lie-up', node:'b10_c3_start'},
+    go:'To the lie-up', node:'b10_c3_start',
+    fly:{src:'flyover/glass.html', go:'Look over the glass'}}, // v13.80.0: the Glass Desert flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b10_c3_ground, day). The first lie-up. . the glass (or the road's dry ground)  c a cloak on a spear-shaft, soldiers under it

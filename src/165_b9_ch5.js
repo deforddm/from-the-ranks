@@ -116,7 +116,8 @@ const B9CH5 = {
 ()=>{ const v = b95Mates().map(id => NAME(id));
   return `You are Sergeant {sgt}, Third squad, 9th Legion, marching with the heavies. ${v.length ? `${b95And(v)} ${v.length > 1 ? 'walk' : 'walks'} with you, a hole further in on every belt.` : 'The Third, today, is you, a hole further in on the belt.'} The clerks still say Kolanse. The clerks are eating the same biscuit as everybody else, and say it less often.`; },
 `Tonight the quartermaster cut the ration again.`],
-    go:'Into the camp', node:'b9_c5_start'},
+    go:'Into the camp', node:'b9_c5_start',
+    fly:{src:'flyover/wastes.html', go:'Look over the march'}}, // v13.80.0: the Wastes flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b9_c5_wastes, night). The column's camp on open ground: r bare stone  T tents  W the company's ration wagons  H Harro's

@@ -27,7 +27,25 @@ const FLYOVERS = [
    open:s => ['rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'bh' && ((s.chapter || 0) >= 3 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 3)))},
   {id:'coral', src:'flyover/coral.html', name:'Coral from the air',
    blurb:'The Pannion city by the sea at night: the keep on its height, the rooftops, the walls, the rings of fires on the plain, the long hill, the mountains.',
-   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))}];
+   open:s => ['hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'].includes(bookOf(s)) || (bookOf(s) === 'moi' && ((s.chapter || 0) >= 7 || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= 7)))},
+  {id:'chain', src:'flyover/chain.html', name:'The Chain of Dogs from the air',
+   blurb:'The column on the Odhan at dusk, walking west: the rearguard, the walking, the wagons and the herds, the riders gone ahead, and the river.',
+   open:s => flyReached(s, 'dg', 4)},
+  {id:'kravos', src:'flyover/kravos.html', name:'Kravos Hill from the air',
+   blurb:'The Letherii army camped below Kravos Hill at dusk: the tents, the commanders\' banners, the Edur fires apart, the farmland and the road west.',
+   open:s => flyReached(s, 'rg', 4)},
+  {id:'wastes', src:'flyover/wastes.html', name:'The Wastes from the air',
+   blurb:'The army on the march across the Wastes, late in the day: the files, the wagons, a herd far off, the escort behind, and a sky too big.',
+   open:s => flyReached(s, 'dod', 5)},
+  {id:'glass', src:'flyover/glass.html', name:'The Glass Desert from the air',
+   blurb:'The column crossing the glass by night without a lamp, stars overhead and underfoot.',
+   open:s => flyReached(s, 'tcg', 3)}];
+/* v13.80.0: open once a sergeant on this device has reached that book's chapter, or any later book */
+function flyReached(s, book, ch){
+  const order = ['gotm', 'dg', 'moi', 'hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg'], b = bookOf(s);
+  if (order.indexOf(b) > order.indexOf(book)) return true;
+  return b === book && ((s.chapter || 0) >= ch || bookDone(s) || Object.keys(s.chapters || {}).some(n => +n >= ch));
+}
 const flyoversOpen = () => { const all = allSergeants(); return FLYOVERS.filter(f => all.some(({s}) => { try { return f.open(s); } catch(e) { return false; } })); };
 
 function mapsHTML(){

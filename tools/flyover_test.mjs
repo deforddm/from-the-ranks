@@ -109,6 +109,27 @@ const r3 = await page.evaluate(async () => { const wait = ms => new Promise(r =>
   const b = document.querySelector('#bFly'); if (!b) return {btn:false}; b.click(); await wait(300);
   const src = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly(); return {btn:true, src}; });
 ok(r3.btn && r3.src === 'flyover/coral.html', 'Book Three Ch 7 offers Coral ' + r3.src);
+/* v13.80.0: a flyover for every book: the four new ones are offered on their chapters and hold back what is ahead */
+for (const [file, bad, must] of [
+  ['chain', /Coltaine|Duiker|Korbolo|Dom\b|Reloe|Bult|Lull|Aren|crucif|Vathar Crossing|Day of Pure Blood/i, /The rearguard/],
+  ['kravos', /Tehol|Rhulad|Hanradi|Preda|Malazan|Bonehunters|Adjunct|Tavore|Keneb/i, /The Edur fires|The shoulder/],
+  ['wastes', /Nah'ruk|short-tail|K'Chain|Tavore|Adjunct|Fiddler|Blistig|Pores|Brys|thirst|blood/i, /The files/],
+  ['glass', /Crippled|Fallen One|Assail|Forkrul|Icarias|Snake|blood|urine|lake|Bugg|Tavore|Adjunct|days/i, /Underfoot/],
+]) {
+  const html = fs.readFileSync(path.join(root, 'flyover', file + '.html'), 'utf8');
+  const caps = (html.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0];
+  ok(must.test(caps), file + ': its tour is there');
+  ok(!bad.test(caps), file + '\'s captions hold back names and what is ahead');
+  ok(!/cdn\.jsdelivr|unpkg\.com|cdnjs/.test(html), file + ' loads nothing from outside');
+}
+const r10 = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const out = {};
+  for (const [book, mk, ch] of [['dg', () => newStateDG('Fresh'), 4], ['rg', () => newStateRG('Fresh', 'Other'), 4], ['dod', () => newStateDOD('Fresh', 'Other'), 5], ['tcg', () => newStateTCG('Fresh', 'Other'), 3]]) {
+    $('#fly').hidden = true; setBook(book); S = mk(); S.picksDue = []; save(); startChapter(ch); await wait(250);
+    const b = document.querySelector('#bFly'); if (!b) { out[book] = ''; continue; }
+    b.click(); await wait(300); out[book] = (document.querySelector('#fly iframe') || {getAttribute:() => ''}).getAttribute('src'); closeFly();
+  }
+  return out; });
+ok(r10.dg === 'flyover/chain.html' && r10.rg === 'flyover/kravos.html' && r10.dod === 'flyover/wastes.html' && r10.tcg === 'flyover/glass.html', 'every book offers its own flyover ' + JSON.stringify(r10));
 /* the frame's page loads from the test server */
 const resp = await page.request.get(new URL('flyover/darujhistan.html', srv.url).href); ok(resp.status() === 200, 'the flyover page is served');
 const lib = await page.request.get(new URL('flyover/three/three.module.min.js', srv.url).href); ok(lib.status() === 200, 'the 3D library is served');

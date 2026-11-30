@@ -156,7 +156,8 @@ const B10CH3 = {
 ()=>{ const v = (S.squad || []).filter(id => id !== 'sgt' && b10In(id)).map(id => NAME(id));
   return `You are Sergeant {sgt}, Third squad, with the heavies${b103South() ? ', lent to the Letherii as drill-sergeants, which out here means guarding a wagon' : ''}. ${v.length ? `${v.length > 1 ? v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] + ' are' : v[0] + ' is'} the Third, still.` : 'The Third, still, is you.'}`; },
 `The water is counted at every halt. The beasts are dying. The army has not been told why it is out here, and it has stopped expecting to be.`],
-    go:'To the lie-up', node:'b10_c3_start'},
+    go:'To the lie-up', node:'b10_c3_start',
+    fly:{src:'flyover/glass.html', go:'Look over the glass'}}, // v13.80.0: the Glass Desert flyover (037b, 038d)
 
   areas:[
     /* 16 x 12 (b10_c3_ground, day). The first lie-up. . the glass (or the road's dry ground)  c a cloak on a spear-shaft, soldiers under it

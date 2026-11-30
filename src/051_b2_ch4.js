@@ -47,7 +47,8 @@ const B2CH4 = {
 `After Gelor Ridge there are no more Tithansi at the tail of the column at night. There is something worse, and it does not need to come close. Korbolo Dom follows a day behind, with Reloe's broken armies put back together and a great many more besides, and he does not waste one of them on a raid.`,
 `He doesn't have to. He was a Fist of the Empire. He knows how the Seventh marches, how far it can go in a day, where it will have to stop. He knows it will have to stop at the Vathar.`,
 `The river is the last thing between the column and the old forest beyond it. The Foolish Dog ride ahead to find the ford. The rest of you walk.`],
-    go:'On', node:'b2_c4_start'},
+    go:'On', node:'b2_c4_start',
+    fly:{src:'flyover/chain.html', go:'Look over the column'}}, // v13.80.0: the Chain of Dogs flyover (037b, 038d)
 
   areas:[
     /* 16 x 12.  . mud  , reeds  ~ the river (blocks)  - ford shallows  # steep bank  x drowned tree  W overturned wagon  c cart
