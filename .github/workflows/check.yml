@@ -1,4 +1,4 @@
-# Runs on every push to main: the page builds from src/ to exactly the index.html that was committed, every file parses,
+# Runs on every push to main: the page builds from src/ to exactly the index.html and game.js that were committed, every file parses,
 # and the content lint passes (every dialogue node under random states, soft-locks, references, a function declared twice).
 # It does not run the test suite (over an hour); that stays the full lane's job before a ship (docs/series-playbook.md §5).
 # A red cross here means the live site was built from a push that fails one of these: fix forward with a patch version.
@@ -16,13 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: The committed index.html is what src/ builds
+      - name: The committed index.html and game.js are what src/ builds
         run: |
           python3 build.py
-          git diff --exit-code --stat -- index.html
+          git diff --exit-code --stat -- index.html game.js
       - name: Every file parses
         run: |
-          for f in src/*.js sw.js; do node --check "$f"; done
+          for f in src/*.js sw.js game.js; do node --check "$f"; done
       - name: The version and the cache name match
         run: |
           v=$(sed -n "s/^const VERSION = '\(.*\)';.*/\1/p" src/010_preamble.js)

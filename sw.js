@@ -1,8 +1,9 @@
-const CACHE = 'ftr-v13.83.1'; // the title's ten book covers are stills (029): they were ten moving pictures redrawn every frame; no file added
+const CACHE = 'ftr-v13.84.0'; // the game's code is its own file, game.js (build.py): read off the main thread and kept compiled between launches; game.js added below
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
-const PAGE = './index.html'; // the 2.5 MB game. Precached once; './' and every navigation are answered from it.
+const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
+const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
-const ASSETS = [PAGE].concat(OFFICIAL ? ['./manifest-official.webmanifest', './icon-official-192.png', './icon-official-512.png', './icon-official-maskable-512.png', './apple-touch-icon-official.png']
+const ASSETS = [PAGE, CODE].concat(OFFICIAL ? ['./manifest-official.webmanifest', './icon-official-192.png', './icon-official-512.png', './icon-official-maskable-512.png', './apple-touch-icon-official.png']
   : ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png']);
 /* A new version installs and then WAITS. The page shows "Update ready"; tapping it posts 'skip', and only then
    does the new version take over (the page reloads itself on controllerchange). Never skipWaiting on install. */
