@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.81.0'; // Soldier re-tuned on 120 fights (985); no file added
+const CACHE = 'ftr-v13.82.0'; // smoother frames (012b): pacing on 120 Hz screens, nothing drawn under what covers it, quality steps on slow devices; no file added
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the 2.5 MB game. Precached once; './' and every navigation are answered from it.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

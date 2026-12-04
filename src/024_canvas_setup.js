@@ -22,7 +22,7 @@ function fitCanvas(cols, rows){
     const room = exploreRoom(cv.parentElement), Tc = clamp(Math.floor(room / rows), T, Math.max(T, Math.min(46, Math.floor(w / 8))));
     if (Tc > T) { T = Tc; vw = Math.min(cols*T, w); vh = Math.min(rows*T, Math.max(room, T*8)); }
   }
-  const dpr = Math.min(2, window.devicePixelRatio || 1), pan = ex && (vw < cols*T || vh < rows*T);
+  const dpr = DPR(), pan = ex && (vw < cols*T || vh < rows*T);
   const sized = () => { cv.width = vw * dpr; cv.height = vh * dpr; cv.style.width = vw + 'px'; cv.style.height = vh + 'px'; cv.classList.toggle('pan', pan); const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx; };
   if (G.cv === cv && G.T === T && G.cols === cols && G.rows === rows && G.dpr === dpr && !(ex && G.azath !== !!(S && S.f && S.f.c6_azath))) {
     G.hudH = hud ? hud.offsetHeight : null;

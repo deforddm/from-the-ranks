@@ -121,7 +121,7 @@ function paintMoiStill(x, W, H){
   return {fires, hz};
 }
 function startTitleMOI(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const snow = Array.from({length:70}, () => ({x: Math.random(), y: Math.random(), v: .00003 + Math.random()*.00008, s: .8 + Math.random()*1.4, w: Math.random()*7}));
   const quorl = (x, y, s, t) => { // a Black Moranth flier, going away to the south-west: long body, two pairs of wings, the rider low on it

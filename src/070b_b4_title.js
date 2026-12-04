@@ -99,7 +99,7 @@ function paintHocStill(x, W, H){
   return {hz, rx, ry, rw, M};
 }
 function startTitleHOC(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const walkers = Array.from({length:140}, (_, i) => ({u: i/140, k: i % 4, v: .000006 + Math.random()*.000002}));
   const dust = Array.from({length:60}, () => ({x: Math.random(), y: .3 + Math.random()*.6, v: .00003 + Math.random()*.00008, s: 20 + Math.random()*80}));

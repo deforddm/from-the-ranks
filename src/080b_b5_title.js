@@ -116,7 +116,7 @@ function paintMtStill(x, W, H){
   return {hz, ccx, ccy, cwv, M};
 }
 function startTitleMT(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const glints = Array.from({length:60}, (_, i) => ({v: Math.pow(Math.random(), .8)*.95, k: Math.random() - .5, p: Math.random()*7}));
   const birds = Array.from({length:40}, () => ({x: .4 + Math.random()*.7, y: .3 + Math.random()*.14, v: .000008 + Math.random()*.000006}));

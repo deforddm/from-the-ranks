@@ -8,7 +8,7 @@ function mgOpen(o){
   el.innerHTML = `<div class="mgbox"><div class="mghead"><div><div class="kick">${o.kick || ''}</div><h2 class="m">${o.title}</h2></div><button class="btn" id="mgLeave" data-bot="1">${o.leaveText || 'Leave'}</button></div>
     <div class="mgstage"><canvas id="mgcv"></canvas>${o.over || ''}</div><div class="mgpanel" id="mgPanel"></div></div>`;
   const cv = $('#mgcv'), ctx = cv.getContext('2d');
-  MG.fit = () => { const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
+  MG.fit = () => { const dpr = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
   MG.refit = () => { cv.style.height = ''; MG.fit(); mgRoom(); };
   MG.fit(); window.addEventListener('resize', MG.refit); MG.ctx = ctx; MG.cv = cv;
   if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => mgRoom()); MG.ro.observe($('#mgPanel')); } // the talk reflowing (a font arriving late) counts too

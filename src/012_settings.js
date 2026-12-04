@@ -18,5 +18,7 @@ function applySet(){
   document.body.classList.toggle('auto-motion', SET.motion === 'auto');
   AUDIO.applyVolumes();
 }
-const REDUCE = () => SET.motion === 'off' || (SET.motion === 'auto' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* the phone's "reduce motion" setting, asked once: the answer stays live (v13.82.0: it was asked afresh on every call, hundreds of times a frame) */
+const RM_Q = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch(e) { return {matches:false}; } })();
+const REDUCE = () => SET.motion === 'off' || (SET.motion === 'auto' && RM_Q.matches);
 

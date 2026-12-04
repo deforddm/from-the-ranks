@@ -99,7 +99,7 @@ function paintChainStill(x, W, H){
   x.strokeStyle = 'rgba(184,100,44,.4)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(W*.6, H*.86); x.quadraticCurveTo(W*.75, H*.812, W*.95, H*.833); x.stroke();
 }
 function startTitleChain(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const walkers = Array.from({length:150}, (_, i) => ({u: i/150 + Math.random()/150, k: Math.random(), v: .000004 + Math.random()*.000003}));
   const crows = Array.from({length:16}, (_, i) => ({a: i/16*Math.PI*2, r: .6 + Math.random()*.5, v: .00012 + Math.random()*.00008, f: Math.random()*7, c: i < 11 ? 0 : 1}));

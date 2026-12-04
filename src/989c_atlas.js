@@ -240,7 +240,7 @@ function atlRouteStatic(W, H, dpr, book, ch){
   return c;
 }
 function atlasRoute(cv, s, t){
-  const book = ATL_ROUTES[bookOf(s)] ? bookOf(s) : 'gotm', R = ATL_ROUTES[book], dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const book = ATL_ROUTES[bookOf(s)] ? bookOf(s) : 'gotm', R = ATL_ROUTES[book], dpr = DPR(), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const ch = Math.max(0, Math.min(7, s.chapter || 0)), fonts = document.fonts && document.fonts.check ? document.fonts.check("12px 'IM Fell English SC'") : true, key = [book, ch, W, H, dpr, fonts].join('|');
   if (!cv._atl || cv._atl.key !== key) cv._atl = {key, img:atlRouteStatic(W, H, dpr, book, ch)};

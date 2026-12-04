@@ -8,13 +8,13 @@ const SCENEX = {};
 function sceneFit(cv){
   const ctx = cv.getContext('2d'), cw = cv.clientWidth, ch = cv.clientHeight;
   if (!cw || !ch) { ctx.setTransform(1,0,0,1,0,0); return {ctx, W:cv.width, H:cv.height}; }
-  const dpr = Math.min(2, window.devicePixelRatio || 1), bw = Math.round(cw*dpr), bh = Math.round(ch*dpr), k = Math.max(1, ch / 240);
+  const dpr = DPR(), bw = Math.round(cw*dpr), bh = Math.round(ch*dpr), k = Math.max(1, ch / 240);
   if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
   SCENE_K = k; ctx.setTransform(bw/cw*k, 0, 0, bh/ch*k, 0, 0); return {ctx, W:cw/k, H:ch/k};
 }
 /* the still parts of a backdrop, painted once per kind and size; the frame only adds what moves */
 const SCENE_CACHE = new Map();
-function sceneLayer(key, W, H, paint){ const dpr = Math.min(2, window.devicePixelRatio || 1) * SCENE_K, k = `${key}|${W}x${H}|${dpr}`; let c = SCENE_CACHE.get(k);
+function sceneLayer(key, W, H, paint){ const dpr = DPR() * SCENE_K, k = `${key}|${W}x${H}|${dpr}`; let c = SCENE_CACHE.get(k);
   if (!c) { c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W*dpr)); c.height = Math.max(1, Math.round(H*dpr)); const x = c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); paint(x, W, H); if (SCENE_CACHE.size > 12) SCENE_CACHE.clear(); SCENE_CACHE.set(k, c); }
   return c; }
 const sceneSquad = () => (typeof SQUAD === 'function' && S ? SQUAD() : PORDER);

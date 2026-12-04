@@ -27,16 +27,25 @@ function dockSheet(){
 }
 function loop(t){
   dockSheet();
+  /* v13.82.0 (012b): a 120 Hz screen draws every other refresh; what is covered is not drawn, or drawn at a quarter rate under a dimmed layer */
+  const cover = PERF.cover(t);
+  if (PERF.tick(t, cover)) {
+    if (cover === 0 || (cover === 1 && PERF.dim())) drawScreen(t);
+    else if (view === 'battle' && B) battleWatchdog(performance.now()); // drawBattle runs it; it keeps running while the fight is covered
+    if (charAnim) charAnim(t);
+    if (cardAnim) cardAnim();
+    if (MG.anim) MG.anim(t);
+    if (routeAnim) routeAnim(t);
+  }
+  padPoll();
+  requestAnimationFrame(loop);
+}
+/* the map, the fight, the title or the backdrop: whatever the game shows under its sheets and dialogs */
+function drawScreen(t){
   if (view === 'explore') drawExplore(t); else if (view === 'battle') drawBattle(t);
   else if (view === 'title' && titleAnim) titleAnim();
   const scv = $('#scv'); if (scv && (view === 'scene' || view === 'intro' || view === 'end' || view === 'finale')) { if (SCENEX[G.sceneKind]) SCENEX[G.sceneKind](scv, t); else if (FETE_SCENES.includes(G.sceneKind)) drawEstate(scv, G.sceneKind, t); else if (G.sceneKind === 'camp' || G.sceneKind === 'camp_night') drawCamp(scv, t, G.sceneKind === 'camp_night'); else if (G.sceneKind === 'tent' || G.sceneKind === 'fire') drawInterior(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('plain') || G.sceneKind.startsWith('hills'))) drawPlain(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('city') || ['inn','cellar','room','roof','roof_night'].includes(G.sceneKind))) drawCity(scv, G.sceneKind, t); else drawScene(scv, G.sceneKind, t); }
   if (view === 'finale' && finAnim) finAnim(t);
-  if (charAnim) charAnim(t);
-  if (cardAnim) cardAnim();
-  if (MG.anim) MG.anim(t);
-  if (routeAnim) routeAnim(t);
-  padPoll();
-  requestAnimationFrame(loop);
 }
 function start(){
   applySet();

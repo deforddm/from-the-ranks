@@ -41,7 +41,7 @@ function cardSequence(done, opt = {}){
   el.innerHTML = `<canvas id="ccv"></canvas><div class="cf" id="cfText"><div class="cn">${esc(c.name)}</div><div class="cfx">${esc(c.fx || '')}</div><div class="ct">${smartq(esc(ctxt || '').replace(/&quot;/g,'"'))}</div>
     ${pc ? `<div class="cfold"><span class="fold">✦ Tattersail's Fold: or keep the first card,</span> <b>${esc(pc.name)}</b> <span>${esc(pc.fx || '')}</span></div>` : ''}
     <div class="row cfrow"><button class="btn primary" id="cfGo">${second ? `Keep ${esc(c.name)}` : self ? 'Put the card away' : bones ? 'Gather the bones' : BK && BK.done ? BK.done() : S.chapter ? "Put the cards away" : "Descend"}</button>${vis ? `<button class="btn vis" id="cfVis">✦ ${BK && BK.look ? BK.look() : 'Look into the card'}</button>` : ''}${second ? `<button class="btn" id="cfKeep">Keep ${esc(pc.name)}</button>` : ''}${canFold ? `<button class="btn trk" id="cfFold">✦ Draw again · Tattersail's Fold</button>` : ''}</div></div>`;
-  const cv = $('#ccv'), ctx = cv.getContext('2d'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = $('#ccv'), ctx = cv.getContext('2d'); const dpr = DPR();
   let img = null, lay = null;
   const sq = !!(BK && BK.square && BK.square()); // v8.0: Book Five lays square tiles of the Holds, not cards (80c)
   const layout = () => { const W = el.clientWidth, H = el.clientHeight, CW = Math.min(160, W*.3, H*.2) * (sq ? 1.12 : 1), CH = sq ? CW : CW*1.5; return {W, H, CW, CH, cx:W/2, deckX:W/2 - CW/2, deckY:Math.min(H*.82, H - CH - 10)}; };

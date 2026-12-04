@@ -234,6 +234,8 @@ h2.m{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0;color
 @media (prefers-reduced-motion: reduce){.auto-motion *{animation:none!important;transition:none!important}}
 body.reduce::before{animation:none!important}
 @media (prefers-reduced-motion: reduce){body.auto-motion::before{animation:none!important}}
+/* v13.82.0: a device that can't keep up (012b) keeps the grain but stops blending it into everything under it and stops it moving: the blend redrew the whole screen on every frame */
+body.lowfx::before{mix-blend-mode:normal;opacity:.07;animation:none}
 .objective{font-family:var(--prose);font-size:.85rem;color:#f2c46b;text-align:center;padding:4px 10px;border-bottom:1px solid rgba(232,192,115,.2);letter-spacing:.02em}
 .picks{display:grid;gap:10px}.picks .pk{border:1px solid rgba(232,192,115,.2);padding:8px 10px;border-radius:6px}.picks .pk h4{margin:0 0 6px}.picks .opt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks .opt2 button{text-align:left;white-space:normal;line-height:1.3;padding:8px}.picks .opt2 button b{display:block;font-family:var(--display)}.picks .opt2 button.on{outline:2px solid var(--brass)}
 .kit .row{gap:6px;flex-wrap:wrap}.kit .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.kit .it small{display:block;opacity:.7}
@@ -717,7 +719,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.81.0';
+const VERSION = '13.82.0';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -818,8 +820,78 @@ function applySet(){
   document.body.classList.toggle('auto-motion', SET.motion === 'auto');
   AUDIO.applyVolumes();
 }
-const REDUCE = () => SET.motion === 'off' || (SET.motion === 'auto' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* the phone's "reduce motion" setting, asked once: the answer stays live (v13.82.0: it was asked afresh on every call, hundreds of times a frame) */
+const RM_Q = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch(e) { return {matches:false}; } })();
+const REDUCE = () => SET.motion === 'off' || (SET.motion === 'auto' && RM_Q.matches);
 
+
+/* ============ smooth frames (v13.82.0) ============
+   Players noticed stutter (David, Dec 3, 2026). The game redraws its canvases on every screen refresh; three things here keep
+   that even, and none of them changes what is drawn on a phone that keeps up.
+   1. Pace. A 120 Hz (or faster) screen refreshes twice as often as the game was made for: the game now draws every other
+      refresh there (every third on a 165 Hz one), so it draws about 60 frames a second, as on any other phone. Sparks, fog,
+      ash and fire move a step per drawn frame, so on a fast screen they had been running at double speed.
+   2. Cover. Nothing under a flyover, a table game, the picture viewer or a card reading is redrawn while it is open (they
+      cover the screen); under the squad sheets, settings and dialogs (which leave 12% of it showing) the map, the fight and
+      the backdrops are redrawn at a quarter of the rate. What is on top keeps its full rate.
+   3. Quality. On the map, in a fight or on a backdrop, a device that stays under about 40 frames a second for a few seconds
+      steps down once: the film grain stops blending (a full-screen effect, the heaviest on a phone's graphics chip) and the
+      canvases draw at 1.5 pixels per screen point, not 2; then, if that helped and it is still slow, at 1. A step that made
+      no difference (a phone on battery saver holds every page at 30 frames a second) is undone, and the steps stop there.
+      Nothing is kept between sittings: every launch starts at full quality. */
+let DPR_CAP = 2;
+const DPR = () => Math.min(DPR_CAP, window.devicePixelRatio || 1); // every canvas in the game sizes itself by this
+const PERF = (() => {
+  const ticks = [], drawn = [], med = a => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+  const TIERS = [{cap:2, fx:false}, {cap:1.5, fx:true}, {cap:1, fx:true}];
+  const P = {skip:1, tier:0, settled:false, trial:null, refit:false};
+  let lastTick = 0, lastDraw = 0, k = 0, dimK = 0, cardIn = 0, quietUntil = 0, wasLive = false;
+  const shown = s => { const e = document.querySelector(s); return !!e && !e.hidden; };
+  /* 2: something covers the whole screen; 1: a dimmed layer leaves the game showing faintly; 0: nothing over the game */
+  P.cover = now => {
+    if (shown('#fly') || shown('#mg') || shown('#artview')) return 2;
+    const cf = document.querySelector('#cardfx'), cin = !!cf && !cf.hidden && cf.classList.contains('in');
+    if (!cin) cardIn = 0; else if (!cardIn) cardIn = now; // the reading fades in over .55s: until then the game still shows through it
+    if (cin && now - cardIn > 650) return 2;
+    if (shown('#chars') || shown('#settings') || shown('#modal') || (cf && !cf.hidden)) return 1;
+    return 0;
+  };
+  const apply = () => {
+    const c = TIERS[P.tier]; DPR_CAP = c.cap; document.body.classList.toggle('lowfx', c.fx);
+    P.refit = true; quietUntil = lastTick + 700; drawn.length = 0; // the first frames after a refit are slow by nature
+  };
+  /* resize the map or the fight to the new pixel density; a fight waits for a quiet moment (no move or blow under way) */
+  const refit = () => {
+    if (view === 'explore' && G.cv) { fitCanvas(ACOLS(), AROWS()); P.refit = false; }
+    else if (view === 'battle' && B && G.cv) { if (B.busy) return; fitCanvas(8, 10); battleHeadroom(); P.refit = false; }
+    else P.refit = false; // a backdrop or a table game picks the new density up on its next frame (sceneFit, sceneLayer, MG.fit)
+  };
+  const judge = m => { // m: the median time between drawn frames, in ms, over the last 90 drawn frames
+    if (P.trial) { const t = P.trial; P.trial = null;
+      if (m < t.m0 * .9) { if (P.tier >= TIERS.length - 1) P.settled = true; return; } // it helped: keep it
+      P.tier = t.from; P.settled = true; apply(); return; // it made no difference: back as it was, and no more steps
+    }
+    const nx = TIERS[P.tier + 1]; // the next step: the first changes the grain at any density; the others only where the screen is sharper than their cap
+    if (m > 25 && nx && (P.tier === 0 || (window.devicePixelRatio || 1) > nx.cap)) { P.trial = {from:P.tier, m0:m}; P.tier++; apply(); }
+  };
+  /* called once per screen refresh; returns whether this refresh draws */
+  P.tick = (t, cover) => {
+    const dt = t - lastTick; lastTick = t;
+    if (dt > 0 && dt < 100) { ticks.push(dt); if (ticks.length > 40) ticks.shift(); }
+    if (ticks.length >= 20 && !(k % 20)) P.skip = Math.max(1, Math.floor(1000 / med(ticks) / 55)); // 120 and 144 Hz: 2; 165: 3; 240: 4; 60 and 90: 1
+    const draw = (k++ % P.skip) === 0; if (!draw) return false;
+    if (P.refit) refit();
+    // the time between drawn frames, measured only where the game draws the most and nothing is over it
+    const live = !P.settled && !P.refit && cover === 0 && !document.hidden && ['explore', 'battle', 'scene', 'intro'].includes(view) && t > quietUntil;
+    if (live && wasLive) { const d = t - lastDraw; if (d > 0 && d < 250) drawn.push(d); }
+    wasLive = live; lastDraw = t;
+    if (drawn.length >= 90) { const m = med(drawn); drawn.length = 0; judge(m); }
+    return true;
+  };
+  /* under a dimmed layer, the game behind it is redrawn on one drawn frame in four */
+  P.dim = () => (dimK++ % 4) === 0;
+  return P;
+})();
 
 /* ============ audio engine (all procedural) ============ */
 /* Everything is synthesised with WebAudio; there are no samples.
@@ -5942,7 +6014,7 @@ function cardSequence(done, opt = {}){
   el.innerHTML = `<canvas id="ccv"></canvas><div class="cf" id="cfText"><div class="cn">${esc(c.name)}</div><div class="cfx">${esc(c.fx || '')}</div><div class="ct">${smartq(esc(ctxt || '').replace(/&quot;/g,'"'))}</div>
     ${pc ? `<div class="cfold"><span class="fold">✦ Tattersail's Fold: or keep the first card,</span> <b>${esc(pc.name)}</b> <span>${esc(pc.fx || '')}</span></div>` : ''}
     <div class="row cfrow"><button class="btn primary" id="cfGo">${second ? `Keep ${esc(c.name)}` : self ? 'Put the card away' : bones ? 'Gather the bones' : BK && BK.done ? BK.done() : S.chapter ? "Put the cards away" : "Descend"}</button>${vis ? `<button class="btn vis" id="cfVis">✦ ${BK && BK.look ? BK.look() : 'Look into the card'}</button>` : ''}${second ? `<button class="btn" id="cfKeep">Keep ${esc(pc.name)}</button>` : ''}${canFold ? `<button class="btn trk" id="cfFold">✦ Draw again · Tattersail's Fold</button>` : ''}</div></div>`;
-  const cv = $('#ccv'), ctx = cv.getContext('2d'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = $('#ccv'), ctx = cv.getContext('2d'); const dpr = DPR();
   let img = null, lay = null;
   const sq = !!(BK && BK.square && BK.square()); // v8.0: Book Five lays square tiles of the Holds, not cards (80c)
   const layout = () => { const W = el.clientWidth, H = el.clientHeight, CW = Math.min(160, W*.3, H*.2) * (sq ? 1.12 : 1), CH = sq ? CW : CW*1.5; return {W, H, CW, CH, cx:W/2, deckX:W/2 - CW/2, deckY:Math.min(H*.82, H - CH - 10)}; };
@@ -6412,7 +6484,7 @@ function paintTitleSkyline(x, W, H){
 }
 function startTitleBackdrop(cv, book){
   if (book && BOOKS[book] && BOOKS[book].titleScene === 'chain' && typeof startTitleChain === 'function') return startTitleChain(cv); // Book Two (47d)
-  const ctx = cv.getContext('2d'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const ctx = cv.getContext('2d'); const dpr = DPR();
   let spawn = null, sky = null, lits = [];
   const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr,0,0,dpr,0,0); spawn = sky = null; }; fit(); window.addEventListener('resize', fit);
   const ashp = Array.from({length:160}, (_, i) => ({x: Math.random(), y: Math.random(), v: .00008 + Math.random()*.00025, w: Math.random()*7, s: .8 + Math.random()*1.6}));
@@ -6445,13 +6517,13 @@ const SCENEX = {};
 function sceneFit(cv){
   const ctx = cv.getContext('2d'), cw = cv.clientWidth, ch = cv.clientHeight;
   if (!cw || !ch) { ctx.setTransform(1,0,0,1,0,0); return {ctx, W:cv.width, H:cv.height}; }
-  const dpr = Math.min(2, window.devicePixelRatio || 1), bw = Math.round(cw*dpr), bh = Math.round(ch*dpr), k = Math.max(1, ch / 240);
+  const dpr = DPR(), bw = Math.round(cw*dpr), bh = Math.round(ch*dpr), k = Math.max(1, ch / 240);
   if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
   SCENE_K = k; ctx.setTransform(bw/cw*k, 0, 0, bh/ch*k, 0, 0); return {ctx, W:cw/k, H:ch/k};
 }
 /* the still parts of a backdrop, painted once per kind and size; the frame only adds what moves */
 const SCENE_CACHE = new Map();
-function sceneLayer(key, W, H, paint){ const dpr = Math.min(2, window.devicePixelRatio || 1) * SCENE_K, k = `${key}|${W}x${H}|${dpr}`; let c = SCENE_CACHE.get(k);
+function sceneLayer(key, W, H, paint){ const dpr = DPR() * SCENE_K, k = `${key}|${W}x${H}|${dpr}`; let c = SCENE_CACHE.get(k);
   if (!c) { c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W*dpr)); c.height = Math.max(1, Math.round(H*dpr)); const x = c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); paint(x, W, H); if (SCENE_CACHE.size > 12) SCENE_CACHE.clear(); SCENE_CACHE.set(k, c); }
   return c; }
 const sceneSquad = () => (typeof SQUAD === 'function' && S ? SQUAD() : PORDER);
@@ -7150,7 +7222,7 @@ function fitCanvas(cols, rows){
     const room = exploreRoom(cv.parentElement), Tc = clamp(Math.floor(room / rows), T, Math.max(T, Math.min(46, Math.floor(w / 8))));
     if (Tc > T) { T = Tc; vw = Math.min(cols*T, w); vh = Math.min(rows*T, Math.max(room, T*8)); }
   }
-  const dpr = Math.min(2, window.devicePixelRatio || 1), pan = ex && (vw < cols*T || vh < rows*T);
+  const dpr = DPR(), pan = ex && (vw < cols*T || vh < rows*T);
   const sized = () => { cv.width = vw * dpr; cv.height = vh * dpr; cv.style.width = vw + 'px'; cv.style.height = vh + 'px'; cv.classList.toggle('pan', pan); const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx; };
   if (G.cv === cv && G.T === T && G.cols === cols && G.rows === rows && G.dpr === dpr && !(ex && G.azath !== !!(S && S.f && S.f.c6_azath))) {
     G.hudH = hud ? hud.offsetHeight : null;
@@ -10668,6 +10740,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.82.0', ['Smoother play. On phones with a fast 120 Hz screen the game draws at the steady rate it was made for, so sparks, fog and fire move at their proper speed and the phone does half the work. Nothing is drawn under a flyover, a table game or a card reading, and less under the squad sheets, settings and dialogs. A device that still can\'t keep up turns the film grain and the sharpness of the map and the fights down a step, and only keeps the change if it helps.']],
   ['13.81.0', ['Soldier has a little of its danger back. The falls, the munitions, the new armour and the tricks that fire by themselves had made it close to a sure thing: a squad carrying every trick was winning 96 to 100 fights in a hundred in every book. So 120 fights across all ten books were re-tuned one by one: in 118 the enemy lands a few more blows, and two that had turned too hard are eased. Those fights now go wrong about one time in fourteen. Each book\'s first fight, the hold-the-line fights and a few others are as they were. Bridgeburner and Story are unchanged, and old saves are untouched.']],
   ['13.80.2', ['The About page now counts its visits the way the game does: no cookies, nothing about you kept.'], 'm'],
   ['13.80.1', ['The About page (Settings, About this game) is rewritten: the ten books, how it plays, the menu and settings, and the flyovers.'], 'm'],
@@ -11265,7 +11338,7 @@ function mgOpen(o){
   el.innerHTML = `<div class="mgbox"><div class="mghead"><div><div class="kick">${o.kick || ''}</div><h2 class="m">${o.title}</h2></div><button class="btn" id="mgLeave" data-bot="1">${o.leaveText || 'Leave'}</button></div>
     <div class="mgstage"><canvas id="mgcv"></canvas>${o.over || ''}</div><div class="mgpanel" id="mgPanel"></div></div>`;
   const cv = $('#mgcv'), ctx = cv.getContext('2d');
-  MG.fit = () => { const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
+  MG.fit = () => { const dpr = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
   MG.refit = () => { cv.style.height = ''; MG.fit(); mgRoom(); };
   MG.fit(); window.addEventListener('resize', MG.refit); MG.ctx = ctx; MG.cv = cv;
   if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => mgRoom()); MG.ro.observe($('#mgPanel')); } // the talk reflowing (a font arriving late) counts too
@@ -27121,7 +27194,7 @@ function paintChainStill(x, W, H){
   x.strokeStyle = 'rgba(184,100,44,.4)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(W*.6, H*.86); x.quadraticCurveTo(W*.75, H*.812, W*.95, H*.833); x.stroke();
 }
 function startTitleChain(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const walkers = Array.from({length:150}, (_, i) => ({u: i/150 + Math.random()/150, k: Math.random(), v: .000004 + Math.random()*.000003}));
   const crows = Array.from({length:16}, (_, i) => ({a: i/16*Math.PI*2, r: .6 + Math.random()*.5, v: .00012 + Math.random()*.00008, f: Math.random()*7, c: i < 11 ? 0 : 1}));
@@ -40182,7 +40255,7 @@ function paintMoiStill(x, W, H){
   return {fires, hz};
 }
 function startTitleMOI(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const snow = Array.from({length:70}, () => ({x: Math.random(), y: Math.random(), v: .00003 + Math.random()*.00008, s: .8 + Math.random()*1.4, w: Math.random()*7}));
   const quorl = (x, y, s, t) => { // a Black Moranth flier, going away to the south-west: long body, two pairs of wings, the rider low on it
@@ -54283,7 +54356,7 @@ function paintHocStill(x, W, H){
   return {hz, rx, ry, rw, M};
 }
 function startTitleHOC(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const walkers = Array.from({length:140}, (_, i) => ({u: i/140, k: i % 4, v: .000006 + Math.random()*.000002}));
   const dust = Array.from({length:60}, () => ({x: Math.random(), y: .3 + Math.random()*.6, v: .00003 + Math.random()*.00008, s: 20 + Math.random()*80}));
@@ -65842,7 +65915,7 @@ function paintMtStill(x, W, H){
   return {hz, ccx, ccy, cwv, M};
 }
 function startTitleMT(cv){
-  const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let still = null, info = null;
+  const ctx = cv.getContext('2d'), dpr = DPR(); let still = null, info = null;
   const fit = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); still = null; }; fit(); window.addEventListener('resize', fit);
   const glints = Array.from({length:60}, (_, i) => ({v: Math.pow(Math.random(), .8)*.95, k: Math.random() - .5, p: Math.random()*7}));
   const birds = Array.from({length:40}, () => ({x: .4 + Math.random()*.7, y: .3 + Math.random()*.14, v: .000008 + Math.random()*.000006}));
@@ -124950,7 +125023,7 @@ function atlRouteStatic(W, H, dpr, book, ch){
   return c;
 }
 function atlasRoute(cv, s, t){
-  const book = ATL_ROUTES[bookOf(s)] ? bookOf(s) : 'gotm', R = ATL_ROUTES[book], dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const book = ATL_ROUTES[bookOf(s)] ? bookOf(s) : 'gotm', R = ATL_ROUTES[book], dpr = DPR(), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const ch = Math.max(0, Math.min(7, s.chapter || 0)), fonts = document.fonts && document.fonts.check ? document.fonts.check("12px 'IM Fell English SC'") : true, key = [book, ch, W, H, dpr, fonts].join('|');
   if (!cv._atl || cv._atl.key !== key) cv._atl = {key, img:atlRouteStatic(W, H, dpr, book, ch)};
@@ -125359,16 +125432,25 @@ function dockSheet(){
 }
 function loop(t){
   dockSheet();
+  /* v13.82.0 (012b): a 120 Hz screen draws every other refresh; what is covered is not drawn, or drawn at a quarter rate under a dimmed layer */
+  const cover = PERF.cover(t);
+  if (PERF.tick(t, cover)) {
+    if (cover === 0 || (cover === 1 && PERF.dim())) drawScreen(t);
+    else if (view === 'battle' && B) battleWatchdog(performance.now()); // drawBattle runs it; it keeps running while the fight is covered
+    if (charAnim) charAnim(t);
+    if (cardAnim) cardAnim();
+    if (MG.anim) MG.anim(t);
+    if (routeAnim) routeAnim(t);
+  }
+  padPoll();
+  requestAnimationFrame(loop);
+}
+/* the map, the fight, the title or the backdrop: whatever the game shows under its sheets and dialogs */
+function drawScreen(t){
   if (view === 'explore') drawExplore(t); else if (view === 'battle') drawBattle(t);
   else if (view === 'title' && titleAnim) titleAnim();
   const scv = $('#scv'); if (scv && (view === 'scene' || view === 'intro' || view === 'end' || view === 'finale')) { if (SCENEX[G.sceneKind]) SCENEX[G.sceneKind](scv, t); else if (FETE_SCENES.includes(G.sceneKind)) drawEstate(scv, G.sceneKind, t); else if (G.sceneKind === 'camp' || G.sceneKind === 'camp_night') drawCamp(scv, t, G.sceneKind === 'camp_night'); else if (G.sceneKind === 'tent' || G.sceneKind === 'fire') drawInterior(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('plain') || G.sceneKind.startsWith('hills'))) drawPlain(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('city') || ['inn','cellar','room','roof','roof_night'].includes(G.sceneKind))) drawCity(scv, G.sceneKind, t); else drawScene(scv, G.sceneKind, t); }
   if (view === 'finale' && finAnim) finAnim(t);
-  if (charAnim) charAnim(t);
-  if (cardAnim) cardAnim();
-  if (MG.anim) MG.anim(t);
-  if (routeAnim) routeAnim(t);
-  padPoll();
-  requestAnimationFrame(loop);
 }
 function start(){
   applySet();

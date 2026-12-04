@@ -29,7 +29,7 @@ function paintTitleSkyline(x, W, H){
 }
 function startTitleBackdrop(cv, book){
   if (book && BOOKS[book] && BOOKS[book].titleScene === 'chain' && typeof startTitleChain === 'function') return startTitleChain(cv); // Book Two (47d)
-  const ctx = cv.getContext('2d'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const ctx = cv.getContext('2d'); const dpr = DPR();
   let spawn = null, sky = null, lits = [];
   const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr,0,0,dpr,0,0); spawn = sky = null; }; fit(); window.addEventListener('resize', fit);
   const ashp = Array.from({length:160}, (_, i) => ({x: Math.random(), y: Math.random(), v: .00008 + Math.random()*.00025, w: Math.random()*7, s: .8 + Math.random()*1.6}));
