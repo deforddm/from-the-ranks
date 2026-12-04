@@ -212,6 +212,12 @@ const FIGX = {};
    stretched. A picture is made the second time its key comes round, at most two new ones a frame, up to 2.5 million kept pixels, the
    least used let go first. The squad's own pictures in the switch (FIGSW) are kept the same way, drawn through drawFigure itself. */
 const FIGK = new Map(), FIGSEEN = new Map(), FIGJ = new Map(); let FIGPX = 0, FIGT = -1, FIGNEW = 0;
+/* v13.99.2: FIGBOX keeps the box a look covers (its kind, facing, size on the screen, in the air or not, and its spec), measured once by drawing it
+   in a 96-unit frame and reading every pixel back. The same look at the other half pixels it can stand on (four in all) used to be measured all over
+   again; it is now drawn in the same frame and copied out a pixel wider each way, with nothing read back, since a shift of half a pixel moves its
+   edges by less than that. A fight makes a few dozen of these pictures in its first seconds and as people move, and on a phone each reading back
+   waits on the graphics chip. */
+const FIGBOX = new Map();
 const FIGSW = new Set(['sgt', 'brisk', 'kettle', 'ohl', 'ellis']), FIGDRAW = drawFigure; let FIGRAW = false;
 /* v13.89.0: the later books' figures (FIGX) that are kept the same way: each reads no clock, reads o only for the fields named after its colon (the
    picture is kept per value of those), and uses only drawing helpers that read no game state (B2F, B3F, poly, ell, glow, shade and the like), with no
@@ -234,20 +240,31 @@ function figKept(ctx, kind, cx, cy, s, dir, bob, t, o){
   let k = FIGK.get(key);
   if (!k) { const n = FIGSEEN.get(key); if (!n) { if (FIGSEEN.size > 600) FIGSEEN.clear(); FIGSEEN.set(key, 1); return false; }
     if (t !== FIGT) { FIGT = t; FIGNEW = 0; } if (FIGNEW >= 2) return false; FIGNEW++; FIGSEEN.delete(key);
-    const U = 48, OX = Math.ceil(U*Math.abs(dir)*k2), OY = Math.ceil(U*k2), c = document.createElement('canvas'); c.width = 2*OX; c.height = 2*OY; const cc = c.getContext('2d'); if (!cc) return false;
-    if (sw || xf) { cc.lineCap = ctx.lineCap; cc.lineJoin = ctx.lineJoin; cc.miterLimit = ctx.miterLimit; let bad = false;
-      const tp = {valueOf(){ bad = true; return 0; }, toString(){ bad = true; return '0'; }}, base = {dir, still: true, air: o.air}, may = new Set(['dir', 'still', 'air', 'alpha', ...(xf || [])]);
-      if (xf) xf.forEach(k => { base[k] = o[k]; });
-      const po = new Proxy(base, {get(tg, p){ if (typeof p === 'string' && !may.has(p)) bad = true; return tg[p]; }}); // a field the list does not name: its picture could be wrong
-      FIGRAW = true; try { FIGDRAW(cc, kind, OX + qx, OY + qy, k2, tp, po); } catch (e) { bad = true; } finally { FIGRAW = false; }
-      if (bad) { FIGXNO.add(kind); c.width = c.height = 0; return false; } }
-    else { cc.setTransform(dir*k2, 0, 0, k2, OX + qx, OY + qy); if (!o.air) ell(cc, 0, 13, 9, 3, 'rgba(0,0,0,.5)'); fig1Man(cc, 0, spec); }
-    const W = c.width, H = c.height, u = new Uint32Array(cc.getImageData(0, 0, W, H).data.buffer); let x0 = W, y0 = H, x1 = -1, y1 = -1; // the alpha byte is the top one (little-endian, as every phone)
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    k = document.createElement('canvas'); if (x1 < 0) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; }
-    else if (!x0 || !y0 || x1 === W - 1 || y1 === H - 1) { k.width = k.height = 1; k.direct = true; } // bigger than the frame it was drawn in: drawn as before
-    else { k.width = x1 - x0 + 1; k.height = y1 - y0 + 1; const kc = k.getContext('2d'); if (!kc) return false; kc.drawImage(c, -x0, -y0); k.ox = x0 - OX; k.oy = y0 - OY; }
-    c.width = c.height = 0; FIGK.set(key, k); FIGPX += k.width*k.height;
+    const U = 48, OX = Math.ceil(U*Math.abs(dir)*k2), OY = Math.ceil(U*k2), bk = kind + '|' + dir + '|' + k2 + '|' + (o.air ? 1 : 0) + '|' + sj, bx = FIGBOX.get(bk);
+    const paint = (cc, px, py) => { // the figure drawn into a fresh canvas with its feet at (px, py); false if its picture can't be kept
+      if (sw || xf) { cc.lineCap = ctx.lineCap; cc.lineJoin = ctx.lineJoin; cc.miterLimit = ctx.miterLimit; let bad = false;
+        const tp = {valueOf(){ bad = true; return 0; }, toString(){ bad = true; return '0'; }}, base = {dir, still: true, air: o.air}, may = new Set(['dir', 'still', 'air', 'alpha', ...(xf || [])]);
+        if (xf) xf.forEach(k => { base[k] = o[k]; });
+        const po = new Proxy(base, {get(tg, p){ if (typeof p === 'string' && !may.has(p)) bad = true; return tg[p]; }}); // a field the list does not name: its picture could be wrong
+        FIGRAW = true; try { FIGDRAW(cc, kind, px, py, k2, tp, po); } catch (e) { bad = true; } finally { FIGRAW = false; }
+        if (bad) { FIGXNO.add(kind); return false; } }
+      else { cc.setTransform(dir*k2, 0, 0, k2, px, py); if (!o.air) ell(cc, 0, 13, 9, 3, 'rgba(0,0,0,.5)'); fig1Man(cc, 0, spec); }
+      return true; };
+    k = document.createElement('canvas');
+    if (bx && bx.none) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; } else if (bx && bx.direct) { k.width = k.height = 1; k.direct = true; }
+    else { const c = document.createElement('canvas'); c.width = 2*OX; c.height = 2*OY; const cc = c.getContext('2d'); if (!cc) return false;
+      if (!paint(cc, OX + qx, OY + qy)) { c.width = c.height = 0; return false; }
+      const W = c.width, H = c.height; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      if (bx) { x0 = Math.max(0, bx.x0 - 1); y0 = Math.max(0, bx.y0 - 1); x1 = Math.min(W - 1, bx.x1 + 1); y1 = Math.min(H - 1, bx.y1 + 1); } // measured already at another half pixel: a pixel more each way, nothing read back
+      else { const u = new Uint32Array(cc.getImageData(0, 0, W, H).data.buffer); // the alpha byte is the top one (little-endian, as every phone)
+        for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (FIGBOX.size > 2000) FIGBOX.clear();
+        FIGBOX.set(bk, x1 < 0 ? {none: true} : !x0 || !y0 || x1 === W - 1 || y1 === H - 1 ? {direct: true} : {x0, y0, x1, y1}); }
+      if (x1 < 0) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; }
+      else if (!bx && (!x0 || !y0 || x1 === W - 1 || y1 === H - 1)) { k.width = k.height = 1; k.direct = true; } // bigger than the frame it was drawn in: drawn as before
+      else { k.width = x1 - x0 + 1; k.height = y1 - y0 + 1; const kc = k.getContext('2d'); if (!kc) return false; kc.drawImage(c, -x0, -y0); k.ox = x0 - OX; k.oy = y0 - OY; }
+      c.width = c.height = 0; }
+    FIGK.set(key, k); FIGPX += k.width*k.height;
     while (FIGPX > 2.5e6 && FIGK.size > 1) { const [ok, ov] = FIGK.entries().next().value; FIGK.delete(ok); FIGPX -= ov.width*ov.height; } }
   else { FIGK.delete(key); FIGK.set(key, k); }
   if (k.direct) return false;

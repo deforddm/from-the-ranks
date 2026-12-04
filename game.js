@@ -1,4 +1,4 @@
-const VERSION = '13.99.1';
+const VERSION = '13.99.2';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -2322,6 +2322,12 @@ const FIGX = {};
    stretched. A picture is made the second time its key comes round, at most two new ones a frame, up to 2.5 million kept pixels, the
    least used let go first. The squad's own pictures in the switch (FIGSW) are kept the same way, drawn through drawFigure itself. */
 const FIGK = new Map(), FIGSEEN = new Map(), FIGJ = new Map(); let FIGPX = 0, FIGT = -1, FIGNEW = 0;
+/* v13.99.2: FIGBOX keeps the box a look covers (its kind, facing, size on the screen, in the air or not, and its spec), measured once by drawing it
+   in a 96-unit frame and reading every pixel back. The same look at the other half pixels it can stand on (four in all) used to be measured all over
+   again; it is now drawn in the same frame and copied out a pixel wider each way, with nothing read back, since a shift of half a pixel moves its
+   edges by less than that. A fight makes a few dozen of these pictures in its first seconds and as people move, and on a phone each reading back
+   waits on the graphics chip. */
+const FIGBOX = new Map();
 const FIGSW = new Set(['sgt', 'brisk', 'kettle', 'ohl', 'ellis']), FIGDRAW = drawFigure; let FIGRAW = false;
 /* v13.89.0: the later books' figures (FIGX) that are kept the same way: each reads no clock, reads o only for the fields named after its colon (the
    picture is kept per value of those), and uses only drawing helpers that read no game state (B2F, B3F, poly, ell, glow, shade and the like), with no
@@ -2344,20 +2350,31 @@ function figKept(ctx, kind, cx, cy, s, dir, bob, t, o){
   let k = FIGK.get(key);
   if (!k) { const n = FIGSEEN.get(key); if (!n) { if (FIGSEEN.size > 600) FIGSEEN.clear(); FIGSEEN.set(key, 1); return false; }
     if (t !== FIGT) { FIGT = t; FIGNEW = 0; } if (FIGNEW >= 2) return false; FIGNEW++; FIGSEEN.delete(key);
-    const U = 48, OX = Math.ceil(U*Math.abs(dir)*k2), OY = Math.ceil(U*k2), c = document.createElement('canvas'); c.width = 2*OX; c.height = 2*OY; const cc = c.getContext('2d'); if (!cc) return false;
-    if (sw || xf) { cc.lineCap = ctx.lineCap; cc.lineJoin = ctx.lineJoin; cc.miterLimit = ctx.miterLimit; let bad = false;
-      const tp = {valueOf(){ bad = true; return 0; }, toString(){ bad = true; return '0'; }}, base = {dir, still: true, air: o.air}, may = new Set(['dir', 'still', 'air', 'alpha', ...(xf || [])]);
-      if (xf) xf.forEach(k => { base[k] = o[k]; });
-      const po = new Proxy(base, {get(tg, p){ if (typeof p === 'string' && !may.has(p)) bad = true; return tg[p]; }}); // a field the list does not name: its picture could be wrong
-      FIGRAW = true; try { FIGDRAW(cc, kind, OX + qx, OY + qy, k2, tp, po); } catch (e) { bad = true; } finally { FIGRAW = false; }
-      if (bad) { FIGXNO.add(kind); c.width = c.height = 0; return false; } }
-    else { cc.setTransform(dir*k2, 0, 0, k2, OX + qx, OY + qy); if (!o.air) ell(cc, 0, 13, 9, 3, 'rgba(0,0,0,.5)'); fig1Man(cc, 0, spec); }
-    const W = c.width, H = c.height, u = new Uint32Array(cc.getImageData(0, 0, W, H).data.buffer); let x0 = W, y0 = H, x1 = -1, y1 = -1; // the alpha byte is the top one (little-endian, as every phone)
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    k = document.createElement('canvas'); if (x1 < 0) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; }
-    else if (!x0 || !y0 || x1 === W - 1 || y1 === H - 1) { k.width = k.height = 1; k.direct = true; } // bigger than the frame it was drawn in: drawn as before
-    else { k.width = x1 - x0 + 1; k.height = y1 - y0 + 1; const kc = k.getContext('2d'); if (!kc) return false; kc.drawImage(c, -x0, -y0); k.ox = x0 - OX; k.oy = y0 - OY; }
-    c.width = c.height = 0; FIGK.set(key, k); FIGPX += k.width*k.height;
+    const U = 48, OX = Math.ceil(U*Math.abs(dir)*k2), OY = Math.ceil(U*k2), bk = kind + '|' + dir + '|' + k2 + '|' + (o.air ? 1 : 0) + '|' + sj, bx = FIGBOX.get(bk);
+    const paint = (cc, px, py) => { // the figure drawn into a fresh canvas with its feet at (px, py); false if its picture can't be kept
+      if (sw || xf) { cc.lineCap = ctx.lineCap; cc.lineJoin = ctx.lineJoin; cc.miterLimit = ctx.miterLimit; let bad = false;
+        const tp = {valueOf(){ bad = true; return 0; }, toString(){ bad = true; return '0'; }}, base = {dir, still: true, air: o.air}, may = new Set(['dir', 'still', 'air', 'alpha', ...(xf || [])]);
+        if (xf) xf.forEach(k => { base[k] = o[k]; });
+        const po = new Proxy(base, {get(tg, p){ if (typeof p === 'string' && !may.has(p)) bad = true; return tg[p]; }}); // a field the list does not name: its picture could be wrong
+        FIGRAW = true; try { FIGDRAW(cc, kind, px, py, k2, tp, po); } catch (e) { bad = true; } finally { FIGRAW = false; }
+        if (bad) { FIGXNO.add(kind); return false; } }
+      else { cc.setTransform(dir*k2, 0, 0, k2, px, py); if (!o.air) ell(cc, 0, 13, 9, 3, 'rgba(0,0,0,.5)'); fig1Man(cc, 0, spec); }
+      return true; };
+    k = document.createElement('canvas');
+    if (bx && bx.none) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; } else if (bx && bx.direct) { k.width = k.height = 1; k.direct = true; }
+    else { const c = document.createElement('canvas'); c.width = 2*OX; c.height = 2*OY; const cc = c.getContext('2d'); if (!cc) return false;
+      if (!paint(cc, OX + qx, OY + qy)) { c.width = c.height = 0; return false; }
+      const W = c.width, H = c.height; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      if (bx) { x0 = Math.max(0, bx.x0 - 1); y0 = Math.max(0, bx.y0 - 1); x1 = Math.min(W - 1, bx.x1 + 1); y1 = Math.min(H - 1, bx.y1 + 1); } // measured already at another half pixel: a pixel more each way, nothing read back
+      else { const u = new Uint32Array(cc.getImageData(0, 0, W, H).data.buffer); // the alpha byte is the top one (little-endian, as every phone)
+        for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (FIGBOX.size > 2000) FIGBOX.clear();
+        FIGBOX.set(bk, x1 < 0 ? {none: true} : !x0 || !y0 || x1 === W - 1 || y1 === H - 1 ? {direct: true} : {x0, y0, x1, y1}); }
+      if (x1 < 0) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; }
+      else if (!bx && (!x0 || !y0 || x1 === W - 1 || y1 === H - 1)) { k.width = k.height = 1; k.direct = true; } // bigger than the frame it was drawn in: drawn as before
+      else { k.width = x1 - x0 + 1; k.height = y1 - y0 + 1; const kc = k.getContext('2d'); if (!kc) return false; kc.drawImage(c, -x0, -y0); k.ox = x0 - OX; k.oy = y0 - OY; }
+      c.width = c.height = 0; }
+    FIGK.set(key, k); FIGPX += k.width*k.height;
     while (FIGPX > 2.5e6 && FIGK.size > 1) { const [ok, ov] = FIGK.entries().next().value; FIGK.delete(ok); FIGPX -= ov.width*ov.height; } }
   else { FIGK.delete(key); FIGK.set(key, k); }
   if (k.direct) return false;
@@ -10488,6 +10505,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.99.2', ['Fights settle a little sooner when people move. The game keeps a ready-made picture of each person it draws, one for each half pixel they can stand on, and it used to measure every one of those pictures dot by dot as it made it. It now measures a person once and cuts the other pictures to that size, without measuring them again. In a test browser a new picture takes about a third less time; on a phone whose graphics chip draws the game the saving should be larger, since each measuring waits on the chip. The pictures are the same. Your saves are untouched.'], 'm'],
   ['13.99.1', ['Two scenes run more smoothly: the last evening of Book Ten, with its rows of camp fires, and the morning at Capustan in Book Three, with smoke rising off the walls. The game keeps a ready-made picture of each glow it draws again and again, and a flickering fire or a puff of smoke that happened to match the size of another one made a new picture that was never used again, two to four of them a frame in these two scenes. A glow now has to come round again a frame or a few later before the game keeps a picture of it. In a test browser the slower frames on that evening took under 1 ms to draw, down from about 4. The pictures are the same but for a shade on a few pixels. Your saves are untouched.'], 'm'],
   ['13.99.0', ['Book Three\'s scenes with people standing in shadow run smoothly now. Seventeen of its backdrops, from the Divide road and the camps at night to the walls of Capustan and the lift field, darken the squad or the Host by running every shape of every figure through a dimming pass of its own, each frame; on a phone that draws the game with its processor they managed only a handful of frames a second. Each person in shadow is now drawn whole and dimmed once: in a test browser these scenes went from 4 to 10 frames a second to 43 to 60. The pictures are the same but for a shade on the odd edge pixel. Your saves are untouched.']],
   ['13.98.0', ['The Maps tab opens at once. It used to wait about a tenth of a second the first time in a sitting while it made the world map folded away under "Where the books meet"; that map is now made only when you go to unfold it, and the road map is kept from one opening to the next. The maps look exactly as before. Your saves are untouched.'], 'm'],
