@@ -1,9 +1,8 @@
-const CACHE = 'ftr-v13.95.1'; // the bookshelf title's way in grows with the text; no file added
+const CACHE = 'ftr-v13.96.0'; // the game in one file per source file (js/), so an update downloads only what changed
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
-const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
-const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
+const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
-const ASSETS = [PAGE, CODE].concat(OFFICIAL ? ['./manifest-official.webmanifest', './icon-official-192.png', './icon-official-512.png', './icon-official-maskable-512.png', './apple-touch-icon-official.png']
+const ASSETS = [PAGE].concat(OFFICIAL ? ['./manifest-official.webmanifest', './icon-official-192.png', './icon-official-512.png', './icon-official-maskable-512.png', './apple-touch-icon-official.png']
   : ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png']);
 /* A new version installs and then WAITS. The page shows "Update ready"; tapping it posts 'skip', and only then
    does the new version take over (the page reloads itself on controllerchange). Never skipWaiting on install. */
@@ -18,12 +17,19 @@ const warmFonts = () => caches.open(FONTS).then(c => fetch(FONT_CSS).then(r => {
    is in charge). So what is precached is always a plain copy. And if the version before this one cached a redirected page, it
    cannot show the "Update ready" button to let this one in, so this one takes over at once. */
 const plain = res => !res.redirected ? Promise.resolve(res) : res.blob().then(b => new Response(b, {status:res.status, statusText:res.statusText, headers:res.headers}));
-/* v13.94.1: the code is fetched at the very address the page loads it from (game.js?v=…, the version this worker belongs to), and
-   checked with the server rather than taken past the HTTP cache. On a first visit the page has just downloaded it, so the server
-   answers "unchanged" and the copy comes from the browser's own cache: about 5 MB not sent a second time. A new version's
-   address is new, so an update still downloads its code, once. If the server holds a different file, it sends that one, as before. */
-const CODE_AT = CODE + '?v=' + CACHE.slice('ftr-v'.length);
-const precache = c => Promise.all(ASSETS.map(u => fetch(u === CODE ? new Request(CODE_AT, {cache:'no-cache'}) : new Request(u, {cache:'reload'})).then(res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res).then(p => c.put(u, p)); })));
+/* v13.95.0: the game is one file per source file, in js/, each named for its contents (build.py), and which files make this
+   version is read from its page. A file that an earlier version already holds (the same name is the same contents) is copied from
+   that version's cache, not downloaded: an update downloads only the files that changed. The rest come through the HTTP cache: on
+   a first visit the page has just downloaded them, so nothing is sent twice. The page and the icons come past it, as before. */
+const FILES = /<script src="(js\/[^"]+\.js)"/g;
+const got = u => res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res); };
+const precache = c => fetch(new Request(PAGE, {cache:'reload'})).then(got(PAGE)).then(page => page.clone().text().then(html => {
+  const files = [...html.matchAll(FILES)].map(m => './' + m[1]);
+  if (!files.length) throw new Error('precache: the page names no game files');
+  return Promise.all([c.put(PAGE, page)]
+    .concat(ASSETS.filter(u => u !== PAGE).map(u => fetch(new Request(u, {cache:'reload'})).then(got(u)).then(r => c.put(u, r))))
+    .concat(files.map(u => caches.match(u).then(hit => hit || fetch(u).then(got(u))).then(r => c.put(u, r)))));
+}));
 const oldBroken = () => caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ftr-v') && k !== CACHE).map(k => caches.open(k).then(c => c.match(PAGE)).then(r => !!(r && r.redirected))))).then(a => a.some(Boolean)).catch(() => false);
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([caches.open(CACHE).then(precache), warmFonts()]) // past the HTTP cache: a new version must not precache the old page
