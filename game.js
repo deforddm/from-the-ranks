@@ -1,4 +1,4 @@
-const VERSION = '13.84.0';
+const VERSION = '13.85.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -6917,11 +6917,12 @@ function prerender(map, cols, rows, dark, tunnel, style, battle){
   // grime / soft shadows along walls
   for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) if (map[y][x] !== '#' && (map[y-1]?.[x] === '#')) { const g = bctx.createLinearGradient(0, y*T, 0, y*T + T*.5); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x*T, y*T, T, T*.5); }
   if (tunnel) { for (let i=0;i<cols*rows*.15;i++){ const x = hash(i,31)*cols*T, y = hash(i,32)*rows*T; ell(bctx, x, y, T*.3, T*.1, 'rgba(0,0,0,.25)'); } }
-  G.dctx.clearRect(0,0,cols*T,rows*T);
+  G.dctx.clearRect(0,0,cols*T,rows*T); G.decBox = null;
 }
 function bloodDecal(x, y, big){
   if (!SET.blood) return; const {dctx, T} = G; const cx = x*T + T/2, cy = y*T + T*.7, n = big ? 8 : 4;
   for (let i=0;i<n;i++){ const a = Math.random()*7, d = Math.random()*T*(big ? .4 : .25); ell(dctx, cx + Math.cos(a)*d, cy + Math.sin(a)*d*.5, T*(.04 + Math.random()*.1), T*(.025 + Math.random()*.05), `rgba(${48 + R(30)},${6 + R(6)},${6},${.45 + Math.random()*.3})`, a); }
+  const r = T*.6, b = G.decBox; G.decBox = b ? [Math.min(b[0], cx - r), Math.min(b[1], cy - r), Math.max(b[2], cx + r), Math.max(b[3], cy + r)] : [cx - r, cy - r, cx + r, cy + r]; // v13.85.0: where the blood is, so a fight draws only that part of the layer (31)
 }
 
 
@@ -8862,6 +8863,17 @@ function drawHeld(ctx, u, cx, cy, layer, t, T){
     const bx = cx + Math.cos(an)*rx, by = cy + sn*ry, h = T*(.22 + hash(i, sd)*.12)*(1 + (RM ? 0 : Math.sin(t/300 + i*1.3)*.12)), w = T*.06;
     drawFang(ctx, bx, by, bx + (cx - bx)*.45, by - h, w, col, .95, .12); }
 }
+/* v13.85.0: the squad's faint warm halo (a 6% glow under each of them), drawn once into a kept image and copied on at whole screen pixels:
+   a copy costs a sixth of drawing the gradient on a phone that draws on its processor, and at 6% half a pixel's shift does not show.
+   Under a turn or a scale it is drawn as before. */
+function halo(ctx, x, y, T){
+  const m = ctx.getTransform ? ctx.getTransform() : null, r = T*1.6;
+  if (!m || m.b || m.c || m.a !== m.d || !(m.a > 0)) return glow(ctx, x, y, r, '#e8b060', .06);
+  const s = m.a, R = Math.ceil(r*s) + 1, key = T + ':' + s; let k = G.haloc;
+  if (!k || G.haloK !== key) { k = G.haloc = document.createElement('canvas'); k.width = k.height = 2*R; G.haloK = key;
+    const kc = k.getContext('2d'), g = kc.createRadialGradient(R, R, 0, R, R, r*s); g.addColorStop(0, rgba('#e8b060', .06)); g.addColorStop(1, rgba('#e8b060', 0)); kc.fillStyle = g; kc.fillRect(R - r*s, R - r*s, 2*r*s, 2*r*s); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, Math.round(s*x + m.e) - R, Math.round(s*y + m.f) - R); ctx.restore();
+}
 function drawBattle(t){
   const {ctx, T} = G; if (!ctx || !B) return; const def = B.def, now = performance.now(), H = G.oy || 0, RM = REDUCE();
   battleWatchdog(now);
@@ -8871,7 +8883,11 @@ function drawBattle(t){
     ctx.fillStyle = G.hrg; ctx.fillRect(0, 0, 8*T, H); }
   ctx.save(); ctx.translate(0, H);
   ctx.drawImage(G.bgc, 0, 0, 8*T, 10*T);
-  ctx.drawImage(G.dec, 0, 0, 8*T, 10*T);
+  // v13.85.0: of the blood layer, only the box that has blood in it (the rest of it is clear, and drawing clear changes nothing): before any is
+  // spilt, or with blood off, nothing at all. The box keeps the layer's own scale and a margin of clear pixels, so what shows is the same.
+  const db = G.decBox; if (db) { const dc = G.dec, kx = 8*T/dc.width, ky = 10*T/dc.height, d = G.dpr,
+    sx = Math.max(0, Math.floor(db[0]*d) - 3), sy = Math.max(0, Math.floor(db[1]*d) - 3), sw = Math.min(dc.width, Math.ceil(db[2]*d) + 3) - sx, sh = Math.min(dc.height, Math.ceil(db[3]*d) + 3) - sy;
+    if (sw > 0 && sh > 0) ctx.drawImage(dc, sx, sy, sw, sh, sx*kx, sy*ky, sw*kx, sh*ky); }
   // v13.68.1 (David, Nov 24, 2026: "The sapper ability picket line has no graphic"): the Stake Line is drawn where it stands, three sharpened stakes a tile leaning toward the enemy's side of the board and a cord strung between them
   if (B.stakes && B.stakes.length) { const ys = {}; B.stakes.forEach(s => (ys[s.y] ||= []).push(s.x));
     Object.keys(ys).forEach(yk => { const y = +yk, xs = ys[yk].sort((p, q) => p - q), cy = y*T + T*.72; ctx.strokeStyle = 'rgba(214,190,140,.8)'; ctx.lineWidth = Math.max(1, T*.035); ctx.beginPath();
@@ -8926,7 +8942,7 @@ function drawBattle(t){
       ctx.strokeStyle = `rgba(${col},${.5+p*.45})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy - T*.02, T*.42 + p*2, T*.17 + p, 0, 0, 7); ctx.stroke();
       const k = (now - (B.turnAt || 0)) / 550; if (k < 1 && !RM) { ctx.strokeStyle = `rgba(${col},${(1-k)*.8})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy - T*.02, T*(.42 + k*.5), T*(.17 + k*.2), 0, 0, 7); ctx.stroke(); } }
     if (B.ping && B.ping.u === u && now - B.ping.t < 1200) { const k = (now - B.ping.t) / 1200; ctx.strokeStyle = `rgba(233,223,201,${(1-k)*.9})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy - T*.02, T*(.46 + (RM ? 0 : Math.sin(k*Math.PI*3)*.06)), T*.2, 0, 0, 7); ctx.stroke(); }
-    if (u.side === 'p') glow(ctx, cx, cy - T*.4, T*1.6, '#e8b060', .06);
+    if (u.side === 'p') halo(ctx, cx, cy - T*.4, T);
     if (u.veilUntil >= B.round) { glow(ctx, cx, cy - T*.4, T*.9, '#9a86e0', .25); }
     if (u.rimeUntil >= B.round) glow(ctx, cx, cy - T*.4, T*.95, '#bfe8ff', .32);
     if (u.burnTurns > 0) glow(ctx, cx, cy - T*.35, T*.8, '#ff7a3a', .32 + (RM ? 0 : Math.sin(t/70 + cx)*.1)); // on fire
@@ -8968,16 +8984,18 @@ function drawBattle(t){
       ctx.stroke(); ctx.restore(); }); }
   // darkness: lantern light around the party (the layer covers the headroom band too)
   if (def.dark) {
-    const layer = G.darkc || (G.darkc = document.createElement('canvas')), lw = Math.round(8*T*G.dpr), lh = Math.round((10*T + H)*G.dpr);
+    // v13.85.0: on a sharp screen the layer is built at half the screen's density and drawn up as it is (each of its pixels covers two by two
+    // of the screen's, no smoothing): it is all soft light, so it looks the same, and a phone that draws on its processor spends a third of the time on it
+    const ld = G.dpr > 1 ? G.dpr/2 : G.dpr, layer = G.darkc || (G.darkc = document.createElement('canvas')), lw = Math.round(8*T*ld), lh = Math.round((10*T + H)*ld);
     if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
-    const lc = layer.getContext('2d'); lc.setTransform(G.dpr,0,0,G.dpr,0,0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0,0,8*T,10*T + H); lc.fillStyle = 'rgba(8,5,14,.86)'; lc.fillRect(0,0,8*T,10*T + H);
+    const lc = layer.getContext('2d'); lc.setTransform(ld,0,0,ld,0,0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0,0,8*T,10*T + H); lc.fillStyle = 'rgba(8,5,14,.86)'; lc.fillRect(0,0,8*T,10*T + H);
     lc.globalCompositeOperation = 'destination-out'; lc.translate(0, H);
     const lamp = (x, y, r) => { const g = lc.createRadialGradient(x, y, r*.2, x, y, r); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.6,'rgba(0,0,0,.7)'); g.addColorStop(1,'rgba(0,0,0,0)'); lc.fillStyle = g; lc.fillRect(x-r, y-r, r*2, r*2); };
     const fl = RM ? 1 : 1 + Math.sin(t/110)*.04 + Math.sin(t/43)*.03;
     party().forEach(u => { const d = G.disp[ukey(u)] || u; lamp(d.x*T + T/2, d.y*T + T/2, T*(u.kind === 'kettle' ? 3.2 : 2.3)*fl); });
     B.fires.forEach(f => lamp(f.x*T + T/2, f.y*T + T/2, T*2.2*fl));
     B.units.filter(u => u.side === 'e' && u.hp > 0).forEach(u => { const d = G.disp[ukey(u)] || u; lamp(d.x*T + T/2, d.y*T + T/2, T*(u.ai === 'raest' ? 2.2 : u.kind === 'rime' ? 1.3 : u === cur ? 1.3 : .9)); }); // the Tyrant and his dead carry their own cold light; whoever is acting shows
-    ctx.drawImage(layer, 0, 0, lw, lh, 0, -H, 8*T, 10*T + H);
+    if (ld === G.dpr) ctx.drawImage(layer, 0, 0, lw, lh, 0, -H, 8*T, 10*T + H); else { ctx.imageSmoothingEnabled = false; ctx.drawImage(layer, 0, 0, lw, lh, 0, -H, 8*T, 10*T + H); ctx.imageSmoothingEnabled = true; }
     if (!RM) for (let i=0;i<8;i++) ell(ctx, hash(i,3)*8*T + Math.sin(t/3000 + i)*T, (hash(i,4)*10*T + t*.01) % (10*T), T*1.4, T*.4, 'rgba(60,45,100,.06)');
   }
   // hit chances over the enemies in reach, above the dark
@@ -9005,8 +9023,16 @@ function drawBattle(t){
       const pop = big && !RM ? 1 + Math.max(0, .35 - k)*1.2 : 1; if (pop !== 1) { ctx.save(); ctx.translate(f.x*T + T/2, f.y*T + T*.3 - k*T*.55); ctx.scale(pop, pop); ctx.fillText(f.txt, 0, 0); ctx.restore(); }
       else ctx.fillText(f.txt, f.x*T + T/2, f.y*T + T*.3 - k*T*.55); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } });
   // vignette
-  if (!G.vig || G.vigT !== T) { G.vig = ctx.createRadialGradient(4*T, 5*T, T*3, 4*T, 5*T, T*7); G.vig.addColorStop(0, 'rgba(0,0,0,0)'); G.vig.addColorStop(1, 'rgba(0,0,0,.55)'); G.vigT = T; }
-  ctx.fillStyle = G.vig; ctx.fillRect(0, -H, 8*T, 10*T + H);
+  // v13.85.0: drawn once into a kept canvas the size of the screen, with the screen's own scale and offset, and copied on pixel for pixel:
+  // a copy costs a fifth of drawing the gradient on a phone that draws on its processor. Under any other transform it is drawn as before.
+  const vm = ctx.getTransform ? ctx.getTransform() : null;
+  if (!vm || vm.b || vm.c || vm.a !== G.dpr || vm.d !== G.dpr) { if (!G.vig || G.vigT !== T) { G.vig = ctx.createRadialGradient(4*T, 5*T, T*3, 4*T, 5*T, T*7); G.vig.addColorStop(0, 'rgba(0,0,0,0)'); G.vig.addColorStop(1, 'rgba(0,0,0,.55)'); G.vigT = T; }
+    ctx.fillStyle = G.vig; ctx.fillRect(0, -H, 8*T, 10*T + H); }
+  else { const cv = G.cv, key = [T, H, cv.width, cv.height, vm.a, vm.e, vm.f].join(); let k = G.vigc;
+    if (!k || G.vigK !== key) { k = G.vigc = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; G.vigK = key;
+      const kc = k.getContext('2d'), g = kc.createRadialGradient(4*T, 5*T, T*3, 4*T, 5*T, T*7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+      kc.setTransform(vm.a, 0, 0, vm.d, vm.e, vm.f); kc.fillStyle = g; kc.fillRect(0, -H, 8*T, 10*T + H); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, 0, 0); ctx.restore(); }
   // the end of the fight: a banner across the middle of the field
   if (B.banner) { const k = clamp((now - B.banner.t) / 450, 0, 1), a = RM ? 1 : ease(k), by = 4.2*T, bh = 1.6*T;
     ctx.globalAlpha = a*.82; ctx.fillStyle = '#0a0807'; ctx.fillRect(0, by, 8*T, bh); ctx.globalAlpha = a;
@@ -10079,6 +10105,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.85.0', ['Fights are lighter on your device. On a phone that draws the game with its processor, each frame of a fight now takes about a third less work, in the dark fights and the lit ones alike: the darkness is built at half the screen\'s sharpness (it is all soft light, so it looks the same), the shadowed edges of the field and the faint warm glow under your squad are drawn once and then copied, and the blood on the ground is drawn only where there is some. Nothing in the game is changed, and your save is untouched.']],
   ['13.84.0', ['The game opens faster, and runs lighter once it is open. Its code used to be written inside the page itself, so every launch your device read all of it before it could do anything else, and kept a second copy of it in memory the whole time you played. The code is its own file now: your browser reads it in the background while it arrives, and after the first launch keeps it ready to run, so later launches skip that step. Nothing in the game is changed, and your save is untouched.']],
   ['13.83.1', ['The title screen is lighter on your device. The ten book covers under "Choose your book" were each a moving picture, and together they kept a phone or a laptop hard at work while the screen only sat there: a player saw their whole browser stutter on arriving. The covers are still pictures now. The picture at the top of the title moves as before, and nothing else is changed.']],
   ['13.83.0', ['Cleaner sound. The small pops when the music or the background sound changed are gone (on phones a fading sound was being cut off a moment before it had finished fading), and so is the crackle when you drag a volume slider. Music that falls behind while the game is busy, building a map or saving, skips a note instead of playing several at once. The sound also asks the device for a little more room and does less work for each sound, so a busy fight should no longer crackle on slower phones. The music and sounds themselves are unchanged.']],

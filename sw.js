@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.84.0'; // the game's code is its own file, game.js (build.py): read off the main thread and kept compiled between launches; game.js added below
+const CACHE = 'ftr-v13.85.0'; // fights draw lighter: the darkness at half density, the vignette and the squad's halo kept and copied on, the blood layer drawn only where there is blood
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
