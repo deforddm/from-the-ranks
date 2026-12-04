@@ -1,4 +1,4 @@
-const VERSION = '13.89.0';
+const VERSION = '13.90.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -7000,21 +7000,24 @@ function prerender(map, cols, rows, dark, tunnel, style, battle){
   const est = style && style.startsWith('estate');
   if (style && (est || style === 'storm')) { estateRing = est ? {x:8, y:5} : {x:3.5, y:1}; map.forEach((r, y) => [...r].forEach((c, x) => { if (est && c === 'A') estateRing = {x, y}; })); }
   estateMap = est ? map : null; tileMap = map;
-  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) { const c = map[y][x], feat = battle && (c === 't' || c === 'o');
+  /* v13.90.0: where the tile art (989f) paints this map, it lays its own ground over every open tile and paints every wall
+     solid, so nothing drawn here would be seen: only the work is skipped (the blood layer is still cleared below) */
+  const under = typeof tileArtOn === 'function' && tileArtOn(battle, style, tunnel);
+  if (!under) for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) { const c = map[y][x], feat = battle && (c === 't' || c === 'o');
     drawTile(bctx, c === '#' ? '#' : tunnel || feat ? (hash(x,y,4) > .8 ? ',' : '.') : c, x, y, T, dark, tunnel, style);
     if (feat) drawFeature(bctx, c, x, y, T, dark, style, map); }
-  if (battle && B && B.heaps) B.heaps.forEach(h => { if ((map[h.y] || '')[h.x] !== '#') return; drawTile(bctx, '.', h.x, h.y, T, dark, tunnel, style); drawHeap(bctx, h, T, dark); }); // what a sharper brought down (31c preTile)
+  if (battle && B && B.heaps && !under) B.heaps.forEach(h => { if ((map[h.y] || '')[h.x] !== '#') return; drawTile(bctx, '.', h.x, h.y, T, dark, tunnel, style); drawHeap(bctx, h, T, dark); }); // what a sharper brought down (31c preTile)
   estateMap = null;
   const earth = !style || style === 'pale' || style === 'camp_night' || style.startsWith('plain') || style.startsWith('hills');
-  if (earth) { // broad, soft light and dark across the ground, so the tiles read as one field and not a board
+  if (earth && !under) { // broad, soft light and dark across the ground, so the tiles read as one field and not a board
     for (let i=0;i<cols*rows*.55;i++){ const x = hash(i,71)*cols*T, y = hash(i,72)*rows*T, r = T*(.9 + hash(i,73)*1.6), lit = hash(i,74) > .55, g = bctx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, lit ? `rgba(255,236,200,${dark ? .02 : .04})` : 'rgba(0,0,0,.1)'); g.addColorStop(1, lit ? 'rgba(255,236,200,0)' : 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x - r, y - r, r*2, r*2); }
     if (map.some(r => r.includes('~'))) drawCrater(bctx, map, T); }
   tileMap = null;
   if (est) { const mode = style.endsWith('terrace') ? 'terrace' : style.endsWith('storm') ? 'storm' : 'night'; for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) drawEstateOver(bctx, map[y][x], x, y, T, mode, map); G.azath = !!(S && S.f && S.f.c6_azath); }
   // grime / soft shadows along walls
-  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) if (map[y][x] !== '#' && (map[y-1]?.[x] === '#')) { const g = bctx.createLinearGradient(0, y*T, 0, y*T + T*.5); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x*T, y*T, T, T*.5); }
-  if (tunnel) { for (let i=0;i<cols*rows*.15;i++){ const x = hash(i,31)*cols*T, y = hash(i,32)*rows*T; ell(bctx, x, y, T*.3, T*.1, 'rgba(0,0,0,.25)'); } }
+  if (!under) for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) if (map[y][x] !== '#' && (map[y-1]?.[x] === '#')) { const g = bctx.createLinearGradient(0, y*T, 0, y*T + T*.5); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x*T, y*T, T, T*.5); }
+  if (tunnel && !under) { for (let i=0;i<cols*rows*.15;i++){ const x = hash(i,31)*cols*T, y = hash(i,32)*rows*T; ell(bctx, x, y, T*.3, T*.1, 'rgba(0,0,0,.25)'); } }
   G.dctx.clearRect(0,0,cols*T,rows*T); G.decBox = null;
 }
 function bloodDecal(x, y, big){
@@ -10211,6 +10214,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.90.0', ['The pause when a new map or a fight opens is shorter. The ground under a map used to be painted twice, once by hand and once more under its finished look, and its soft light was drawn at full size under a stencil of every wall; now it is painted once and the light is drawn small and scaled up. On a phone that draws the game with its processor, the stall as Pale opens went from about 150 ms to 70, an open map from about 120 to 80, and a lit fight from about 80 to 30. The ground looks the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.89.0', ['The people of the later books are lighter on your device too. Nearly two hundred of them, from the Chain of Dogs to the last book (Book Two\'s squad and most of Book Five\'s among them), are drawn once for the way they face and their size on the screen and then copied: on a phone that draws the game with its processor, a frame of a Book Two scene takes about a fifth less work and a Book Two fight about a seventh less. Anyone whose cloak, hair or eyes move is drawn as before. Nothing in the game is changed, and your save is untouched.']],
   ['13.88.0', ['The people in Book One\'s scenes and fights are lighter on your device. On a phone that draws the game with its processor, a frame of the Fete street now takes about 30% less work, a lit fight about a quarter less, and the camp and the city map about a tenth to a fifth less: each townsman, soldier and squadmate is drawn once for the way they face and their size on the screen, then copied as they stand and breathe. Tuft\'s eyes and her wisps still move as before. Nothing in the game is changed, and your save is untouched.']],
   ['13.87.0', ['The story scenes under Moon\'s Spawn are lighter on your device. On a phone that draws the game with its processor, a frame of the city street at night now takes about a quarter less work, and the Fete\'s garden about a tenth less: the great rock hanging over the city is drawn once and then copied as it drifts (its blue lamps still blink), and the paper lanterns swinging on their strings are copied from pictures kept for them. Nothing in the game is changed, and your save is untouched.']],
@@ -124596,7 +124600,9 @@ function mapRelief(ctx, map, cols, rows, T, dark, style, battle){
   lin(0, 0, e, 0, a, 0, 0, e, H); lin(W, 0, W - e, 0, a, W - e, 0, e, H); lin(0, 0, 0, e, a, 0, 0, W, e); lin(0, H, 0, H - e, a, 0, H - e, W, e);
 }
 { const _prerender = prerender; prerender = function(map, cols, rows, dark, tunnel, style, battle){ _prerender(map, cols, rows, dark, tunnel, style, battle);
-    const {bctx, T} = G; if (!bctx || (style && style.startsWith('estate'))) return; mapRelief(bctx, map, cols, rows, T, dark, style, battle); };
+    const {bctx, T} = G; if (!bctx || (style && style.startsWith('estate'))) return;
+    if (typeof tileArtOn === 'function' && tileArtOn(battle, style, tunnel)) return; // v13.90.0: the tile art (989f) paints over the whole sheet and lays this light on again after it
+    mapRelief(bctx, map, cols, rows, T, dark, style, battle); };
   prerender.base = _prerender; }
 
 /* ============ v13.57.0: pictures for the twelve armour pieces of src/988_armour.js ============
@@ -124699,10 +124705,25 @@ function tileArt(ctx, map, cols, rows, T, dark, tunnel, style, battle){
   const at = (x, y) => (map[y] || '')[x], wall = (x, y) => at(x, y) === '#', open = (x, y) => at(x, y) !== undefined && !wall(x, y);
   const kind = tileArtKind(style, tunnel), W = cols * T, H = rows * T, night = !!dark || (style || '').endsWith('night'); // a town by night is blue under its lamps; at dusk and by day it is warm grey stone
   const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), Bc = p(b); return `rgb(${A.map((v, i) => Math.round(v + (Bc[i] - v) * k)).join(',')})`; };
-  const soft = (x, y, r, col) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const soft = (x, y, r, col, c = ctx) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  /* v13.90.0: the ground's soft light and dark is hundreds of blurred patches, each up to four tiles across (on the Pale some
+     forty million screen pixels of gradient, which held the page about a sixth of a second as a map or a fight opened). They
+     are broad and soft, so they are drawn into a small layer, a sixteenth of a tile to a pixel, and laid on once, smoothed:
+     the same patches in the same order, looking the same, at a thirtieth of the work. f(i) gives patch i as [x, y, r, colour];
+     base, where the ground under them is still one flat colour, is that colour: the layer starts from it, so each patch blends
+     onto the ground exactly as it did, and only the sharpness changes. */
+  const softs = (n, f, base) => {
+    let k = 0, lc = null; try { const m = ctx.getTransform(), ds = Math.hypot(m.a, m.b); k = Math.min(ds, 16 / T); if (k > 0 && m.b === 0 && m.c === 0 && typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = Math.ceil(W * k); c.height = Math.ceil(H * k); lc = c.getContext('2d'); } } catch (e) { lc = null; }
+    if (!lc) { for (let i = 0; i < n; i++) soft(...f(i)); return; }
+    lc.setTransform(k, 0, 0, k, 0, 0); if (base) { lc.fillStyle = base; lc.fillRect(0, 0, lc.canvas.width / k, lc.canvas.height / k); } for (let i = 0; i < n; i++) soft(...f(i), lc);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(lc.canvas, 0, 0, lc.canvas.width / k, lc.canvas.height / k); ctx.restore(); lc.canvas.width = lc.canvas.height = 0; };
   const rr = (x, y, w, h, r, fill) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
-  /* ---- the ground, clipped to everything that is not wall ---- */
-  ctx.save(); ctx.beginPath(); for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!wall(x, y)) ctx.rect(x * T, y * T, T, T); ctx.clip();
+  /* ---- the ground ---- */
+  /* v13.90.0: the ground is laid over the whole sheet, with nothing clipped. It was clipped to the outline of everything that
+     is not wall, and through that outline each of its thousands of stones, blades and stains cost the outline's work over
+     again (most of the time a map or a fight took to open). Every wall tile is painted solid over it below, so what shows is
+     the same ground. */
+  ctx.save();
   if (kind === 'city') {
     ctx.fillStyle = night ? '#161a22' : '#24221f'; ctx.fillRect(0, 0, W, H);
     const sw = T / 3.05, sh = T / 4.3;
@@ -124711,13 +124732,13 @@ function tileArt(ctx, map, cols, rows, T, dark, tunnel, style, battle){
       rr(cx - sw * .46, cy - sh * .42, sw * .92, sh * .84, sh * .3, mix(night ? '#262c38' : '#3a3833', night ? '#3d4654' : '#5c574d', k));
       ctx.fillStyle = night ? 'rgba(190,210,235,.09)' : 'rgba(255,236,205,.08)'; ctx.fillRect(cx - sw * .34, cy - sh * .36, sw * .5, Math.max(1, sh * .12)); // the lit top edge of each stone
       if (k > .93) rr(cx - sw * .46, cy - sh * .42, sw * .92, sh * .84, sh * .3, 'rgba(0,0,0,.35)'); } // a stone sunk or missing
-    for (let i = 0; i < cols * rows * .9; i++) soft(hash(i, 81) * W, hash(i, 82) * H, T * (.8 + hash(i, 83) * 1.4), hash(i, 84) > .5 ? (night ? 'rgba(120,150,200,.05)' : 'rgba(255,230,190,.05)') : 'rgba(0,0,0,.16)'); // wet and worn
+    softs(Math.ceil(cols * rows * .9), i => [hash(i, 81) * W, hash(i, 82) * H, T * (.8 + hash(i, 83) * 1.4), hash(i, 84) > .5 ? (night ? 'rgba(120,150,200,.05)' : 'rgba(255,230,190,.05)') : 'rgba(0,0,0,.16)']); // wet and worn
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (at(x, y) === ',') { const cx = x * T + T * (.4 + hash(x, y, 3) * .2), cy = y * T + T * (.5 + hash(x, y, 4) * .15); // a puddle holding the lamps
       ell(ctx, cx, cy, T * .36, T * .2, 'rgba(8,12,20,.8)', hash(x, y, 6) - .5); ell(ctx, cx - T * .06, cy - T * .03, T * .2, T * .07, 'rgba(120,160,220,.22)', hash(x, y, 6) - .5); ctx.strokeStyle = 'rgba(150,180,225,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, T * .36, T * .2, hash(x, y, 6) - .5, 3.4, 5.6); ctx.stroke(); }
   } else if (kind === 'grass') {
     const dusk = style && style.endsWith('dusk'), g0 = dark ? '#27301f' : dusk ? '#3d4029' : '#44512f', g1 = dark ? '#34402a' : dusk ? '#565a36' : '#5c6c3c';
     ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < cols * rows * 4; i++) soft(hash(i, 61) * W, hash(i, 62) * H, T * (.6 + hash(i, 63) * 1.6), hash(i, 64) > .5 ? (dark ? 'rgba(90,110,70,.10)' : 'rgba(150,170,90,.11)') : 'rgba(0,0,0,.13)'); // the land's own light and dark
+    softs(cols * rows * 4, i => [hash(i, 61) * W, hash(i, 62) * H, T * (.6 + hash(i, 63) * 1.6), hash(i, 64) > .5 ? (dark ? 'rgba(90,110,70,.10)' : 'rgba(150,170,90,.11)') : 'rgba(0,0,0,.13)'], g0); // the land's own light and dark
     ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, T * .02);
     for (let i = 0; i < cols * rows * 16; i++) { const x = hash(i, 21) * W, y = hash(i, 22) * H, h = T * (.05 + hash(i, 23) * .09), k = hash(i, 24); ctx.strokeStyle = mix(g0, g1, .4 + k * .9 > 1 ? 1 : .4 + k * .6); ctx.globalAlpha = .8; // blades, leaning one way with the wind
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + h * .2, y - h * .6, x + h * .55, y - h); ctx.stroke(); } ctx.globalAlpha = 1;
@@ -124727,7 +124748,7 @@ function tileArt(ctx, map, cols, rows, T, dark, tunnel, style, battle){
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + h * .15, gy - h * .6, gx + h * .4, gy - h); ctx.stroke(); }
   } else {
     const sap = kind === 'sap'; ctx.fillStyle = sap ? '#2a251f' : '#3b342b'; ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < cols * rows * 4; i++) soft(hash(i, 61) * W, hash(i, 62) * H, T * (.5 + hash(i, 63) * 1.5), hash(i, 64) > .52 ? `rgba(${sap ? '120,104,86' : '150,128,98'},.09)` : 'rgba(0,0,0,.16)');
+    softs(cols * rows * 4, i => [hash(i, 61) * W, hash(i, 62) * H, T * (.5 + hash(i, 63) * 1.5), hash(i, 64) > .52 ? `rgba(${sap ? '120,104,86' : '150,128,98'},.09)` : 'rgba(0,0,0,.16)'], sap ? '#2a251f' : '#3b342b');
     if (!sap) { ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const y0 = H * (.12 + hash(i, 91) * .76); for (const off of [0, T * .32]) { ctx.strokeStyle = 'rgba(0,0,0,.17)'; ctx.lineWidth = T * .07; ctx.beginPath(); ctx.moveTo(-T, y0 + off); // cart ruts, in pairs
           ctx.bezierCurveTo(W * .3, y0 + off + (hash(i, 92) - .5) * T * 2.4, W * .65, y0 + off + (hash(i, 93) - .5) * T * 2.4, W + T, y0 + off + (hash(i, 94) - .5) * T * 1.6); ctx.stroke(); } } }
     for (let i = 0; i < cols * rows * (sap ? 3.2 : 1.8); i++) { const x = hash(i, 51) * W, y = hash(i, 52) * H, r = T * (.018 + hash(i, 53) * (sap ? .05 : .04)); // stones, each with its lit side

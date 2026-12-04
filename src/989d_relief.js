@@ -26,5 +26,7 @@ function mapRelief(ctx, map, cols, rows, T, dark, style, battle){
   lin(0, 0, e, 0, a, 0, 0, e, H); lin(W, 0, W - e, 0, a, W - e, 0, e, H); lin(0, 0, 0, e, a, 0, 0, W, e); lin(0, H, 0, H - e, a, 0, H - e, W, e);
 }
 { const _prerender = prerender; prerender = function(map, cols, rows, dark, tunnel, style, battle){ _prerender(map, cols, rows, dark, tunnel, style, battle);
-    const {bctx, T} = G; if (!bctx || (style && style.startsWith('estate'))) return; mapRelief(bctx, map, cols, rows, T, dark, style, battle); };
+    const {bctx, T} = G; if (!bctx || (style && style.startsWith('estate'))) return;
+    if (typeof tileArtOn === 'function' && tileArtOn(battle, style, tunnel)) return; // v13.90.0: the tile art (989f) paints over the whole sheet and lays this light on again after it
+    mapRelief(bctx, map, cols, rows, T, dark, style, battle); };
   prerender.base = _prerender; }

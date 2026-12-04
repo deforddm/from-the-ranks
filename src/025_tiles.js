@@ -302,21 +302,24 @@ function prerender(map, cols, rows, dark, tunnel, style, battle){
   const est = style && style.startsWith('estate');
   if (style && (est || style === 'storm')) { estateRing = est ? {x:8, y:5} : {x:3.5, y:1}; map.forEach((r, y) => [...r].forEach((c, x) => { if (est && c === 'A') estateRing = {x, y}; })); }
   estateMap = est ? map : null; tileMap = map;
-  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) { const c = map[y][x], feat = battle && (c === 't' || c === 'o');
+  /* v13.90.0: where the tile art (989f) paints this map, it lays its own ground over every open tile and paints every wall
+     solid, so nothing drawn here would be seen: only the work is skipped (the blood layer is still cleared below) */
+  const under = typeof tileArtOn === 'function' && tileArtOn(battle, style, tunnel);
+  if (!under) for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) { const c = map[y][x], feat = battle && (c === 't' || c === 'o');
     drawTile(bctx, c === '#' ? '#' : tunnel || feat ? (hash(x,y,4) > .8 ? ',' : '.') : c, x, y, T, dark, tunnel, style);
     if (feat) drawFeature(bctx, c, x, y, T, dark, style, map); }
-  if (battle && B && B.heaps) B.heaps.forEach(h => { if ((map[h.y] || '')[h.x] !== '#') return; drawTile(bctx, '.', h.x, h.y, T, dark, tunnel, style); drawHeap(bctx, h, T, dark); }); // what a sharper brought down (31c preTile)
+  if (battle && B && B.heaps && !under) B.heaps.forEach(h => { if ((map[h.y] || '')[h.x] !== '#') return; drawTile(bctx, '.', h.x, h.y, T, dark, tunnel, style); drawHeap(bctx, h, T, dark); }); // what a sharper brought down (31c preTile)
   estateMap = null;
   const earth = !style || style === 'pale' || style === 'camp_night' || style.startsWith('plain') || style.startsWith('hills');
-  if (earth) { // broad, soft light and dark across the ground, so the tiles read as one field and not a board
+  if (earth && !under) { // broad, soft light and dark across the ground, so the tiles read as one field and not a board
     for (let i=0;i<cols*rows*.55;i++){ const x = hash(i,71)*cols*T, y = hash(i,72)*rows*T, r = T*(.9 + hash(i,73)*1.6), lit = hash(i,74) > .55, g = bctx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, lit ? `rgba(255,236,200,${dark ? .02 : .04})` : 'rgba(0,0,0,.1)'); g.addColorStop(1, lit ? 'rgba(255,236,200,0)' : 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x - r, y - r, r*2, r*2); }
     if (map.some(r => r.includes('~'))) drawCrater(bctx, map, T); }
   tileMap = null;
   if (est) { const mode = style.endsWith('terrace') ? 'terrace' : style.endsWith('storm') ? 'storm' : 'night'; for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) drawEstateOver(bctx, map[y][x], x, y, T, mode, map); G.azath = !!(S && S.f && S.f.c6_azath); }
   // grime / soft shadows along walls
-  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) if (map[y][x] !== '#' && (map[y-1]?.[x] === '#')) { const g = bctx.createLinearGradient(0, y*T, 0, y*T + T*.5); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x*T, y*T, T, T*.5); }
-  if (tunnel) { for (let i=0;i<cols*rows*.15;i++){ const x = hash(i,31)*cols*T, y = hash(i,32)*rows*T; ell(bctx, x, y, T*.3, T*.1, 'rgba(0,0,0,.25)'); } }
+  if (!under) for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) if (map[y][x] !== '#' && (map[y-1]?.[x] === '#')) { const g = bctx.createLinearGradient(0, y*T, 0, y*T + T*.5); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); bctx.fillStyle = g; bctx.fillRect(x*T, y*T, T, T*.5); }
+  if (tunnel && !under) { for (let i=0;i<cols*rows*.15;i++){ const x = hash(i,31)*cols*T, y = hash(i,32)*rows*T; ell(bctx, x, y, T*.3, T*.1, 'rgba(0,0,0,.25)'); } }
   G.dctx.clearRect(0,0,cols*T,rows*T); G.decBox = null;
 }
 function bloodDecal(x, y, big){
