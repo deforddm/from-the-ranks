@@ -1,4 +1,4 @@
-const VERSION = '13.90.0';
+const VERSION = '13.91.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -6639,6 +6639,52 @@ function exploreRoom(wrap){ // the height left for the map once the HUD, the hin
   const pb = parseFloat(getComputedStyle(app).paddingBottom) || 24, logMin = 3 * 1.45 * .9 * 16 * (SET.fs || 1);
   return Math.floor(window.innerHeight - top - (hint ? hint.offsetHeight : 20) - (ways && !ways.hidden ? ways.offsetHeight + 6 : 0) - (keys && keys.offsetHeight ? keys.offsetHeight + 10 : 0) - logMin - 20 - pb - 2);
 }
+/* v13.91.0 (David, Dec 3, 2026: players report stuttering): a walk-around map is painted once and kept. Every talk ends by
+   building the map's screen anew, and every fight hands back to it, and each time the whole sheet was painted again: the
+   longest pause left in ordinary play. Now the sheet just painted is kept, and used again when the same map comes back at
+   the same size, light and sharpness. Painting it reads the save here and there (a flag that opens a gate, a fire that has
+   gone out, the book): while it paints, every value it reads through S is noted, and the kept sheet is used only while each
+   one still reads the same; one that changed paints it afresh, as before. A painting that writes to the save is not kept.
+   One map is kept, never more. Looks only: the same sheet, the same pixels. */
+const KEPT = {key:'', deps:null, bgc:null, bctx:null};
+const keptKey = (a, cols, rows, T, dpr, dark) => [a.map.join('\n'), cols, rows, T, dpr, dark, a.decor || '', !!window.FTR_NOTILEART, !!window.FTR_NOTOWNART].join('\u0001');
+function keptDrop(){ KEPT.key = ''; KEPT.deps = KEPT.bgc = KEPT.bctx = null; }
+/* S as the painters see it while a sheet is painted: the same values, each one noted as it is read */
+function keptWatch(root, deps){
+  const seen = new Set(), made = new WeakMap(), note = (path, kind, v) => { if (!deps.live) return; const id = kind + path.join('\u0002'); if (seen.has(id)) return; seen.add(id); deps.push([path, kind, v]); };
+  const wrap = (o, path) => { let p = made.get(o); if (p) return p;
+    p = new Proxy(o, {
+      get(t, k){ const v = Reflect.get(t, k); if (typeof k === 'symbol' || typeof v === 'function') return v;
+        if (v !== null && typeof v === 'object') { note(path.concat(k), 'o', Array.isArray(v)); if (!deps.live) return v;
+          const d = Reflect.getOwnPropertyDescriptor(t, k); return d && !d.configurable && !d.writable ? v : wrap(v, path.concat(k)); } // a frozen part is handed back as it is (it can't change, and a proxy may not stand in for it)
+        note(path.concat(k), 'v', v); return v; },
+      has(t, k){ const v = Reflect.has(t, k); if (typeof k !== 'symbol') note(path.concat(k), 'h', v); return v; },
+      ownKeys(t){ const v = Reflect.ownKeys(t); note(path, 'k', v.filter(x => typeof x === 'string').join('\u0001')); return v; },
+      set(t, k, v){ deps.bad = true; t[k] = v; return true; },
+      defineProperty(t, k, d){ deps.bad = true; return Reflect.defineProperty(t, k, d); },
+      deleteProperty(t, k){ deps.bad = true; return Reflect.deleteProperty(t, k); } });
+    made.set(o, p); return p; };
+  return wrap(root, []);
+}
+/* does every value the kept sheet read still read the same? */
+function keptSame(root, deps){
+  return deps.every(([path, kind, v]) => { let o = root; const n = kind === 'k' ? path.length : path.length - 1;
+    for (let i = 0; i < n; i++) { if (o === null || typeof o !== 'object') return false; o = o[path[i]]; }
+    if (o === null || typeof o !== 'object') return false;
+    if (kind === 'k') return Reflect.ownKeys(o).filter(x => typeof x === 'string').join('\u0001') === v;
+    const k = path[path.length - 1]; if (kind === 'h') return (k in o) === v;
+    const x = o[k]; if (kind === 'o') return x !== null && typeof x === 'object' && Array.isArray(x) === v;
+    return typeof x !== 'function' && Object.is(x, v); });
+}
+const keptFresh = key => { try { return !!KEPT.bgc && KEPT.key === key && !!S && keptSame(S, KEPT.deps); } catch (e) { return false; } };
+/* paint the sheet with S watched, and keep it if nothing was written */
+function keptPaint(key, paint){
+  keptDrop(); const deps = []; deps.live = true; let ok = false;
+  if (!S || window.FTR_NOKEEP) { paint(); return; } // FTR_NOKEEP: paint unwatched and keep nothing (a test's switch, like FTR_NOTILEART)
+  const real = S; S = keptWatch(real, deps);
+  try { paint(); ok = true; } finally { S = real; deps.live = false; }
+  if (ok && !deps.bad) { KEPT.key = key; KEPT.deps = deps; KEPT.bgc = G.bgc; KEPT.bctx = G.bctx; }
+}
 function fitCanvas(cols, rows){
   const cv = $('#cv'); if (!cv) return;
   const ex = view === 'explore', wrap = cv.parentElement; if (ex) { wrap.style.width = ''; wrap.style.marginInline = ''; }
@@ -6654,7 +6700,13 @@ function fitCanvas(cols, rows){
   }
   const dpr = DPR(), pan = ex && (vw < cols*T || vh < rows*T);
   const sized = () => { cv.width = vw * dpr; cv.height = vh * dpr; cv.style.width = vw + 'px'; cv.style.height = vh + 'px'; cv.classList.toggle('pan', pan); const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx; };
-  if (G.cv === cv && G.T === T && G.cols === cols && G.rows === rows && G.dpr === dpr && !(ex && G.azath !== !!(S && S.f && S.f.c6_azath))) {
+  const a = ex ? AREA() : null, dark = !!a && (!!a.dark || a.decor === 'camp_night' || a.decor === 'plain_night' || a.decor === 'city_night' || a.decor === 'cellar' || a.decor === 'roof_night' || a.decor === 'hills_night' || a.decor === 'estate_night' || a.decor === 'estate_terrace' || a.decor === 'estate_storm');
+  const key = ex ? keptKey(a, cols, rows, T, dpr, dark) : '';
+  /* v13.91.0: a map whose painting was watched is kept while everything it read still reads the same (a window resized, the quest
+     line wrapping anew); one that wasn't watched keeps the old rule. That rule never held on a map that isn't the estate (no
+     sapling there to compare), so it painted the whole map again on every resize */
+  const fresh = ex && KEPT.bgc && KEPT.bgc === G.bgc ? keptFresh(key) : !(ex && G.azath !== !!(S && S.f && S.f.c6_azath));
+  if (G.cv === cv && G.T === T && G.cols === cols && G.rows === rows && G.dpr === dpr && fresh) {
     G.hudH = hud ? hud.offsetHeight : null;
     if (G.vw !== vw || G.vh !== vh) { G.ctx = sized(); G.vw = vw; G.vh = vh; G.pannable = pan; } // only the view changed: keep the prerendered map
     return;
@@ -6678,11 +6730,15 @@ function fitCanvas(cols, rows){
     cv.onpointerup = e => { const t = d; d = null; if (t && !t.moved) tap(e); };
     cv.onpointercancel = () => { d = null; };
   }
-  if (ex) { const a = AREA(); prerender(a.map, cols, rows, !!a.dark || a.decor === 'camp_night' || a.decor === 'plain_night' || a.decor === 'city_night' || a.decor === 'cellar' || a.decor === 'roof_night' || a.decor === 'hills_night' || a.decor === 'estate_night' || a.decor === 'estate_terrace' || a.decor === 'estate_storm', false, a.decor); exploreParticles(); }
-  else if (view === 'battle' && B) repaintBattle();
+  if (ex) {
+    if (keptFresh(key)) { G.bgc = KEPT.bgc; G.bctx = KEPT.bctx; G.decBox = null; if (a.decor && a.decor.startsWith('estate')) G.azath = !!(S && S.f && S.f.c6_azath); } // painted before, and nothing it read has changed
+    else keptPaint(key, () => prerender(a.map, cols, rows, dark, false, a.decor));
+    exploreParticles(); }
+  else { if (KEPT.bgc && KEPT.bgc.width * KEPT.bgc.height > 4e6) keptDrop(); // a fight: a big kept map (a phone's close view) is let go, so two sheets that size are never held at once
+    if (view === 'battle' && B) repaintBattle(); }
 }
 /* v7.2.1: paint the battle board from B.def.map (also after a sharper changes tiles: fitCanvas keeps a same-size board, so it can't be relied on) */
-function repaintBattle(){ if (B && G.bctx) prerender(B.def.map, 8, 10, B.def.dark, !B.def.open && !B.def.style, B.def.style || (B.def.open ? 'plain' : ''), true); }
+function repaintBattle(){ if (G.bgc && G.bgc === KEPT.bgc) keptDrop(); if (B && G.bctx) prerender(B.def.map, 8, 10, B.def.dark, !B.def.open && !B.def.style, B.def.style || (B.def.open ? 'plain' : ''), true); }
 /* the camera: follow the sergeant (his interpolated position from the last frame), eased; a drag holds it */
 function camStep(t){
   const c = G.cam; if (!c || !G.pannable) { if (c) c.x = c.y = 0; return; }
@@ -10214,6 +10270,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.91.0', ['Coming back to a map is quicker. Every talk ends by laying the map out again, and every fight hands back to it, and each time the whole map was painted again from nothing. Now the map just painted is kept and shown again at once, unless something on it has changed since (a gate opened, a fire gone out), which paints it afresh as before. Resizing the window no longer paints the map again either, unless the map changes size. On a computer drawing the game without its graphics chip, the end of a talk held the page about 57 ms and now about 18, the end of a fight about 51 and now 19, and a resize about 38 and now none. The maps look the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.90.0', ['The pause when a new map or a fight opens is shorter. The ground under a map used to be painted twice, once by hand and once more under its finished look, and its soft light was drawn at full size under a stencil of every wall; now it is painted once and the light is drawn small and scaled up. On a phone that draws the game with its processor, the stall as Pale opens went from about 150 ms to 70, an open map from about 120 to 80, and a lit fight from about 80 to 30. The ground looks the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.89.0', ['The people of the later books are lighter on your device too. Nearly two hundred of them, from the Chain of Dogs to the last book (Book Two\'s squad and most of Book Five\'s among them), are drawn once for the way they face and their size on the screen and then copied: on a phone that draws the game with its processor, a frame of a Book Two scene takes about a fifth less work and a Book Two fight about a seventh less. Anyone whose cloak, hair or eyes move is drawn as before. Nothing in the game is changed, and your save is untouched.']],
   ['13.88.0', ['The people in Book One\'s scenes and fights are lighter on your device. On a phone that draws the game with its processor, a frame of the Fete street now takes about 30% less work, a lit fight about a quarter less, and the camp and the city map about a tenth to a fifth less: each townsman, soldier and squadmate is drawn once for the way they face and their size on the screen, then copied as they stand and breathe. Tuft\'s eyes and her wisps still move as before. Nothing in the game is changed, and your save is untouched.']],

@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.90.0'; // shorter pause when a map or fight opens: the ground painted once, its soft light drawn small
+const CACHE = 'ftr-v13.91.0'; // coming back to a map is quicker: the map just painted is kept and shown again
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
