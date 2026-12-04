@@ -26,7 +26,7 @@ const b8gSp = () => Math.max(.4, SET.speed || 1);
 const B8G_DC = 15; // the games' own checks: at levels 16 to 19 a 13 is no check at all (Claude's call)
 const b8gAfter = (sp, scene, back, txt) => ({sp, scene, txt, ch:[{t:'Back to the fire.', go:back}]});
 /* a squadmate's line, the first who walks, else the default */
-const b8gSay = (m) => { for (const k of Object.keys(m)) if (k !== '_' && b8In(k)) return typeof m[k] === 'function' ? m[k]() : m[k]; return m._ || ''; };
+const b8gSay = (m) => { for (const k of Object.keys(m)) if (k !== '_' && b8In(k)) return typeof m[k] === 'function' ? m[k]() : m[k]; return typeof m._ === 'function' ? m._() : (m._ || ''); }; // v13.99.5: a default line given as a function is said, not printed (Stones on the Water's bells line)
 /* regard: +1 to the first named squadmate who walks, else a salve; returns who, or 'salve' */
 function b8gRegard(ids, salveWhy){ const id = ids.find(k => b8In(k) && S.loy && S.loy[k] != null);
   if (id) { loy(id, 1); return id; } S.inv.salve = (S.inv.salve || 0) + 1; note('+1 salve: ' + salveWhy, 'good'); return 'salve'; }
