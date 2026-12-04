@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.95.0'; // the bookshelf title; no file added
+const CACHE = 'ftr-v13.95.1'; // the bookshelf title's way in grows with the text; no file added
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
