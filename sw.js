@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.94.0'; // the later books' ground: its soft light and shade worked out once a map and copied to each tile; no file added
+const CACHE = 'ftr-v13.94.1'; // a first visit downloads the game's code once, not twice; no file added
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
@@ -18,7 +18,12 @@ const warmFonts = () => caches.open(FONTS).then(c => fetch(FONT_CSS).then(r => {
    is in charge). So what is precached is always a plain copy. And if the version before this one cached a redirected page, it
    cannot show the "Update ready" button to let this one in, so this one takes over at once. */
 const plain = res => !res.redirected ? Promise.resolve(res) : res.blob().then(b => new Response(b, {status:res.status, statusText:res.statusText, headers:res.headers}));
-const precache = c => Promise.all(ASSETS.map(u => fetch(new Request(u, {cache:'reload'})).then(res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res).then(p => c.put(u, p)); })));
+/* v13.94.1: the code is fetched at the very address the page loads it from (game.js?v=…, the version this worker belongs to), and
+   checked with the server rather than taken past the HTTP cache. On a first visit the page has just downloaded it, so the server
+   answers "unchanged" and the copy comes from the browser's own cache: about 5 MB not sent a second time. A new version's
+   address is new, so an update still downloads its code, once. If the server holds a different file, it sends that one, as before. */
+const CODE_AT = CODE + '?v=' + CACHE.slice('ftr-v'.length);
+const precache = c => Promise.all(ASSETS.map(u => fetch(u === CODE ? new Request(CODE_AT, {cache:'no-cache'}) : new Request(u, {cache:'reload'})).then(res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res).then(p => c.put(u, p)); })));
 const oldBroken = () => caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ftr-v') && k !== CACHE).map(k => caches.open(k).then(c => c.match(PAGE)).then(r => !!(r && r.redirected))))).then(a => a.some(Boolean)).catch(() => false);
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([caches.open(CACHE).then(precache), warmFonts()]) // past the HTTP cache: a new version must not precache the old page
