@@ -209,6 +209,7 @@ body.reduce::before{animation:none!important}
 @media (prefers-reduced-motion: reduce){body.auto-motion::before{animation:none!important}}
 /* v13.82.0: a device that can't keep up (012b) keeps the grain but stops blending it into everything under it and stops it moving: the blend redrew the whole screen on every frame */
 body.lowfx::before,body.lowtitle::before{mix-blend-mode:normal;opacity:.07;animation:none} /* v13.96.1: lowtitle, the same on the bookshelf title alone (012b) */
+body.lowtitle .titleart svg *{animation:none!important} /* v13.97.1 (David, Dec 4, 2026: yes to holding it still on slow phones): there the title's top picture holds still, as it does under "reduce motion" */
 .objective{font-family:var(--prose);font-size:.85rem;color:#f2c46b;text-align:center;padding:4px 10px;border-bottom:1px solid rgba(232,192,115,.2);letter-spacing:.02em}
 .picks{display:grid;gap:10px}.picks .pk{border:1px solid rgba(232,192,115,.2);padding:8px 10px;border-radius:6px}.picks .pk h4{margin:0 0 6px}.picks .opt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks .opt2 button{text-align:left;white-space:normal;line-height:1.3;padding:8px}.picks .opt2 button b{display:block;font-family:var(--display)}.picks .opt2 button.on{outline:2px solid var(--brass)}
 .kit .row{gap:6px;flex-wrap:wrap}.kit .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.kit .it small{display:block;opacity:.7}

@@ -50,17 +50,22 @@ const PERF = (() => {
   /* v13.96.1: the bookshelf title (David, Dec 4, 2026: "Grain on slow phones"). The same test, on the title alone: a device that
      stays under about 40 frames a second there for a few seconds stops the film grain blending and moving on the title, as step 1
      does on the map and in a fight, and nothing else: no density, no other screen, the title's pictures and their movement as
-     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings. */
-  const T = {low:false, done:false, trial:0, since:0, last:0, gaps:[]};
+     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings.
+     v13.97.1 (David, Dec 4, 2026, asked "Should I hold that picture still on slow phones only, the way the grain steps down now?": "yes"):
+     the same step also holds the top picture still (its stars, lights and drifting smoke), as "reduce motion" shows it (001_style.css).
+     And it waits for two slow stretches of 90 frames in a row, not one: a device that keeps up but was busy for a moment (a page
+     loading behind, the phone doing something else) had the title stepped down for the rest of the sitting. */
+  const T = {low:false, done:false, trial:0, slow:0, since:0, last:0, gaps:[]};
   const titleTest = (t, cover) => {
     const on = view === 'title' && cover === 0 && !document.hidden && !document.body.classList.contains('lowfx');
-    if (!on) { T.since = T.last = 0; T.gaps.length = 0; }
+    if (!on) { T.since = T.last = T.slow = 0; T.gaps.length = 0; }
     else if (!T.done) {
       if (!T.since) T.since = t;
       if (t - T.since > 1500) { if (T.last) { const d = t - T.last; if (d > 0 && d < 250) T.gaps.push(d); } T.last = t; } // the title's first moments (its fade, its fonts) are slow by nature
       if (T.gaps.length >= 90) { const m = med(T.gaps); T.gaps.length = 0;
         if (T.trial) { if (!(m < T.trial * .9)) T.low = false; T.trial = 0; T.done = true; } // it helped: keep it; it made no difference: back as it was
-        else if (m > 25) { T.low = true; T.trial = m; T.since = t; T.last = 0; } } }
+        else if (m > 25 && T.slow) { T.low = true; T.trial = m; T.since = t; T.last = 0; T.slow = 0; }
+        else T.slow = m > 25 ? 1 : 0; } } // one slow stretch is noted; the second in a row steps
     document.body.classList.toggle('lowtitle', T.low && view === 'title');
   };
   P.title = T;

@@ -1,4 +1,4 @@
-const VERSION = '13.97.0';
+const VERSION = '13.97.1';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -165,17 +165,22 @@ const PERF = (() => {
   /* v13.96.1: the bookshelf title (David, Dec 4, 2026: "Grain on slow phones"). The same test, on the title alone: a device that
      stays under about 40 frames a second there for a few seconds stops the film grain blending and moving on the title, as step 1
      does on the map and in a fight, and nothing else: no density, no other screen, the title's pictures and their movement as
-     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings. */
-  const T = {low:false, done:false, trial:0, since:0, last:0, gaps:[]};
+     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings.
+     v13.97.1 (David, Dec 4, 2026, asked "Should I hold that picture still on slow phones only, the way the grain steps down now?": "yes"):
+     the same step also holds the top picture still (its stars, lights and drifting smoke), as "reduce motion" shows it (001_style.css).
+     And it waits for two slow stretches of 90 frames in a row, not one: a device that keeps up but was busy for a moment (a page
+     loading behind, the phone doing something else) had the title stepped down for the rest of the sitting. */
+  const T = {low:false, done:false, trial:0, slow:0, since:0, last:0, gaps:[]};
   const titleTest = (t, cover) => {
     const on = view === 'title' && cover === 0 && !document.hidden && !document.body.classList.contains('lowfx');
-    if (!on) { T.since = T.last = 0; T.gaps.length = 0; }
+    if (!on) { T.since = T.last = T.slow = 0; T.gaps.length = 0; }
     else if (!T.done) {
       if (!T.since) T.since = t;
       if (t - T.since > 1500) { if (T.last) { const d = t - T.last; if (d > 0 && d < 250) T.gaps.push(d); } T.last = t; } // the title's first moments (its fade, its fonts) are slow by nature
       if (T.gaps.length >= 90) { const m = med(T.gaps); T.gaps.length = 0;
         if (T.trial) { if (!(m < T.trial * .9)) T.low = false; T.trial = 0; T.done = true; } // it helped: keep it; it made no difference: back as it was
-        else if (m > 25) { T.low = true; T.trial = m; T.since = t; T.last = 0; } } }
+        else if (m > 25 && T.slow) { T.low = true; T.trial = m; T.since = t; T.last = 0; T.slow = 0; }
+        else T.slow = m > 25 ? 1 : 0; } } // one slow stretch is noted; the second in a row steps
     document.body.classList.toggle('lowtitle', T.low && view === 'title');
   };
   P.title = T;
@@ -10402,6 +10407,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.97.1', ['On a phone or computer that can\'t keep up with the bookshelf title, the picture at the top of the title now holds still as well as the grain: its stars, lights and smoke stop moving, as they do with "reduce motion" on. Everywhere else, and on any device that keeps up, the title moves as before. Your saves are untouched.'], 'm'],
   ['13.97.0', ['Walking back to the map you just came from opens it at once. The game used to paint the whole map again each time you changed maps, a short pause as it opened; it now keeps the map you just left too, as long as there is room for both, and uses it again while nothing on it has changed. Maps look exactly as before, and your saves are untouched.'], 'm'],
   ['13.96.1', ['On a phone or computer that can\'t keep up with the bookshelf title (under about 40 frames a second there for a few seconds), the film grain over the title stops moving and blending into the picture, as it already does on the map and in fights on such a device. The title\'s pictures and the way they move are as before, and nothing changes on a device that keeps up. Your saves are untouched.'], 'm'],
   ['13.96.0', ['Updates download only what changed. The game used to come as one large file, about 5 MB, and every new version downloaded all of it again, even for a change to one chapter. It now comes as about 280 small files, one for each part of the game, and a new version downloads only the parts that changed; the rest is kept from before. The first update after this one is the first that saves anything, since this one is new from top to bottom. Nothing in the game is changed, and your save is untouched.'], 'm'],
