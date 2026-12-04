@@ -134,7 +134,7 @@ const r = await page.evaluate(async () => {
   out.fin = {endline:FIN_L.endline, role:FIN_L.sgtRole};
   /* the title: off the shelf, out of the picker, dressed by name, Begin refused */
   out.art = {title:!!ART['title/mt'] && ART_SIZE['title/mt'].join('x'), patch:!!ART['insignia/mt'], vi:/>VI</.test(ART['insignia/mt']), flameRight:/translate\(88 -110\)/.test(ART['insignia/mt']), titleArt:BOOKS.mt.titleArt};
-  S = null; showTitle(); await wait(200); out.shelf = [...document.querySelectorAll('[data-shelf]')].map(b => b.dataset.shelf).join(',');
+  S = null; showTitle(); await wait(200); out.shelf = [...document.querySelectorAll('#shelfT .bs-spine')].map(b => b.dataset.id).join(','); // v13.95.0: the bookshelf's spines (before it, the covers)
   showTitle(false, 'dg'); await wait(200); out.picker = [...document.querySelectorAll('.bseg [data-book]')].map(b => b.dataset.book).join(',');
   showTitle(false, 'mt'); await wait(200); out.mtTitle = {name:$('#tName').textContent, tag:$('#tTag').textContent, patch:$('#tPatch').dataset.book, picker:[...document.querySelectorAll('.bseg [data-book]')].map(b => b.dataset.book).join(','), imp:!$('#impField').hidden, blurb:$('#bBlurb').textContent};
   out.hasCh = Object.keys((BOOKSNAP.mt && BOOKSNAP.mt.ch) || {}).length;

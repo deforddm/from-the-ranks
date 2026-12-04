@@ -15,9 +15,9 @@ const r0 = await page.evaluate(() => ({ due: backupDue(), mark: backupMark(), n:
 r0.n === 2 && r0.due && !r0.mark ? ok('two sergeants, never backed up: a backup is due') : no('start: ' + JSON.stringify(r0));
 // the title shows the reminder and says so
 await page.evaluate(() => showTitle()); await page.waitForTimeout(300);
-const t0 = await page.evaluate(() => ({ line: !!document.querySelector('.bkline.due'), text: (document.querySelector('.bkline') || {}).textContent || '', btn: (document.querySelector('#bImp') || {}).textContent || '' }));
+const t0 = await page.evaluate(() => ({ line: !!document.querySelector('#shelfT .bs-remind'), text: (document.querySelector('#shelfT .bs-remind') || {}).textContent || '', btn: (document.querySelector('#bImp') || {}).textContent || '', due: !!document.querySelector('#bImp.bs-due') })); // v13.99.7: the bookshelf's reminder (the old title's was .bkline)
 t0.line && /Never backed up/.test(t0.text) && /erases every save/.test(t0.text) ? ok('the title reminder is up and says what a clear does') : no('title reminder: ' + JSON.stringify(t0));
-/Backups/.test(t0.btn) ? ok('the title button says Backups') : no('title button: ' + t0.btn);
+/^Back up saves$/.test(t0.btn) && t0.due ? ok('the title button says Back up saves while one is due') : no('title button: ' + t0.btn + ' due ' + t0.due);
 // the file: downloaded from the Save tab, every sergeant and the settings inside
 await page.evaluate(() => openModal('save')); await page.waitForTimeout(200);
 const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#bDown')]);
@@ -31,15 +31,15 @@ if (!dl) no('no download started'); else {
   !r1.due && r1.mark && /Saved as/.test(r1.msg) && /today/.test(r1.when) ? ok('the download marks the backup; nothing due') : no('after download: ' + JSON.stringify(r1));
   // the device is cleared: nothing left
   await page.evaluate(() => { localStorage.clear(); }); await page.reload(); await page.waitForTimeout(800);
-  const r2 = await page.evaluate(() => ({ n: roster().list.length, line: !!document.querySelector('.bkline') }));
+  const r2 = await page.evaluate(() => ({ n: roster().list.length, line: !!document.querySelector('.bkline, #shelfT .bs-remind') }));
   r2.n === 0 && !r2.line ? ok('a cleared device: no sergeants, no reminder') : no('cleared: ' + JSON.stringify(r2));
   // the file comes back through the title's Load button
   await page.click('#bImp'); await page.waitForTimeout(200);
   await page.setInputFiles('#bkFile', path); await page.waitForTimeout(500);
-  const r3 = await page.evaluate(() => ({ list: roster().list.map(e => e.name + ':' + (e.book || 'gotm') + ':' + e.ch).sort(), art: SET.art, mark: !!backupMark(), title: !!document.querySelector('#title'), rows: document.querySelectorAll('.sgtrow').length }));
+  const r3 = await page.evaluate(() => ({ list: roster().list.map(e => e.name + ':' + (e.book || 'gotm') + ':' + e.ch).sort(), art: SET.art, mark: !!backupMark(), title: !!document.querySelector('#shelfT'), rows: document.querySelectorAll('#shelfT .bs-spine .bs-mk').length, bk: !!document.querySelector('#shelfT .bs-remind'), btn: (document.querySelector('#bImp') || {}).textContent || '' })); // v13.95.0: the bookshelf, a mark on a spine for each sergeant
   r3.list.join() === 'Hask:gotm:3,Vesh:dg:0' ? ok('both sergeants are back, chapters kept') : no('restored: ' + r3.list.join());
   r3.art === false ? ok('the settings are back') : no('settings after restore: ' + r3.art);
-  r3.mark && r3.title && r3.rows >= 1 ? ok('restoring counts as backed up and lands on the title') : no('after restore: ' + JSON.stringify(r3));
+  r3.mark && r3.title && r3.rows >= 1 && !r3.bk && r3.btn === 'Backups' ? ok('restoring counts as backed up and lands on the title, its reminder gone') : no('after restore: ' + JSON.stringify(r3));
   // the same file again, over the same names: asks twice, then replaces
   await page.evaluate(() => { const s = loadSlot(roster().list.find(e => e.name === 'Hask').id); s.silver = 1; localStorage.setItem(slotKey(s.sid), JSON.stringify(s)); });
   await page.click('#bImp'); await page.waitForTimeout(200); await page.setInputFiles('#bkFile', path); await page.waitForTimeout(400);

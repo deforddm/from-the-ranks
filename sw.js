@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.99.6'; // the bookshelf title shows each book's words and its sergeants' lines in full
+const CACHE = 'ftr-v13.99.7'; // the title's lantern glow holds still under Reduced motion; the backup reminder is back under the title's buttons
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

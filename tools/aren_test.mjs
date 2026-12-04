@@ -119,7 +119,7 @@ for (const [sk, stay] of Object.entries(STAYS)) for (const away of [null, 'tangl
   // the end screen and the finale
   const fin = await ev(async () => { const end = {view, txt:document.body.innerText, ch7:S.chapters[7]}, live = S.squad.filter(id => id !== 'sgt'), P = finPages(), pages = [];
     for (let i = 0; i < P.length; i++) { showFinale(i); pages.push({k:P[i].k, id:P[i].id, txt:document.querySelector('#app').innerText}); }
-    showTitle(); const row = [...document.querySelectorAll('.sgtrow .load')].map(b => b.innerText).find(t => /Hask/.test(t)) || '';
+    showTitle(); const row = [...document.querySelectorAll('#shelfT #bCont, .sgtrow .load')].map(b => b.innerText).find(t => /Hask/.test(t)) || ''; // v13.95.0: the bookshelf's Continue button carries the sergeant's line
     return {end, pages, row, live}; });
   if (fin.end.view !== 'end' || fin.end.ch7 !== key || !/End of Chapter Seven/i.test(fin.end.txt) || !/Book Two/i.test(fin.end.txt) || LEAK.test(fin.end.txt)) why.push('the end screen');
   const all = fin.pages.map(p => p.txt).join('\n');

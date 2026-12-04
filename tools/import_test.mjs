@@ -20,9 +20,9 @@ await page.evaluate(() => {
 });
 await page.goto(srv.url); await page.waitForTimeout(800);
 const r = await page.evaluate(() => ({ keys: Object.keys(localStorage).sort(), list: roster().list.map(e => e.name + ':' + (e.book || 'gotm')), art: SET.art,
-  ashes: Object.keys(localStorage).filter(k => k.startsWith('ashes-of-the-pale-')).length, rows: document.querySelectorAll('.sgtrow').length, more: /One more sergeant waits/.test((document.querySelector('.rmore') || {}).textContent || ''), tag: (document.querySelector('#tTag') || {}).textContent || '' }));
+  ashes: Object.keys(localStorage).filter(k => k.startsWith('ashes-of-the-pale-')).length, cont: (document.querySelector('#shelfT #bCont b') || {}).textContent || '', marks: [...document.querySelectorAll('#shelfT .bs-spine')].filter(s => s.querySelector('.bs-mk')).map(s => s.dataset.id).join(','), tag: (document.querySelector('#tTag') || {}).textContent || '' }));
 r.list.join() === 'Vesh:dg,Hask:gotm' ? ok('both sergeants came across, last played first') : no('roster after import: ' + r.list.join());
-r.rows === 1 && r.more ? ok('the title shows the last played, and says one more waits') : no(`title rows: ${r.rows}, more: ${r.more}`); // v8.0.2
+/Sergeant Vesh/.test(r.cont) && r.marks === 'gotm,dg' ? ok('the title offers the last played, and each sergeant\'s book is marked on the shelf') : no(`title way in: ${r.cont}, marks: ${r.marks}`); // v13.95.0: the bookshelf (v8.0.2 to v13.94: one row and "One more sergeant waits")
 r.art === false ? ok('settings came across') : no('settings did not come across');
 r.keys.includes('from-the-ranks-seen') ? ok('seen-notes came across') : no('seen-notes missing');
 !r.keys.includes('from-the-ranks-install') ? ok('the install mark stays with Ashes') : no('install mark was copied');
@@ -35,8 +35,8 @@ const r2 = await page.evaluate(() => ({ n: roster().list.length, z: localStorage
 r2.n === 3 && r2.z === null ? ok('imports once only') : no(`second run: ${r2.n} sergeants, zzz=${r2.z}`);
 // a fresh device: nothing to import, nothing breaks
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);
-const r3 = await page.evaluate(() => ({ n: roster().list.length, shelf: document.querySelectorAll('[data-shelf]').length, want: Object.keys(BOOKS).filter(k => !BOOKS[k].coming).length })); // Book Four is on the shelf once a chapter of it is registered
-r3.n === 0 && r3.shelf === r3.want ? ok('a fresh device opens on Choose your book') : no(`fresh device: ${JSON.stringify(r3)}`);
+const r3 = await page.evaluate(() => ({ n: roster().list.length, shelf: document.querySelectorAll('#shelfT .bs-spine').length, want: Object.keys(BOOKS).filter(k => !BOOKS[k].coming).length })); // Book Four is on the shelf once a chapter of it is registered
+r3.n === 0 && r3.shelf === r3.want ? ok('a fresh device opens on the bookshelf, a spine for every book') : no(`fresh device: ${JSON.stringify(r3)}`);
 await br.close(); srv.kill();
 if (errors.length) { console.log('page errors:', errors); process.exit(1); }
 if (bad.length) { console.log(`import: FAIL (${bad.length})`); process.exit(1); }

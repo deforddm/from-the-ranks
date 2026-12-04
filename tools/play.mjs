@@ -46,7 +46,9 @@ const BOT = () => {
       }
       const dice = $('#dice'); if (dice) { const pull = $('#dPull'); if (pull && Math.random() < .5) { this.ev('pull: spun the coin'); pull.click(); return 'dice-pull'; } dice.click(); return 'dice'; }
       if (!$('#cardfx').hidden) { const fold = $('#cfFold'); if (fold && Math.random() < .5) { this.ev('fold: drew again'); fold.click(); return 'cardfx-fold'; } const keep = $('#cfKeep'); if (keep && Math.random() < .5) { keep.click(); return 'cardfx-keep'; } const b = $('#cardfx').querySelector('button:not([disabled])'); if (b) { b.click(); return 'cardfx-btn'; } $('#cardfx').click(); return 'cardfx'; }
-      if (view === 'title') { const sh = $(`[data-shelf="${this.book}"]`); if (sh) { sh.click(); return 'shelf'; } const bk = $(`.bseg [data-book="${this.book}"]`); if (bk && !bk.classList.contains('on')) { bk.click(); return 'book'; } const b = $('#bNew') || $('#bNewSgt'); if (b) { b.click(); return 'new'; } }
+      if (view === 'title') { const sp = $(`#shelfT .bs-spine[data-id="${this.book}"]`); /* v13.95.0: the bookshelf: choose the book's spine, then its new-sergeant way in */
+        if (sp) { if (!sp.classList.contains('bs-sel')) { sp.click(); return 'spine'; } const go = $('#shelfT .bs-acts [data-go="new"]'); if (go) { go.click(); return 'shelf'; } }
+        const sh = $(`[data-shelf="${this.book}"]`); if (sh) { sh.click(); return 'shelf'; } const bk = $(`.bseg [data-book="${this.book}"]`); if (bk && !bk.classList.contains('on')) { bk.click(); return 'book'; } const b = $('#bNew') || $('#bNewSgt'); if (b) { b.click(); return 'new'; } }
       if (!sh.hidden) {
         const on = $('#bOn'); if (on) { this.ev('stage: push on'); on.click(); return 'push-on'; } // a fight's second area
         const retry = $('#bRetry');

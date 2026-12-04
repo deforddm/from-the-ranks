@@ -60,7 +60,7 @@ const r = await page.evaluate(async () => {
   /* the sputter: Marrow's Mend in Dust 3 sputters 15% of the time; under the Leper never */
   S.chapter = 7; S.dust = 3; out.pct = b4SputterPct(); S.card = 'b4c_leper'; out.leperFx = CARDS.b4c_leper.fx; S.card = null;
   /* the title: off the shelf, not in the picker, and Begin says it is being written */
-  S = null; showTitle(); await wait(200); out.shelf = [...document.querySelectorAll('[data-shelf]')].map(b => b.dataset.shelf).join(',');
+  S = null; showTitle(); await wait(200); out.shelf = [...document.querySelectorAll('#shelfT .bs-spine')].map(b => b.dataset.id).join(','); // v13.95.0: the bookshelf's spines (before it, the covers)
   showTitle(false, 'dg'); await wait(200); out.picker = [...document.querySelectorAll('.bseg [data-book]')].map(b => b.dataset.book).join(',');
   showTitle(false, 'hoc'); await wait(200); out.hocTitle = {name:$('#tName').textContent, tag:$('#tTag').textContent, patch:$('#tPatch').dataset.book, picker:[...document.querySelectorAll('.bseg [data-book]')].map(b => b.dataset.book).join(','), imp:!$('#impField').hidden};
   out.hasCh = Object.keys((BOOKSNAP.hoc && BOOKSNAP.hoc.ch) || {}).length; // with a chapter registered (71 on) the book is on the shelf and Begin starts it
