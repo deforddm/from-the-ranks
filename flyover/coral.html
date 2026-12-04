@@ -241,9 +241,24 @@ function buildWorld(THREE, opts = {}) {
     h += mtn(x, z);
     return h;
   }
+  // The keep's rock: a crag with a level top, sheer to the sea and scree to landward (v13.93.1; David, Dec 3, 2026: the keep
+  // was "awkwardly perched"). It was a rounded mound, and the keep's corners hung out over its slopes. The top is level out
+  // to rockEdge, and the keep's walls stand inside that line. Its height is as it was, so the tour and the labels hold.
+  const rockEdge = (a) => 46 + 4 * Math.sin(3 * a + 1) + 2.5 * Math.sin(5 * a + 2.3);   // the top's outline: 39.5 to 52.5 out
+  function keepRock(x, z) {
+    const dx = x - C0x, dz = z - C0z, k = Math.hypot(dx, dz);
+    if (k > 125) return 0;
+    const R = rockEdge(Math.atan2(dz, dx));
+    const sea = Math.max(0, -dz / (k || 1));            // 1 looking straight out to sea
+    const apron = 64 - 44 * sea * sea;                  // the scree runs out to landward; the sea face stops at the shore
+    let f = 0.62 * (1 - sstep(R, R + 15, k)) + 0.38 * (1 - sstep(R + 5, R + apron, k));
+    const face = sstep(R + 1, R + 8, k) * (1 - sstep(R + apron - 12, R + apron, k));   // broken faces, never the top
+    f += face * 0.18 * (fbm(x * 0.09 + 3.1, z * 0.09 + 7.7) - 0.44);
+    return f < 0 ? 0 : f;
+  }
   function cityH(x, z) {
     let h = 7 + 0.01 * Math.max(0, z) + 0.8 * fbm(x * 0.02, z * 0.02);
-    const k = Math.hypot(x - C0x, z - C0z); h += 46 * Math.exp(-Math.pow(k / 55, 2));
+    h += 46 * keepRock(x, z);
     const bank = z - shoreZ(x);
     if (bank < 26 && Math.hypot(x - C0x, z - C0z) > 70) h = 3 + (h - 3) * sstep(0, 26, bank);
     return h;
@@ -408,10 +423,20 @@ function buildWorld(THREE, opts = {}) {
   // ---------- the keep on its height ----------
   const hillTop = heightAt(C0x, C0z);
   {
-    const g = hillTop;
-    addBox(S_HALL, C0x, g - 2, C0z, 46, 22, 38, 0.2, new THREE.Color(0x4a4a52), 0.6, 0.12);
-    addBox(S_TOWER, C0x - 6, g - 2, C0z - 4, 18, 64, 18, 0.2, new THREE.Color(0x44444c), 0.5, 0.1);
-    for (const [dx, dz] of [[-22, -18], [22, -18], [-22, 18], [22, 18]]) addBox(S_TOWER, C0x + dx, g - 2, C0z + dz, 8, 32, 8, 0.2, new THREE.Color(0x4a4a52), 1, 0.2);
+    // Seated on the rock (v13.93.1): a curtain wall along the top's edge with a turret at every other corner, the hall and
+    // the great tower inside it, and every foot sunk below the top so nothing stands on air. No rnd() here: what is built
+    // after the keep must fall where it fell before.
+    const g = hillTop, STONE = new THREE.Color(0x4a4a52), DARK = new THREE.Color(0x44444c), WALLC = new THREE.Color(0x52525a);
+    const NW = 14, wr = (a) => rockEdge(a) - 7;
+    for (let i = 0; i < NW; i++) {
+      const a0 = (i / NW) * TAU, a1 = ((i + 1) / NW) * TAU;
+      const x0 = C0x + Math.cos(a0) * wr(a0), z0 = C0z + Math.sin(a0) * wr(a0), x1 = C0x + Math.cos(a1) * wr(a1), z1 = C0z + Math.sin(a1) * wr(a1);
+      addBox(S_WALL, (x0 + x1) / 2, g - 3, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.8, 12, 3.5, -Math.atan2(z1 - z0, x1 - x0), WALLC, 0.7, 0);
+      if (i % 2 === 0) addBox(S_TOWER, x0, g - 3, z0, 7, 18, 7, 0, WALLC, 0.8, 0.1);
+    }
+    addBox(S_HALL, C0x + 3, g - 3, C0z + 5, 38, 23, 28, 0.2, STONE, 0.6, 0.12);
+    addBox(S_TOWER, C0x - 6, g - 3, C0z - 4, 22, 39, 22, 0.2, DARK, 0.6, 0.05);     // the great tower's lower stage
+    addBox(S_TOWER, C0x - 6, g + 32, C0z - 4, 16, 34, 16, 0.2, DARK, 0.01, 0.08);   // and its upper, to the old height
     for (let i = 0; i < 4; i++) addLamp(C0x - 6, C0z - 4, g + 20 + i * 12, 2.4, AMBER, 0.6);
   }
   S_HALL.krulTop = [C0x - 6, hillTop + 66, C0z - 4];

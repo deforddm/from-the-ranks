@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.93.0'; // a change of scene no longer stops to make the noise of a new kind of air: it is made ahead, when the page is idle
+const CACHE = 'ftr-v13.93.1'; // the Coral flyover's keep reseated: a level-topped crag and a curtain wall (flyover/coral.html); no file added
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.
