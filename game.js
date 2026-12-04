@@ -1,4 +1,4 @@
-const VERSION = '13.99.0';
+const VERSION = '13.99.1';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1970,7 +1970,12 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
    round glow looks the same turned, so a paper lantern swinging on its string is copied too), wide enough that half a pixel's shift moves no pixel by more than
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
-const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0, GLOWF = 0; // GLOWF: which frame is being drawn (990 drawScreen counts them)
+/* v13.99.1: on the screen's own canvas the second sighting has to come in a later frame, at most four frames on. A flickering fire or a
+   puff of smoke can hit the very size of another one in the same frame (two rows of fires on one clock, three fires' smoke a step apart),
+   or again a second later, and each such meeting made a kept picture that was never used again: on Book Ten's last evening and Capustan's
+   morning, two to four new canvases a frame, the least used kept ones thrown out for them. A steady glow comes round every frame and is
+   kept on its second, as before; on a canvas off the screen (a backdrop layer, a map painted once) nothing changes. */
 let KEEPOFF = false; // v13.99.0: on while a figure is drawn whole for a colour filter (018 figFiltered): no kept pictures then, as under the filter itself
 function glowKept(ctx, x, y, r, col, a){
   if (KEEPOFF || !(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
@@ -1979,7 +1984,10 @@ function glowKept(ctx, x, y, r, col, a){
   const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;
   const aa = a > 1 ? 1 : a, rs = r*Math.sqrt(s2); if (rs < 24 || rs < 128*aa || rs > 640) return false;
   const key = col + ' ' + rs; let k = GLOWK.get(key);
-  if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
+  if (!k) { const f0 = GLOWSEEN.get(key);
+    if (f0 === undefined) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, GLOWF); return false; }
+    if (ctx.canvas && ctx.canvas.isConnected && (f0 === GLOWF || GLOWF - f0 > 4)) { GLOWSEEN.set(key, GLOWF); return false; } // met again in the same frame, or long after
+    GLOWSEEN.delete(key);
     const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
     const kc = k.getContext('2d'); if (!kc) return false; const g = kc.createRadialGradient(R, R, 0, R, R, rs); g.addColorStop(0, rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); kc.fillStyle = g; kc.fillRect(0, 0, 2*R, 2*R);
     GLOWK.set(key, k); GLOWPX += 4*R*R;
@@ -10480,6 +10488,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.99.1', ['Two scenes run more smoothly: the last evening of Book Ten, with its rows of camp fires, and the morning at Capustan in Book Three, with smoke rising off the walls. The game keeps a ready-made picture of each glow it draws again and again, and a flickering fire or a puff of smoke that happened to match the size of another one made a new picture that was never used again, two to four of them a frame in these two scenes. A glow now has to come round again a frame or a few later before the game keeps a picture of it. In a test browser the slower frames on that evening took under 1 ms to draw, down from about 4. The pictures are the same but for a shade on a few pixels. Your saves are untouched.'], 'm'],
   ['13.99.0', ['Book Three\'s scenes with people standing in shadow run smoothly now. Seventeen of its backdrops, from the Divide road and the camps at night to the walls of Capustan and the lift field, darken the squad or the Host by running every shape of every figure through a dimming pass of its own, each frame; on a phone that draws the game with its processor they managed only a handful of frames a second. Each person in shadow is now drawn whole and dimmed once: in a test browser these scenes went from 4 to 10 frames a second to 43 to 60. The pictures are the same but for a shade on the odd edge pixel. Your saves are untouched.']],
   ['13.98.0', ['The Maps tab opens at once. It used to wait about a tenth of a second the first time in a sitting while it made the world map folded away under "Where the books meet"; that map is now made only when you go to unfold it, and the road map is kept from one opening to the next. The maps look exactly as before. Your saves are untouched.'], 'm'],
   ['13.97.1', ['On a phone or computer that can\'t keep up with the bookshelf title, the picture at the top of the title now holds still as well as the grain: its stars, lights and smoke stop moving, as they do with "reduce motion" on. Everywhere else, and on any device that keeps up, the title moves as before. Your saves are untouched.'], 'm'],
@@ -125312,6 +125321,7 @@ function loop(t){
 }
 /* the map, the fight, the title or the backdrop: whatever the game shows under its sheets and dialogs */
 function drawScreen(t){
+  GLOWF++; // v13.99.1: frames counted for the kept glows (017)
   if (view === 'explore') drawExplore(t); else if (view === 'battle') drawBattle(t);
   else if (view === 'title' && titleAnim) titleAnim();
   const scv = $('#scv'); if (scv && (view === 'scene' || view === 'intro' || view === 'end' || view === 'finale')) { if (SCENEX[G.sceneKind]) SCENEX[G.sceneKind](scv, t); else if (FETE_SCENES.includes(G.sceneKind)) drawEstate(scv, G.sceneKind, t); else if (G.sceneKind === 'camp' || G.sceneKind === 'camp_night') drawCamp(scv, t, G.sceneKind === 'camp_night'); else if (G.sceneKind === 'tent' || G.sceneKind === 'fire') drawInterior(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('plain') || G.sceneKind.startsWith('hills'))) drawPlain(scv, G.sceneKind, t); else if (G.sceneKind && (G.sceneKind.startsWith('city') || ['inn','cellar','room','roof','roof_night'].includes(G.sceneKind))) drawCity(scv, G.sceneKind, t); else drawScene(scv, G.sceneKind, t); }

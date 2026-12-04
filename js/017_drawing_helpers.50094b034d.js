@@ -10,7 +10,12 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
    round glow looks the same turned, so a paper lantern swinging on its string is copied too), wide enough that half a pixel's shift moves no pixel by more than
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
-const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0, GLOWF = 0; // GLOWF: which frame is being drawn (990 drawScreen counts them)
+/* v13.99.1: on the screen's own canvas the second sighting has to come in a later frame, at most four frames on. A flickering fire or a
+   puff of smoke can hit the very size of another one in the same frame (two rows of fires on one clock, three fires' smoke a step apart),
+   or again a second later, and each such meeting made a kept picture that was never used again: on Book Ten's last evening and Capustan's
+   morning, two to four new canvases a frame, the least used kept ones thrown out for them. A steady glow comes round every frame and is
+   kept on its second, as before; on a canvas off the screen (a backdrop layer, a map painted once) nothing changes. */
 let KEEPOFF = false; // v13.99.0: on while a figure is drawn whole for a colour filter (018 figFiltered): no kept pictures then, as under the filter itself
 function glowKept(ctx, x, y, r, col, a){
   if (KEEPOFF || !(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
@@ -19,7 +24,10 @@ function glowKept(ctx, x, y, r, col, a){
   const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;
   const aa = a > 1 ? 1 : a, rs = r*Math.sqrt(s2); if (rs < 24 || rs < 128*aa || rs > 640) return false;
   const key = col + ' ' + rs; let k = GLOWK.get(key);
-  if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
+  if (!k) { const f0 = GLOWSEEN.get(key);
+    if (f0 === undefined) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, GLOWF); return false; }
+    if (ctx.canvas && ctx.canvas.isConnected && (f0 === GLOWF || GLOWF - f0 > 4)) { GLOWSEEN.set(key, GLOWF); return false; } // met again in the same frame, or long after
+    GLOWSEEN.delete(key);
     const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
     const kc = k.getContext('2d'); if (!kc) return false; const g = kc.createRadialGradient(R, R, 0, R, R, rs); g.addColorStop(0, rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); kc.fillStyle = g; kc.fillRect(0, 0, 2*R, 2*R);
     GLOWK.set(key, k); GLOWPX += 4*R*R;

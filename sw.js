@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.99.0'; // figures standing in shadow (Book Three's backdrops, two title pictures) are drawn whole and darkened once, not shape by shape
+const CACHE = 'ftr-v13.99.1'; // flickering fires and drifting smoke on the screen no longer make a new kept glow picture every frame
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
