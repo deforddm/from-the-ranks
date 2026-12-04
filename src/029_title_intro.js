@@ -122,11 +122,10 @@ function showTitle(fresh, want){
   const list = roster().list, form = !!(fresh || want), tb = want && BOOKS[want] ? want : titleBookOf(list), TB = BOOKS[tb];
   /* v8.0.2 (David, Oct 29: five books): the title shows only the sergeant played last; the rest wait on their book's page, where each can carry on or be erased */
   const rowsOf = (L, main) => L.map((e, i) => `<div class="sgtrow"><button class="btn load ${i ? '' : 'primary'}" data-id="${e.id}" ${i || !main ? '' : 'id="bCont"'}><b>${i ? '' : 'Continue as '}Sergeant ${esc(e.name)}</b><small>${[chLabel(e, main), e.done ? '' : e.where, `level ${e.lvl}`, agoText(e.upd)].filter(Boolean).map(esc).join(' · ')}</small></button><button class="btn icon del" data-id="${e.id}" aria-label="Erase Sergeant ${esc(e.name)} (press and hold)">×</button></div>`).join('');
-  const rows = rowsOf(list.slice(0, 1), true), more = list.length - 1;
   const bookRows = b => { const L = list.filter(e => onShelf(e, b)); return L.length ? `<div class="roster"><div class="rh">Carry on in Book ${BOOKS[b].word}${L.length > 1 ? `: ${L.length} sergeants` : ''}</div>${rowsOf(L, false)}</div>` : ''; };
   const taken = n => list.find(e => sameName(e.name, n));
   const iosNote = ''; // v13.75.1: the Ashes of the Pale hint is gone; David retires the standalone game (Nov 30, 2026)
-  toTop(); $('#app').innerHTML = `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
+  toTop(); if (!form) shelfCssOnce(); $('#app').innerHTML = !form ? shelfTitleHTML(list, tb) : `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
     <span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><div class="series">From the Ranks</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1>
     <p class="tag" id="tTag">${TB.tag}</p>
     ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
@@ -139,13 +138,7 @@ function showTitle(fresh, want){
     <p class="fine tmsg" id="nmMsg" role="status"></p>
     <div class="tbtns"><button class="btn primary" id="bNew">Begin Book ${TB.word}</button><button class="btn icon" id="bSet" aria-label="Settings">${GEAR}</button>
       <div class="row2"><button class="btn" id="bBack">All books</button>${list.length ? '' : '<button class="btn" id="bImp">Load a backup or save code</button>'}</div></div>`
-    : list.length ? `<div class="roster"><div class="rh">${more ? 'Last played' : 'Your sergeant'}</div>${rows}${more ? `<small class="fine rmore">${more === 1 ? 'One more sergeant waits' : `${rdUpT(more)} more sergeants wait`} on this device. Open their book to carry on.</small>` : ''}</div>
-    ${shelfHTML(list)}
-    ${backupLine()}
-    <div class="tbtns"><button class="btn" id="bImp">Backups and save codes</button><button class="btn icon" id="bSet" aria-label="Settings">${GEAR}</button>
-      <div class="row2"><button class="btn" id="bDeeds">Deeds</button></div></div>`
-    : `${shelfHTML(list)}${iosNote}
-    <div class="tbtns"><button class="btn" id="bImp">Load a backup or save code</button><button class="btn icon" id="bSet" aria-label="Settings">${GEAR}</button></div>`}
+    : ''}
     <div id="instSlot"></div>
     <p class="fine">From the Ranks: Malazan fan tales told by ordinary soldiers, for personal play. The world was created by Steven Erikson and Ian C. Esslemont, and it and its canon characters belong to them. ${titleCredit()} Sound on for the full effect. <button class="ver" id="bVer" aria-label="What's new in this version">v${VERSION}</button></p></div>`;
   if (!ARTON()) startTitleBackdrop($('#titlecv'), tb); else titleAnim = null;
@@ -154,8 +147,8 @@ function showTitle(fresh, want){
   if ($('#bFullT')) $('#bFullT').onclick = () => { AUDIO.play('click'); toggleFull(); };
   if ($('#bImp')) $('#bImp').onclick = () => { AUDIO.play('click'); openModal('save'); };
   bindBackupLine(); // v8.2: the backup reminder under the roster (35b)
-  const bindLoads = root => root.querySelectorAll('.sgtrow .load').forEach(el => el.onclick = () => { AUDIO.play('click'); const s = loadSlot(el.dataset.id);
-    if (!s) { dropSlot(el.dataset.id); return showTitle(); } S = s; ftrCount('/book/' + countBook() + '/continue', 'Book ' + countBook() + ', continued', true); resume(); }); // v13.71.1: a returning player (011b)
+  const loadId = id => { const s = loadSlot(id); if (!s) { dropSlot(id); return showTitle(); } S = s; ftrCount('/book/' + countBook() + '/continue', 'Book ' + countBook() + ', continued', true); resume(); }; // v13.71.1: a returning player (011b)
+  const bindLoads = root => root.querySelectorAll('.sgtrow .load').forEach(el => el.onclick = () => { AUDIO.play('click'); loadId(el.dataset.id); });
   if (form) {
     const msg = t => { $('#nmMsg').textContent = t; }, b = $('#bNew'), nm = $('#nm');
     const label = () => `Begin Book ${BOOKS[book].word}`;
@@ -224,11 +217,8 @@ function showTitle(fresh, want){
     if (fresh && !want) nm.focus();
   } else {
     if ($('#bDeeds')) $('#bDeeds').onclick = () => { AUDIO.play('click'); openModal('deeds'); };
-    // a cover opens its book's page; pointing at one shows that book behind the title
-    document.querySelectorAll('[data-shelf]').forEach(el => { el.onclick = () => { AUDIO.play('click'); showTitle(false, el.dataset.shelf); };
-      el.onpointerenter = el.onfocus = () => titleDress(el.dataset.shelf); });
-    const sh = $('.shelf'); if (sh) sh.onpointerleave = () => titleDress(tb);
-    bindLoads(document); bindDels(document, () => null);
+    // v13.95.0: the bookshelf (29b): pointing at a book or tapping it shows that book, with its way in; a book's page is a tap further
+    shelfBind(list, tb, loadId);
   }
   maybeNotes(list.length > 0); offerInstall();
   /* erasing a sergeant (v8.0.3, David, Oct 29: make it harder): press and hold the × for two seconds; the row fills as you hold, letting go

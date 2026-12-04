@@ -53,8 +53,9 @@ function moveLineHTML(){ const c = moveCfg(), n = roster().list.length, m = move
   if (moveNote) { const t = moveNote; moveNote = ''; return `<div class="bkline mvline" role="status"><span class="fine">${t}</span></div>`; }
   return ''; }
 function moveMount(){ if (typeof document === 'undefined') return; const old = document.querySelector('.mvline'); if (old) old.remove();
-  const h = moveLineHTML(); if (!h) return; const tag = document.querySelector('#app #tTag'), at = document.querySelector('#app .bkline') || document.querySelector('#app .tbtns');
-  if (tag) tag.insertAdjacentHTML('afterend', h); else if (at) at.insertAdjacentHTML('beforebegin', h); else return; // under the title's own lines, above the sergeants and the covers
+  const h = moveLineHTML(); if (!h) return; const tag = document.querySelector('#app #tTag'), at = document.querySelector('#app .bkline') || document.querySelector('#app .tbtns'), slot = document.querySelector('#app #mvSlot');
+  if (slot) slot.innerHTML = h; // v13.95.0: the bookshelf title keeps a place for it under its header (29b)
+  else if (tag) tag.insertAdjacentHTML('afterend', h); else if (at) at.insertAdjacentHTML('beforebegin', h); else return; // under the title's own lines, above the sergeants and the covers
   const go = document.getElementById('mvGo'), again = document.getElementById('mvAgain');
   if (go) go.onclick = () => { AUDIO.play('click'); if (moveMark() || !roster().list.length) location.href = moveCfg().to; else moveCarry(); };
   if (again) again.onclick = () => { AUDIO.play('click'); moveCarry(); }; }
