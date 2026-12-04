@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.96.1'; // the bookshelf title's film grain steps down on a device that can't keep up
+const CACHE = 'ftr-v13.97.0'; // walking back to the map you just left opens it without painting it again
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

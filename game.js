@@ -1,4 +1,4 @@
-const VERSION = '13.96.1';
+const VERSION = '13.97.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -6688,6 +6688,25 @@ function exploreRoom(wrap){ // the height left for the map once the HUD, the hin
    one still reads the same; one that changed paints it afresh, as before. A painting that writes to the save is not kept.
    One map is kept, never more. Looks only: the same sheet, the same pixels. */
 const KEPT = {key:'', deps:null, bgc:null, bctx:null};
+/* v13.97.0 (David, Dec 3, 2026: "please continue to optimize the game until I say otherwise"): the map just left is kept too.
+   Walking back through the way you came painted the whole map again (about a sixth of a second as it opened, on a slow
+   phone), and going back and forth between two maps is most of a walk. So when a new map is painted, the one before it
+   moves here, and coming back to it takes it from here, under the same test as above (every value its painting read still
+   reads the same). Two at most, and only while the two sheets together are under KEPT2PX canvas pixels (about 24 MB): a
+   phone's close view at three pixels to the point keeps one, as before. A fight lets it go when the two are big together.
+   Looks only: the same sheet, the same pixels. */
+const KEPT2 = {key:'', deps:null, bgc:null, bctx:null}, KEPT2PX = 6e6;
+const keptPx = c => c ? c.width * c.height : 0;
+function keptDrop2(){ KEPT2.key = ''; KEPT2.deps = KEPT2.bgc = KEPT2.bctx = null; }
+const keptFresh2 = key => { try { return !!KEPT2.bgc && KEPT2.key === key && !!S && keptSame(S, KEPT2.deps); } catch (e) { return false; } };
+/* about to paint the map with this key: the sheet kept now, if it is another map's and there is room, becomes the one before */
+function keptPark(key){
+  if (KEPT2.key === key) keptDrop2(); // an older painting of this same map: it is being painted afresh
+  if (KEPT.bgc && KEPT.key !== key && KEPT.bgc !== G.bgc && !window.FTR_NOKEEP && keptPx(KEPT.bgc) + keptPx(G.bgc) <= KEPT2PX) { KEPT2.key = KEPT.key; KEPT2.deps = KEPT.deps; KEPT2.bgc = KEPT.bgc; KEPT2.bctx = KEPT.bctx; }
+  else if (window.FTR_NOKEEP || keptPx(KEPT2.bgc) + keptPx(G.bgc) > KEPT2PX) keptDrop2();
+}
+/* coming back to the map before: it becomes the one kept, and the one kept becomes the one before */
+function keptSwap(){ const k = {...KEPT}; Object.assign(KEPT, KEPT2); Object.assign(KEPT2, k); }
 const keptKey = (a, cols, rows, T, dpr, dark) => [a.map.join('\n'), cols, rows, T, dpr, dark, a.decor || '', !!window.FTR_NOTILEART, !!window.FTR_NOTOWNART].join('\u0001');
 function keptDrop(){ KEPT.key = ''; KEPT.deps = KEPT.bgc = KEPT.bctx = null; }
 /* S as the painters see it while a sheet is painted: the same values, each one noted as it is read */
@@ -6720,7 +6739,7 @@ function keptSame(root, deps){
 const keptFresh = key => { try { return !!KEPT.bgc && KEPT.key === key && !!S && keptSame(S, KEPT.deps); } catch (e) { return false; } };
 /* paint the sheet with S watched, and keep it if nothing was written */
 function keptPaint(key, paint){
-  keptDrop(); const deps = []; deps.live = true; let ok = false;
+  keptPark(key); keptDrop(); const deps = []; deps.live = true; let ok = false;
   if (!S || window.FTR_NOKEEP) { paint(); return; } // FTR_NOKEEP: paint unwatched and keep nothing (a test's switch, like FTR_NOTILEART)
   const real = S; S = keptWatch(real, deps);
   try { paint(); ok = true; } finally { S = real; deps.live = false; }
@@ -6772,14 +6791,15 @@ function fitCanvas(cols, rows){
     cv.onpointercancel = () => { d = null; };
   }
   if (ex) {
+    if (!keptFresh(key) && keptFresh2(key)) keptSwap(); // the map just left (v13.97.0)
     if (keptFresh(key)) { G.bgc = KEPT.bgc; G.bctx = KEPT.bctx; G.decBox = null; if (a.decor && a.decor.startsWith('estate')) G.azath = !!(S && S.f && S.f.c6_azath); } // painted before, and nothing it read has changed
     else keptPaint(key, () => prerender(a.map, cols, rows, dark, false, a.decor));
     exploreParticles(); }
-  else { if (KEPT.bgc && KEPT.bgc.width * KEPT.bgc.height > 4e6) keptDrop(); // a fight: a big kept map (a phone's close view) is let go, so two sheets that size are never held at once
+  else { if (KEPT.bgc && KEPT.bgc.width * KEPT.bgc.height > 4e6) keptDrop(); if (keptPx(KEPT.bgc) + keptPx(KEPT2.bgc) > 4e6) keptDrop2(); // v13.97.0: the map before too, when the two are big together // a fight: a big kept map (a phone's close view) is let go, so two sheets that size are never held at once
     if (view === 'battle' && B) repaintBattle(); }
 }
 /* v7.2.1: paint the battle board from B.def.map (also after a sharper changes tiles: fitCanvas keeps a same-size board, so it can't be relied on) */
-function repaintBattle(){ if (G.bgc && G.bgc === KEPT.bgc) keptDrop(); if (B && G.bctx) prerender(B.def.map, 8, 10, B.def.dark, !B.def.open && !B.def.style, B.def.style || (B.def.open ? 'plain' : ''), true); }
+function repaintBattle(){ if (G.bgc && G.bgc === KEPT.bgc) keptDrop(); if (G.bgc && G.bgc === KEPT2.bgc) keptDrop2(); if (B && G.bctx) prerender(B.def.map, 8, 10, B.def.dark, !B.def.open && !B.def.style, B.def.style || (B.def.open ? 'plain' : ''), true); }
 /* the camera: follow the sergeant (his interpolated position from the last frame), eased; a drag holds it */
 function camStep(t){
   const c = G.cam; if (!c || !G.pannable) { if (c) c.x = c.y = 0; return; }
@@ -10382,6 +10402,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.97.0', ['Walking back to the map you just came from opens it at once. The game used to paint the whole map again each time you changed maps, a short pause as it opened; it now keeps the map you just left too, as long as there is room for both, and uses it again while nothing on it has changed. Maps look exactly as before, and your saves are untouched.'], 'm'],
   ['13.96.1', ['On a phone or computer that can\'t keep up with the bookshelf title (under about 40 frames a second there for a few seconds), the film grain over the title stops moving and blending into the picture, as it already does on the map and in fights on such a device. The title\'s pictures and the way they move are as before, and nothing changes on a device that keeps up. Your saves are untouched.'], 'm'],
   ['13.96.0', ['Updates download only what changed. The game used to come as one large file, about 5 MB, and every new version downloaded all of it again, even for a change to one chapter. It now comes as about 280 small files, one for each part of the game, and a new version downloads only the parts that changed; the rest is kept from before. The first update after this one is the first that saves anything, since this one is new from top to bottom. Nothing in the game is changed, and your save is untouched.'], 'm'],
   ['13.95.1', ['The bookshelf title reads cleanly on a big screen and with larger text. The second line of the Continue button was cut in half there, and the card that names a book under the pointer could sit on top of the buttons. The buttons now grow with their words, and the card moves under the shelf when there is no room above the book. A book is now picked only by a click or a tap: pointing at one shows its name without changing the choice, so sliding across the shelf no longer jumps from book to book. Your saves are untouched.'], 'm'],
