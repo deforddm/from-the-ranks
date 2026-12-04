@@ -284,9 +284,67 @@ Object.assign(POR, {
 /* ---------------- ground: TILEX[style](ctx, ch, x, y, T, dark) — Hissar in the rising, and the Odhan ---------------- */
 /* broad soft light and dark laid in world space, so neighbouring tiles agree and the ground reads as one field */
 function b2Mottle(ctx, x, y, T, lit, dk, light = '255,236,200', sz = 1){ const px = x*T, py = y*T;
+  if (b2MottleKept(ctx, x, y, T, lit, dk, light, sz)) return;
   for (let gy=y-3; gy<=y+3; gy++) for (let gx=x-3; gx<=x+3; gx++){ const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz, l = hash(gx,gy,94) > .55;
     if (cx + r < px || cx - r > px + T || cy + r < py || cy - r > py + T) continue;
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, l ? `rgba(${light},${lit})` : `rgba(0,0,0,${dk})`); g.addColorStop(1, l ? `rgba(${light},0)` : 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(px, py, T, T); } }
+/* v13.94.0: the mottle above is the ground of most maps from Book Two on, and it was drawn tile by tile: every patch again on each of the
+   tiles it touches, some sixty soft gradients a tile and ten to sixteen thousand a map, which held a map or a fight from opening for a
+   tenth to nearly half a second on a computer drawing without its graphics chip. The patches belong to the world, not the map, so they
+   are now worked out once into a small kept layer, a sixteenth of a tile to a pixel (fewer when the map is shown small), and each tile
+   copies its square of it, scaled up. Each patch is laid whole but cut to the seven tiles each way that the tile-by-tile drawing let it
+   reach, in the order every tile drew them, so each spot gets exactly the patches it got; and the sum is worked out in full precision
+   and rounded once, where the canvas rounded (and dithered) at every patch, so the layer carries none of that grain to be enlarged.
+   The layer is kept for the next tile, map or fight with the same mottle, the least used let go first. Only where it shows the same:
+   plain blending at full strength, no shadow or filter, and the ground not turned. The fill colour is left as the old drawing left it.
+   FTR_MOTTLETILES draws tile by tile as before (a test's switch). */
+const B2MOT = new Map(); let B2MOTPX = 0;
+function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
+  const lc = light.split(',').map(v => +v); if (lc.length !== 3 || lc.some(v => !(v >= 0 && v <= 255)) || !(lit >= 0 && lit <= 1) || !(dk >= 0 && dk <= 1)) return null;
+  /* every light patch is the one colour and every dark one black, so the layer is that colour at some strength (Q) over a cover (A):
+     two numbers a spot, not four */
+  const W = (x1 - x0 + 2) * s, H = (y1 - y0 + 2) * s, u = T / s, ox = (x0 - 1) * T, oy = (y0 - 1) * T, Q = new Float32Array(W * H), A = new Float32Array(W * H);
+  for (let gy = y0 - 4; gy < y1 + 4; gy++) for (let gx = x0 - 4; gx < x1 + 4; gx++) { // the same order every tile drew them in: by row, then along it
+    const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz, l = hash(gx,gy,94) > .55, a0 = l ? lit : dk;
+    if (!(r > 0) || !(a0 > 0)) continue;
+    const ax = Math.max(cx - r, (gx - 3)*T), bx = Math.min(cx + r, (gx + 4)*T), ay = Math.max(cy - r, (gy - 3)*T), by = Math.min(cy + r, (gy + 4)*T);
+    const i0 = Math.max(0, Math.ceil((ax - ox) / u - .5)), i1 = Math.min(W - 1, Math.ceil((bx - ox) / u - .5) - 1), j0 = Math.max(0, Math.ceil((ay - oy) / u - .5)), j1 = Math.min(H - 1, Math.ceil((by - oy) / u - .5) - 1);
+    const r2 = r * r, k0 = a0 / r;
+    for (let j = j0; j <= j1; j++) { const dy = oy + (j + .5) * u - cy, w2 = r2 - dy * dy; if (w2 <= 0) continue;
+      const w = Math.sqrt(w2), dy2 = dy * dy, s0 = Math.max(i0, Math.ceil((cx - w - ox) / u - .5)), s1 = Math.min(i1, Math.ceil((cx + w - ox) / u - .5) - 1);
+      for (let i = s0, o = j * W + s0; i <= s1; i++, o++) { const dx = ox + (i + .5) * u - cx, d2 = dx * dx + dy2; if (d2 >= r2) continue;
+        const a = a0 - k0 * Math.sqrt(d2), q = 1 - a; Q[o] = l ? a + Q[o] * q : Q[o] * q; A[o] = a + A[o] * q; } } }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (!g || !g.createImageData) return null;
+  const img = g.createImageData(W, H), D = img.data;
+  for (let o = 0, p = 0; o < A.length; o++, p += 4) { const al = A[o]; if (!(al > 0)) continue; const f = Q[o] / al; D[p] = lc[0] * f + .5; D[p + 1] = lc[1] * f + .5; D[p + 2] = lc[2] * f + .5; D[p + 3] = al * 255 + .5; }
+  g.putImageData(img, 0, 0); return c;
+}
+function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
+  try {
+    if (typeof window === 'undefined' || window.FTR_MOTTLETILES || typeof document === 'undefined' || !ctx.getTransform || !(T > 0) || typeof light !== 'string') return false;
+    if (ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
+    const m = ctx.getTransform(); if (m.b !== 0 || m.c !== 0 || !(Math.abs(m.a) > 0) || !(Math.abs(m.d) > 0)) return false;
+    const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [T, s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
+    let L = B2MOT.get(key);
+    if (!L || x < L.x0 || x >= L.x1 || y < L.y0 || y >= L.y1) { // lay the layer over the map in hand (or around this tile), and over what the old one held
+      const tm = typeof tileMap !== 'undefined' && tileMap && tileMap.length ? tileMap : null, cols = tm ? Math.max(...tm.map(r => r.length)) : 0, rows = tm ? tm.length : 0;
+      let x0 = Math.min(x, tm ? 0 : x - 8), x1 = Math.max(x + 1, tm ? cols : x + 9), y0 = Math.min(y, tm ? 0 : y - 8), y1 = Math.max(y + 1, tm ? rows : y + 9);
+      if (L) { x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x1); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y1); B2MOT.delete(key); B2MOTPX -= L.c.width * L.c.height; }
+      if ((x1 - x0) * (y1 - y0) > 4096) return false; // never a layer for a sprawl
+      const c = b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false;
+      L = {c, x0, x1, y0, y1}; B2MOTPX += c.width * c.height;
+      while (B2MOTPX > 2e6 && B2MOT.size) { const [ok, ov] = B2MOT.entries().next().value; B2MOT.delete(ok); B2MOTPX -= ov.c.width * ov.c.height; }
+    } else B2MOT.delete(key); // the most recently used last
+    B2MOT.set(key, L);
+    const px = x*T, py = y*T, sm = ctx.imageSmoothingEnabled; let last = null;
+    for (let gy=y-3; gy<=y+3; gy++) for (let gx=x-3; gx<=x+3; gx++){ const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz;
+      if (!(cx + r < px || cx - r > px + T || cy + r < py || cy - r > py + T)) last = [cx, cy, r, hash(gx,gy,94) > .55]; }
+    /* the tile's own square of the layer, onto the tile's square: the same edges the old fill had */
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(L.c, (x - L.x0 + 1) * s, (y - L.y0 + 1) * s, s, s, px, py, T, T); ctx.imageSmoothingEnabled = sm;
+    if (last) { const [cx, cy, r, l] = last, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, l ? `rgba(${light},${lit})` : `rgba(0,0,0,${dk})`); g.addColorStop(1, l ? `rgba(${light},0)` : 'rgba(0,0,0,0)'); ctx.fillStyle = g; }
+    return true;
+  } catch (e) { return false; }
+}
 /* a soft blot of colour, round and fading, squashed to ry/rx */
 function b2Soft(ctx, x, y, r, sq, rgb, a){ ctx.save(); ctx.translate(x, y); ctx.scale(1, sq); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(-r, -r, r*2, r*2); ctx.restore(); }
 /* firelight from every fire within a few tiles, laid in world space over this tile */
