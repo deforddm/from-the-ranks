@@ -1,4 +1,4 @@
-const VERSION = '13.99.2';
+const VERSION = '13.99.3';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10505,6 +10505,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.99.3', ['Fights from Book Two on open a little sooner after their map, and on a narrow computer window they pause less when the map shrinks to make room for the log. The soft light and shade on the ground is worked out once for a map and kept; it used to be worked out again for every size the map was drawn at. The ground looks exactly the same. Your saves are untouched.'], 'm'],
   ['13.99.2', ['Fights settle a little sooner when people move. The game keeps a ready-made picture of each person it draws, one for each half pixel they can stand on, and it used to measure every one of those pictures dot by dot as it made it. It now measures a person once and cuts the other pictures to that size, without measuring them again. In a test browser a new picture takes about a third less time; on a phone whose graphics chip draws the game the saving should be larger, since each measuring waits on the chip. The pictures are the same. Your saves are untouched.'], 'm'],
   ['13.99.1', ['Two scenes run more smoothly: the last evening of Book Ten, with its rows of camp fires, and the morning at Capustan in Book Three, with smoke rising off the walls. The game keeps a ready-made picture of each glow it draws again and again, and a flickering fire or a puff of smoke that happened to match the size of another one made a new picture that was never used again, two to four of them a frame in these two scenes. A glow now has to come round again a frame or a few later before the game keeps a picture of it. In a test browser the slower frames on that evening took under 1 ms to draw, down from about 4. The pictures are the same but for a shade on a few pixels. Your saves are untouched.'], 'm'],
   ['13.99.0', ['Book Three\'s scenes with people standing in shadow run smoothly now. Seventeen of its backdrops, from the Divide road and the camps at night to the walls of Capustan and the lift field, darken the squad or the Host by running every shape of every figure through a dimming pass of its own, each frame; on a phone that draws the game with its processor they managed only a handful of frames a second. Each person in shadow is now drawn whole and dimmed once: in a test browser these scenes went from 4 to 10 frames a second to 43 to 60. The pictures are the same but for a shade on the odd edge pixel. Your saves are untouched.']],
@@ -26363,7 +26364,11 @@ function b2Mottle(ctx, x, y, T, lit, dk, light = '255,236,200', sz = 1){ const p
    and rounded once, where the canvas rounded (and dithered) at every patch, so the layer carries none of that grain to be enlarged.
    The layer is kept for the next tile, map or fight with the same mottle, the least used let go first. Only where it shows the same:
    plain blending at full strength, no shadow or filter, and the ground not turned. The fill colour is left as the old drawing left it.
-   FTR_MOTTLETILES draws tile by tile as before (a test's switch). */
+   FTR_MOTTLETILES draws tile by tile as before (a test's switch).
+   v13.99.3: the layer is the same picture at any tile size with the same pixels to a tile (every length in it is a tile times a number),
+   so it is kept by its pixels to a tile and not by the tile's size, and worked out at one pixel to a unit: a fight after its map, the
+   whole map, the map shrunk to fit the log on a narrow window, or a window resized, finds it kept, where each new tile size worked it
+   out again. The pixels came out the same, every one, in all 147 checks (seven mottles, seven tile sizes, three pixel ratios). */
 const B2MOT = new Map(); let B2MOTPX = 0;
 function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
   const lc = light.split(',').map(v => +v); if (lc.length !== 3 || lc.some(v => !(v >= 0 && v <= 255)) || !(lit >= 0 && lit <= 1) || !(dk >= 0 && dk <= 1)) return null;
@@ -26390,14 +26395,14 @@ function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
     if (typeof window === 'undefined' || window.FTR_MOTTLETILES || typeof document === 'undefined' || !ctx.getTransform || !(T > 0) || typeof light !== 'string') return false;
     if (ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
     const m = ctx.getTransform(); if (m.b !== 0 || m.c !== 0 || !(Math.abs(m.a) > 0) || !(Math.abs(m.d) > 0)) return false;
-    const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [T, s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
+    const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
     let L = B2MOT.get(key);
     if (!L || x < L.x0 || x >= L.x1 || y < L.y0 || y >= L.y1) { // lay the layer over the map in hand (or around this tile), and over what the old one held
       const tm = typeof tileMap !== 'undefined' && tileMap && tileMap.length ? tileMap : null, cols = tm ? Math.max(...tm.map(r => r.length)) : 0, rows = tm ? tm.length : 0;
       let x0 = Math.min(x, tm ? 0 : x - 8), x1 = Math.max(x + 1, tm ? cols : x + 9), y0 = Math.min(y, tm ? 0 : y - 8), y1 = Math.max(y + 1, tm ? rows : y + 9);
       if (L) { x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x1); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y1); B2MOT.delete(key); B2MOTPX -= L.c.width * L.c.height; }
       if ((x1 - x0) * (y1 - y0) > 4096) return false; // never a layer for a sprawl
-      const c = b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false;
+      const c = b2MottleLayer(s, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false; // worked out at a pixel to a unit: the layer is the same at every tile size
       L = {c, x0, x1, y0, y1}; B2MOTPX += c.width * c.height;
       while (B2MOTPX > 2e6 && B2MOT.size) { const [ok, ov] = B2MOT.entries().next().value; B2MOT.delete(ok); B2MOTPX -= ov.c.width * ov.c.height; }
     } else B2MOT.delete(key); // the most recently used last

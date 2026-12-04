@@ -297,7 +297,11 @@ function b2Mottle(ctx, x, y, T, lit, dk, light = '255,236,200', sz = 1){ const p
    and rounded once, where the canvas rounded (and dithered) at every patch, so the layer carries none of that grain to be enlarged.
    The layer is kept for the next tile, map or fight with the same mottle, the least used let go first. Only where it shows the same:
    plain blending at full strength, no shadow or filter, and the ground not turned. The fill colour is left as the old drawing left it.
-   FTR_MOTTLETILES draws tile by tile as before (a test's switch). */
+   FTR_MOTTLETILES draws tile by tile as before (a test's switch).
+   v13.99.3: the layer is the same picture at any tile size with the same pixels to a tile (every length in it is a tile times a number),
+   so it is kept by its pixels to a tile and not by the tile's size, and worked out at one pixel to a unit: a fight after its map, the
+   whole map, the map shrunk to fit the log on a narrow window, or a window resized, finds it kept, where each new tile size worked it
+   out again. The pixels came out the same, every one, in all 147 checks (seven mottles, seven tile sizes, three pixel ratios). */
 const B2MOT = new Map(); let B2MOTPX = 0;
 function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
   const lc = light.split(',').map(v => +v); if (lc.length !== 3 || lc.some(v => !(v >= 0 && v <= 255)) || !(lit >= 0 && lit <= 1) || !(dk >= 0 && dk <= 1)) return null;
@@ -324,14 +328,14 @@ function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
     if (typeof window === 'undefined' || window.FTR_MOTTLETILES || typeof document === 'undefined' || !ctx.getTransform || !(T > 0) || typeof light !== 'string') return false;
     if (ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
     const m = ctx.getTransform(); if (m.b !== 0 || m.c !== 0 || !(Math.abs(m.a) > 0) || !(Math.abs(m.d) > 0)) return false;
-    const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [T, s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
+    const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
     let L = B2MOT.get(key);
     if (!L || x < L.x0 || x >= L.x1 || y < L.y0 || y >= L.y1) { // lay the layer over the map in hand (or around this tile), and over what the old one held
       const tm = typeof tileMap !== 'undefined' && tileMap && tileMap.length ? tileMap : null, cols = tm ? Math.max(...tm.map(r => r.length)) : 0, rows = tm ? tm.length : 0;
       let x0 = Math.min(x, tm ? 0 : x - 8), x1 = Math.max(x + 1, tm ? cols : x + 9), y0 = Math.min(y, tm ? 0 : y - 8), y1 = Math.max(y + 1, tm ? rows : y + 9);
       if (L) { x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x1); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y1); B2MOT.delete(key); B2MOTPX -= L.c.width * L.c.height; }
       if ((x1 - x0) * (y1 - y0) > 4096) return false; // never a layer for a sprawl
-      const c = b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false;
+      const c = b2MottleLayer(s, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false; // worked out at a pixel to a unit: the layer is the same at every tile size
       L = {c, x0, x1, y0, y1}; B2MOTPX += c.width * c.height;
       while (B2MOTPX > 2e6 && B2MOT.size) { const [ok, ov] = B2MOT.entries().next().value; B2MOT.delete(ok); B2MOTPX -= ov.c.width * ov.c.height; }
     } else B2MOT.delete(key); // the most recently used last

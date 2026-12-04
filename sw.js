@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.99.2'; // a figure's picture at its other half pixels is cut to the box measured at the first, with nothing read back
+const CACHE = 'ftr-v13.99.3'; // the Book Two ground's kept layer is kept by pixels to a tile, so every size of map and fight shares it
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
