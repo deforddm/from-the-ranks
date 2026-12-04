@@ -525,6 +525,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
   .titleart .art svg{top:-44px;left:0;width:100vw;height:auto;transform:none;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
   .titleart::after{background:linear-gradient(0deg,rgba(4,4,8,.6),rgba(4,4,8,0) 70%)}}
 .worldmap{display:block;width:100%;height:auto;border-radius:8px;margin:8px 0 6px;border:1px solid rgba(201,151,63,.3)}
+img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded in the moment before its picture is ready shows its place, not its words */
 .meetl li{margin:6px 0}
 /* Choose your book: the three books as covers on the title (29: shelfHTML) */
 .shelf{display:flex;flex-direction:column;gap:8px}
@@ -719,8 +720,8 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.97.1'){sessionStorage.setItem('ftr-load','13.97.1');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.85fb9e1ab7.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.98.0'){sessionStorage.setItem('ftr-load','13.98.0');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.132f519a66.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.a66e0f16c8.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.adcdb64de1.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.4f5c812a9a.js" onerror="ftrMiss()"></script>
@@ -774,7 +775,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <script src="js/031c_stakes.d524ba1310.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.7b46485849.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.745f82dde0.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.fab34055a5.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.097fcd9b3f.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.1820e5b29e.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.d5110c2e6a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.0cb5b4d90b.js" onerror="ftrMiss()"></script>
@@ -783,9 +784,9 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <script src="js/037_chapters.fb1da40b00.js" onerror="ftrMiss()"></script>
 <script src="js/037b_flyover.c3877bc271.js" onerror="ftrMiss()"></script>
 <script src="js/038_deeds.2ab7664fec.js" onerror="ftrMiss()"></script>
-<script src="js/038b_series.eece627e8c.js" onerror="ftrMiss()"></script>
+<script src="js/038b_series.2da33ab919.js" onerror="ftrMiss()"></script>
 <script src="js/038c_roster.1e292c1ffa.js" onerror="ftrMiss()"></script>
-<script src="js/038d_menu.0de8b32785.js" onerror="ftrMiss()"></script>
+<script src="js/038d_menu.e5d72a7340.js" onerror="ftrMiss()"></script>
 <script src="js/039_prologue.bbafb8534f.js" onerror="ftrMiss()"></script>
 <script src="js/040_chapter1.adc795cea4.js" onerror="ftrMiss()"></script>
 <script src="js/041_chapter2.360055d036.js" onerror="ftrMiss()"></script>
@@ -998,7 +999,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <script src="js/989_v103_tricks.51654df923.js" onerror="ftrMiss()"></script>
 <script src="js/989b_answers.8e64b7ea24.js" onerror="ftrMiss()"></script>
 <script src="js/989b_figs_hour.6d758d31e1.js" onerror="ftrMiss()"></script>
-<script src="js/989c_atlas.8a3377a2e5.js" onerror="ftrMiss()"></script>
+<script src="js/989c_atlas.b907b44525.js" onerror="ftrMiss()"></script>
 <script src="js/989d_relief.af4f2f8259.js" onerror="ftrMiss()"></script>
 <script src="js/989e_armour_art.241295b459.js" onerror="ftrMiss()"></script>
 <script src="js/989f_tileart.17ec735898.js" onerror="ftrMiss()"></script>

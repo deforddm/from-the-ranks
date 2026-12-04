@@ -61,6 +61,8 @@ function mapsHTML(){
 }
 function bindMaps(m){
   if (typeof bindArtJournal === 'function') bindArtJournal(m);
+  m.querySelectorAll('details.meet').forEach(d => { if (typeof atlWorldWarm !== 'function') return; const warm = () => atlWorldWarm(d), sm = d.querySelector('summary'); // v13.98.0: its plate is made as it is about to be unfolded
+    if (sm) ['pointerenter', 'pointerdown', 'focus'].forEach(ev => sm.addEventListener(ev, warm)); d.addEventListener('toggle', () => { if (d.open) warm(); }); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const f = FLYOVERS.find(x => x.id === b.dataset.fly); if (f) openFly(f.src, b); });
   const cvs = [...m.querySelectorAll('canvas[data-route]')];
   const farthest = b => { if (S && bookOf(S) === b) return S; const mine = allSergeants().filter(({s}) => bookOf(s) === b).map(({s}) => s);

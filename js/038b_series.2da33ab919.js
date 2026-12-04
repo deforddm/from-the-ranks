@@ -16,10 +16,10 @@ const bookDone = s => !!(s && s.chapters && s.chapters[7] != null);
 /* v13.1.0: a finale's map stops at its own book (Book Nine's finale must not show Book Ten's Glass Desert, rule 85); the Journal shows the whole shelf. */
 const MAP_ORDER = ['gotm', 'dg', 'moi', 'hoc', 'mt', 'bh', 'rg', 'tth', 'dod', 'tcg']; let MAP_UPTO = null;
 const bookLive = k => !!(BOOKS[k] && !BOOKS[k].coming) && (!MAP_UPTO || MAP_ORDER.indexOf(k) <= MAP_ORDER.indexOf(MAP_UPTO));
-function worldSVG(upTo){ const was = MAP_UPTO; MAP_UPTO = upTo || null; try { return worldSVG0(); } finally { MAP_UPTO = was; } }
-function worldSVG0(){ return atlasWorldHTML(MAP_UPTO); } // v13.54.0: the plate is drawn by the atlas (989c), in ink on parchment; it still stops at MAP_UPTO
+function worldSVG(upTo, later){ const was = MAP_UPTO; MAP_UPTO = upTo || null; try { return worldSVG0(later); } finally { MAP_UPTO = was; } }
+function worldSVG0(later){ return atlasWorldHTML(MAP_UPTO, later); } // v13.54.0: the plate is drawn by the atlas (989c), in ink on parchment; it still stops at MAP_UPTO
 function whereBooksMeetHTML(open){
-  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG()}
+  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG(null, !open)}
     <ul class="jl meetl">
       <li><b>Book One, Ashes of the Pale,</b> runs about a month on Genabackis, from the ruins of Pale to the Fete in Darujhistan, the city's new year at winter's end.</li>
       <li><b>Book Two, The Chain of Dogs,</b> begins a few months later and an ocean away. Seven Cities lies west of Genabackis across the Meningalle Ocean, weeks by ship from Genabaris. Hissar burns, and the Chain walks through the hot months that follow.</li>
