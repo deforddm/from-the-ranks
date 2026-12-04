@@ -719,7 +719,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
 <script>
-const VERSION = '13.83.0';
+const VERSION = '13.83.1';
 
 /* ============ utilities ============ */
 const $ = s => document.querySelector(s);
@@ -8202,8 +8202,15 @@ function impInner2(b){ if (b === 'tcg' && typeof b10ImpList === 'function') { co
    shelf under them; a new device sees the shelf alone. A cover opens that book's page: its sergeants to carry on, and a new
    sergeant for it (name, difficulty, a Book One road to bring). The book row on that page flips between books in place. */
 const coverSrcs = {};
+/* v13.83.1: a cover is a still. Each cover is its book's whole title picture as an image, and a picture used as an image keeps
+   its own motion running (stars, fires, smoke): ten of them on one screen were each redrawn on every frame. Measured on the
+   idle title, a phone's width: about a core and a half of work as shipped, about a third of that with the covers held still
+   (a player on Reddit, Dec 2, 2026: "my whole browser starts to stutter when I load into your page"). The picture at the top
+   of the title still moves; a cover shows what the picture shows under "reduce motion". */
+const COVER_STILL = '<style>*{animation:none!important;transition:none!important}</style>';
 function coverSrc(key){ if (!ARTON() || !ART[key]) return '';
-  if (!coverSrcs[key]) { const [w, h] = ART_SIZE[key] || [1600, 900]; coverSrcs[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART[key].replace('<svg ', `<svg width="${w}" height="${h}" `)); }
+  if (!coverSrcs[key]) { const [w, h] = ART_SIZE[key] || [1600, 900]; const a = ART[key].replace('<svg ', `<svg width="${w}" height="${h}" `), z = a.lastIndexOf('</svg>');
+    coverSrcs[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(z < 0 ? a : a.slice(0, z) + COVER_STILL + a.slice(z)); }
   return coverSrcs[key]; }
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const onShelf = (e, b) => (e.book || 'gotm') === b;
@@ -10784,6 +10791,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.83.1', ['The title screen is lighter on your device. The ten book covers under "Choose your book" were each a moving picture, and together they kept a phone or a laptop hard at work while the screen only sat there: a player saw their whole browser stutter on arriving. The covers are still pictures now. The picture at the top of the title moves as before, and nothing else is changed.']],
   ['13.83.0', ['Cleaner sound. The small pops when the music or the background sound changed are gone (on phones a fading sound was being cut off a moment before it had finished fading), and so is the crackle when you drag a volume slider. Music that falls behind while the game is busy, building a map or saving, skips a note instead of playing several at once. The sound also asks the device for a little more room and does less work for each sound, so a busy fight should no longer crackle on slower phones. The music and sounds themselves are unchanged.']],
   ['13.82.0', ['Smoother play. On phones with a fast 120 Hz screen the game draws at the steady rate it was made for, so sparks, fog and fire move at their proper speed and the phone does half the work. Nothing is drawn under a flyover, a table game or a card reading, and less under the squad sheets, settings and dialogs. A device that still can\'t keep up turns the film grain and the sharpness of the map and the fights down a step, and only keeps the change if it helps.']],
   ['13.81.0', ['Soldier has a little of its danger back. The falls, the munitions, the new armour and the tricks that fire by themselves had made it close to a sure thing: a squad carrying every trick was winning 96 to 100 fights in a hundred in every book. So 120 fights across all ten books were re-tuned one by one: in 118 the enemy lands a few more blows, and two that had turned too hard are eased. Those fights now go wrong about one time in fourteen. Each book\'s first fight, the hold-the-line fights and a few others are as they were. Bridgeburner and Story are unchanged, and old saves are untouched.']],

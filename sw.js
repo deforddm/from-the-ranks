@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.83.0'; // cleaner sound (013): no pops at scene changes, smooth fades and volume drags, late notes left out, a lighter load on the sound card; no file added
+const CACHE = 'ftr-v13.83.1'; // the title's ten book covers are stills (029): they were ten moving pictures redrawn every frame; no file added
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the 2.5 MB game. Precached once; './' and every navigation are answered from it.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

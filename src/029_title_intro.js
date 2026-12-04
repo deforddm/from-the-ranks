@@ -96,8 +96,15 @@ function impInner2(b){ if (b === 'tcg' && typeof b10ImpList === 'function') { co
    shelf under them; a new device sees the shelf alone. A cover opens that book's page: its sergeants to carry on, and a new
    sergeant for it (name, difficulty, a Book One road to bring). The book row on that page flips between books in place. */
 const coverSrcs = {};
+/* v13.83.1: a cover is a still. Each cover is its book's whole title picture as an image, and a picture used as an image keeps
+   its own motion running (stars, fires, smoke): ten of them on one screen were each redrawn on every frame. Measured on the
+   idle title, a phone's width: about a core and a half of work as shipped, about a third of that with the covers held still
+   (a player on Reddit, Dec 2, 2026: "my whole browser starts to stutter when I load into your page"). The picture at the top
+   of the title still moves; a cover shows what the picture shows under "reduce motion". */
+const COVER_STILL = '<style>*{animation:none!important;transition:none!important}</style>';
 function coverSrc(key){ if (!ARTON() || !ART[key]) return '';
-  if (!coverSrcs[key]) { const [w, h] = ART_SIZE[key] || [1600, 900]; coverSrcs[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART[key].replace('<svg ', `<svg width="${w}" height="${h}" `)); }
+  if (!coverSrcs[key]) { const [w, h] = ART_SIZE[key] || [1600, 900]; const a = ART[key].replace('<svg ', `<svg width="${w}" height="${h}" `), z = a.lastIndexOf('</svg>');
+    coverSrcs[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(z < 0 ? a : a.slice(0, z) + COVER_STILL + a.slice(z)); }
   return coverSrcs[key]; }
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const onShelf = (e, b) => (e.book || 'gotm') === b;
