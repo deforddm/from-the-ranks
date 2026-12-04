@@ -48,7 +48,7 @@ function titleDress(b){ const B = BOOKS[b] || BOOKS.gotm;
   else { const old = $('#titlecv'); if (old && old.dataset.book !== b) { const cv = document.createElement('canvas'); cv.id = 'titlecv'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.book = b; old.replaceWith(cv); startTitleBackdrop(cv, b); } }
   const tp = $('#tPatch'); if (tp && tp.dataset.book !== b) { tp.dataset.book = b; tp.innerHTML = art(B.patch || 'insignia/patch', tpatchCls(B.patch)); }
   const tn = $('#tName'); if (tn) tn.innerHTML = `${B.h1[0]}<span>${B.h1[1]}</span>`;
-  const tg = $('#tTag'); if (tg) tg.textContent = B.tag; }
+  const tg = $('#tTag'); if (tg) { const k = [...tg.querySelectorAll('[data-b]')]; if (k.some(x => x.dataset.b === b)) k.forEach(x => x.classList.toggle('bs-on', x.dataset.b === b)); else tg.textContent = B.tag; } } // v13.99.6: the shelf's title holds every book's words and shows the chosen one's
 const finishedGotm = () => roster().list.filter(e => (!e.book || e.book === 'gotm') && e.done);
 /* the import field: Book Two brings a finished Book One's road; Book Three (60) brings a finished Book One sergeant on the outlaw road, and the Fourth with them */
 const impList = b => b === 'dg' ? finishedGotm() : b === 'moi' && typeof b3Finished === 'function' ? b3Finished() : b === 'hoc' && typeof b4Finished === 'function' ? b4Finished() : [];
