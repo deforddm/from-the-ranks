@@ -1,4 +1,4 @@
-const VERSION = '13.86.0';
+const VERSION = '13.87.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */

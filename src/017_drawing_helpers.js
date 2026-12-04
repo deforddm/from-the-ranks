@@ -6,15 +6,17 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
 /* v13.86.0: a glow that is wide on the screen and drawn again and again (a lamp, a fire's light, the squad's lantern) is copied from a kept
    picture of it: the same soft disc at full strength, kept for its colour and its size on the screen, put down at the nearest whole screen
    pixel with the glow's own strength as its opacity. On a phone that draws the game with its processor a copy costs a fraction of drawing
-   the gradient. Only where it cannot show: unturned and unstretched, wide enough that half a pixel's shift moves no pixel by more than
+   the gradient. Only where it cannot show: not stretched one way more than the other (v13.87.0: turned or mirrored is fine, since a
+   round glow looks the same turned, so a paper lantern swinging on its string is copied too), wide enough that half a pixel's shift moves no pixel by more than
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
 const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
 function glowKept(ctx, x, y, r, col, a){
   if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
   const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
-  const m = ctx.getTransform(); if (m.b || m.c || m.a !== m.d || !(m.a > 0)) return false;
-  const aa = a > 1 ? 1 : a, rs = r*m.a; if (rs < 24 || rs < 128*aa || rs > 640) return false;
+  // any transform that keeps a circle a circle (a scale the same both ways, turned or mirrored: a lantern swinging on its string, a figure facing left)
+  const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;
+  const aa = a > 1 ? 1 : a, rs = r*Math.sqrt(s2); if (rs < 24 || rs < 128*aa || rs > 640) return false;
   const key = col + ' ' + rs; let k = GLOWK.get(key);
   if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
     const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
@@ -23,7 +25,7 @@ function glowKept(ctx, x, y, r, col, a){
     while (GLOWPX > 3e6 && GLOWK.size > 1) { const [ok, ov] = GLOWK.entries().next().value; GLOWK.delete(ok); GLOWPX -= ov.width*ov.height; } }
   else { GLOWK.delete(key); GLOWK.set(key, k); } // the most recently used last
   const ga = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = ga*aa;
-  ctx.drawImage(k, Math.round(m.a*x + m.e) - k.R, Math.round(m.a*y + m.f) - k.R); ctx.restore(); return true;
+  ctx.drawImage(k, Math.round(m.a*x + m.c*y + m.e) - k.R, Math.round(m.b*x + m.d*y + m.f) - k.R); ctx.restore(); return true;
 }
 function poly(ctx, pts, fill, stroke){ ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 function ell(ctx, x, y, rx, ry, fill, rot = 0){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fillStyle = fill; ctx.fill(); }

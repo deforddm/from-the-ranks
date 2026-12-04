@@ -12,14 +12,38 @@ function spawnOutline(){ if (spawnOutline.c) return spawnOutline.c; const h = ha
 function spawnPath(ctx, MX, WY, HW){ const O = spawnOutline(); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); O.bot.forEach(([x, y]) => ctx.lineTo(MX + x * HW, WY + y * HW)); ctx.closePath(); }
 /* and paint it as the title paints it: rock lit from the left, hanging facets, the light of what lies below on its belly, a faint rim on the crown, blue lamps */
 function spawnPaint(ctx, MX, WY, HW, o = {}){ const O = spawnOutline(), K = HW / 310, h = hash, g = ctx.createLinearGradient(MX - HW, 0, MX + HW, 0); g.addColorStop(0, o.top || '#2a2a3a'); g.addColorStop(.3, '#0c0c14'); g.addColorStop(1, '#040408');
-  spawnPath(ctx, MX, WY, HW); ctx.fillStyle = o.flat || g; ctx.fill(); if (o.flat) return;
+  if (o.flat) { spawnPath(ctx, MX, WY, HW); ctx.fillStyle = o.flat; ctx.fill(); return; }
+  if (spawnKept(ctx, MX, WY, HW, o)) { ctx.fillStyle = g; ctx.lineJoin = 'round'; ctx.strokeStyle = o.rim || '#8a90b4'; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); } // the state the rock's own drawing leaves
+  else spawnBody(ctx, MX, WY, HW, o, g);
+  const n = o.lights ?? 8; for (let i = 0; i < n; i++) { const p = o.t == null ? .6 : (Math.sin(o.t / 900 + i * 1.9) + 1) / 2; ctx.fillStyle = `rgba(168,204,255,${.25 + p * .5})`; const r = Math.max(1.2, 1.6 * K); ctx.fillRect(MX - 220 * K + h(i, 141) * 440 * K, WY + (-20 + h(i, 142) * 60) * K, r, r); } }
+/* the rock itself, everything but its blinking lamps */
+function spawnBody(ctx, MX, WY, HW, o, g){ const O = spawnOutline(), K = HW / 310, h = hash;
+  spawnPath(ctx, MX, WY, HW); ctx.fillStyle = g; ctx.fill();
   ctx.save(); spawnPath(ctx, MX, WY, HW); ctx.clip();
   for (let i = 0; i < 24; i++) { const t = h(i, 131), xx = MX - HW + 24 * K + t * (2 * HW - 48 * K), y0 = WY + (-20 + h(i, 132) * 26) * K, len = (40 + Math.pow(Math.sin(t * Math.PI), 2) * 140 * h(i, 133)) * K, w = (7 + h(i, 134) * 15) * K;
     ctx.fillStyle = t < .45 ? `rgba(58,60,82,${.32 * (1 - t)})` : 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx + w, y0 + 6 * K); ctx.lineTo(xx + w * .4, y0 + len); ctx.closePath(); ctx.fill(); }
   ctx.restore(); ctx.lineJoin = 'round';
   if (o.under) { ctx.strokeStyle = o.under; ctx.globalAlpha = o.underA ?? .4; ctx.lineWidth = Math.max(1, 2 * K); ctx.beginPath(); O.bot.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1; }
-  ctx.strokeStyle = o.rim || '#8a90b4'; ctx.globalAlpha = .25; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1;
-  const n = o.lights ?? 8; for (let i = 0; i < n; i++) { const p = o.t == null ? .6 : (Math.sin(o.t / 900 + i * 1.9) + 1) / 2; ctx.fillStyle = `rgba(168,204,255,${.25 + p * .5})`; const r = Math.max(1.2, 1.6 * K); ctx.fillRect(MX - 220 * K + h(i, 141) * 440 * K, WY + (-20 + h(i, 142) * 60) * K, r, r); } }
+  ctx.strokeStyle = o.rim || '#8a90b4'; ctx.globalAlpha = .25; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1; }
+/* v13.87.0: the rock over a scene (the street, the roofs, the garden, the lake) hangs there bobbing a little, and was drawn afresh every frame,
+   two dozen hanging facets inside its outline: on a phone that draws the game with its processor that was a good part of a frame. The rock
+   without its lamps is now drawn once into a kept picture for its size on the screen and copied on, at the nearest quarter of a screen pixel
+   (a picture is kept for each quarter, so its slow bob still glides); the lamps blink over it as before. Kept only where a copy cannot show:
+   the screen's own scale and offset, plain blending at full opacity, no shadow, filter or dashes. */
+const SPAWNK = new Map();
+function spawnKept(ctx, MX, WY, HW, o){
+  if (!ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
+  const m = ctx.getTransform(), sc = m.a; if (m.b || m.c || !(sc > 0) || Math.abs(m.d - sc) > sc * 1e-9) return false;
+  const hd = HW * sc, X = sc * MX + m.e, Y = sc * WY + m.f; if (!(hd >= 8) || hd > 900 || !isFinite(X + Y)) return false;
+  let ix = Math.floor(X), iy = Math.floor(Y), qx = Math.round((X - ix) * 4), qy = Math.round((Y - iy) * 4); if (qx === 4) { ix++; qx = 0; } if (qy === 4) { iy++; qy = 0; }
+  const key = [o.top || '', o.under || '', o.underA ?? '', o.rim || '', ctx.lineCap, hd, qx, qy].join('|'); let k = SPAWNK.get(key);
+  if (!k) { const O = spawnOutline(), b = O.box || (O.box = [...O.top, ...O.bot].reduce((a, [x, y]) => [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], y), Math.max(a[3], y)], [1e9, -1e9, 1e9, -1e9]));
+    const mg = Math.ceil(sc * Math.max(1, 2 * HW / 310)) + 3, OX = Math.ceil(-b[0] * hd) + mg, OY = Math.ceil(-b[2] * hd) + mg;
+    k = document.createElement('canvas'); k.width = OX + Math.ceil(b[1] * hd) + mg + 1; k.height = OY + Math.ceil(b[3] * hd) + mg + 1; k.OX = OX; k.OY = OY;
+    const kc = k.getContext('2d'); if (!kc) return false; kc.lineCap = ctx.lineCap; kc.setTransform(sc, 0, 0, sc, OX + qx / 4 - sc * MX, OY + qy / 4 - sc * WY);
+    const g = kc.createLinearGradient(MX - HW, 0, MX + HW, 0); g.addColorStop(0, o.top || '#2a2a3a'); g.addColorStop(.3, '#0c0c14'); g.addColorStop(1, '#040408'); spawnBody(kc, MX, WY, HW, o, g);
+    if (SPAWNK.size > 23) SPAWNK.clear(); SPAWNK.set(key, k); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, ix - k.OX, iy - k.OY); ctx.restore(); return true; }
 
 /* ============ the plate kit (v13.6): shared pieces for the painted chapter plates of every book (019i files) ============
    A chapter opening shows one painted plate (artPlate, 019d) above the chapter's caption; the plate is the caption drawn. Book One had

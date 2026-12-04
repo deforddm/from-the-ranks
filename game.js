@@ -1,4 +1,4 @@
-const VERSION = '13.86.0';
+const VERSION = '13.87.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1920,15 +1920,17 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
 /* v13.86.0: a glow that is wide on the screen and drawn again and again (a lamp, a fire's light, the squad's lantern) is copied from a kept
    picture of it: the same soft disc at full strength, kept for its colour and its size on the screen, put down at the nearest whole screen
    pixel with the glow's own strength as its opacity. On a phone that draws the game with its processor a copy costs a fraction of drawing
-   the gradient. Only where it cannot show: unturned and unstretched, wide enough that half a pixel's shift moves no pixel by more than
+   the gradient. Only where it cannot show: not stretched one way more than the other (v13.87.0: turned or mirrored is fine, since a
+   round glow looks the same turned, so a paper lantern swinging on its string is copied too), wide enough that half a pixel's shift moves no pixel by more than
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
 const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
 function glowKept(ctx, x, y, r, col, a){
   if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
   const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
-  const m = ctx.getTransform(); if (m.b || m.c || m.a !== m.d || !(m.a > 0)) return false;
-  const aa = a > 1 ? 1 : a, rs = r*m.a; if (rs < 24 || rs < 128*aa || rs > 640) return false;
+  // any transform that keeps a circle a circle (a scale the same both ways, turned or mirrored: a lantern swinging on its string, a figure facing left)
+  const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;
+  const aa = a > 1 ? 1 : a, rs = r*Math.sqrt(s2); if (rs < 24 || rs < 128*aa || rs > 640) return false;
   const key = col + ' ' + rs; let k = GLOWK.get(key);
   if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
     const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
@@ -1937,7 +1939,7 @@ function glowKept(ctx, x, y, r, col, a){
     while (GLOWPX > 3e6 && GLOWK.size > 1) { const [ok, ov] = GLOWK.entries().next().value; GLOWK.delete(ok); GLOWPX -= ov.width*ov.height; } }
   else { GLOWK.delete(key); GLOWK.set(key, k); } // the most recently used last
   const ga = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = ga*aa;
-  ctx.drawImage(k, Math.round(m.a*x + m.e) - k.R, Math.round(m.a*y + m.f) - k.R); ctx.restore(); return true;
+  ctx.drawImage(k, Math.round(m.a*x + m.c*y + m.e) - k.R, Math.round(m.b*x + m.d*y + m.f) - k.R); ctx.restore(); return true;
 }
 function poly(ctx, pts, fill, stroke){ ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 function ell(ctx, x, y, rx, ry, fill, rot = 0){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fillStyle = fill; ctx.fill(); }
@@ -3823,14 +3825,38 @@ function spawnOutline(){ if (spawnOutline.c) return spawnOutline.c; const h = ha
 function spawnPath(ctx, MX, WY, HW){ const O = spawnOutline(); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); O.bot.forEach(([x, y]) => ctx.lineTo(MX + x * HW, WY + y * HW)); ctx.closePath(); }
 /* and paint it as the title paints it: rock lit from the left, hanging facets, the light of what lies below on its belly, a faint rim on the crown, blue lamps */
 function spawnPaint(ctx, MX, WY, HW, o = {}){ const O = spawnOutline(), K = HW / 310, h = hash, g = ctx.createLinearGradient(MX - HW, 0, MX + HW, 0); g.addColorStop(0, o.top || '#2a2a3a'); g.addColorStop(.3, '#0c0c14'); g.addColorStop(1, '#040408');
-  spawnPath(ctx, MX, WY, HW); ctx.fillStyle = o.flat || g; ctx.fill(); if (o.flat) return;
+  if (o.flat) { spawnPath(ctx, MX, WY, HW); ctx.fillStyle = o.flat; ctx.fill(); return; }
+  if (spawnKept(ctx, MX, WY, HW, o)) { ctx.fillStyle = g; ctx.lineJoin = 'round'; ctx.strokeStyle = o.rim || '#8a90b4'; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); } // the state the rock's own drawing leaves
+  else spawnBody(ctx, MX, WY, HW, o, g);
+  const n = o.lights ?? 8; for (let i = 0; i < n; i++) { const p = o.t == null ? .6 : (Math.sin(o.t / 900 + i * 1.9) + 1) / 2; ctx.fillStyle = `rgba(168,204,255,${.25 + p * .5})`; const r = Math.max(1.2, 1.6 * K); ctx.fillRect(MX - 220 * K + h(i, 141) * 440 * K, WY + (-20 + h(i, 142) * 60) * K, r, r); } }
+/* the rock itself, everything but its blinking lamps */
+function spawnBody(ctx, MX, WY, HW, o, g){ const O = spawnOutline(), K = HW / 310, h = hash;
+  spawnPath(ctx, MX, WY, HW); ctx.fillStyle = g; ctx.fill();
   ctx.save(); spawnPath(ctx, MX, WY, HW); ctx.clip();
   for (let i = 0; i < 24; i++) { const t = h(i, 131), xx = MX - HW + 24 * K + t * (2 * HW - 48 * K), y0 = WY + (-20 + h(i, 132) * 26) * K, len = (40 + Math.pow(Math.sin(t * Math.PI), 2) * 140 * h(i, 133)) * K, w = (7 + h(i, 134) * 15) * K;
     ctx.fillStyle = t < .45 ? `rgba(58,60,82,${.32 * (1 - t)})` : 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx + w, y0 + 6 * K); ctx.lineTo(xx + w * .4, y0 + len); ctx.closePath(); ctx.fill(); }
   ctx.restore(); ctx.lineJoin = 'round';
   if (o.under) { ctx.strokeStyle = o.under; ctx.globalAlpha = o.underA ?? .4; ctx.lineWidth = Math.max(1, 2 * K); ctx.beginPath(); O.bot.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1; }
-  ctx.strokeStyle = o.rim || '#8a90b4'; ctx.globalAlpha = .25; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1;
-  const n = o.lights ?? 8; for (let i = 0; i < n; i++) { const p = o.t == null ? .6 : (Math.sin(o.t / 900 + i * 1.9) + 1) / 2; ctx.fillStyle = `rgba(168,204,255,${.25 + p * .5})`; const r = Math.max(1.2, 1.6 * K); ctx.fillRect(MX - 220 * K + h(i, 141) * 440 * K, WY + (-20 + h(i, 142) * 60) * K, r, r); } }
+  ctx.strokeStyle = o.rim || '#8a90b4'; ctx.globalAlpha = .25; ctx.lineWidth = Math.max(.6, 1.2 * K); ctx.beginPath(); O.top.forEach(([x, y], i) => i ? ctx.lineTo(MX + x * HW, WY + y * HW) : ctx.moveTo(MX + x * HW, WY + y * HW)); ctx.stroke(); ctx.globalAlpha = 1; }
+/* v13.87.0: the rock over a scene (the street, the roofs, the garden, the lake) hangs there bobbing a little, and was drawn afresh every frame,
+   two dozen hanging facets inside its outline: on a phone that draws the game with its processor that was a good part of a frame. The rock
+   without its lamps is now drawn once into a kept picture for its size on the screen and copied on, at the nearest quarter of a screen pixel
+   (a picture is kept for each quarter, so its slow bob still glides); the lamps blink over it as before. Kept only where a copy cannot show:
+   the screen's own scale and offset, plain blending at full opacity, no shadow, filter or dashes. */
+const SPAWNK = new Map();
+function spawnKept(ctx, MX, WY, HW, o){
+  if (!ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
+  const m = ctx.getTransform(), sc = m.a; if (m.b || m.c || !(sc > 0) || Math.abs(m.d - sc) > sc * 1e-9) return false;
+  const hd = HW * sc, X = sc * MX + m.e, Y = sc * WY + m.f; if (!(hd >= 8) || hd > 900 || !isFinite(X + Y)) return false;
+  let ix = Math.floor(X), iy = Math.floor(Y), qx = Math.round((X - ix) * 4), qy = Math.round((Y - iy) * 4); if (qx === 4) { ix++; qx = 0; } if (qy === 4) { iy++; qy = 0; }
+  const key = [o.top || '', o.under || '', o.underA ?? '', o.rim || '', ctx.lineCap, hd, qx, qy].join('|'); let k = SPAWNK.get(key);
+  if (!k) { const O = spawnOutline(), b = O.box || (O.box = [...O.top, ...O.bot].reduce((a, [x, y]) => [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], y), Math.max(a[3], y)], [1e9, -1e9, 1e9, -1e9]));
+    const mg = Math.ceil(sc * Math.max(1, 2 * HW / 310)) + 3, OX = Math.ceil(-b[0] * hd) + mg, OY = Math.ceil(-b[2] * hd) + mg;
+    k = document.createElement('canvas'); k.width = OX + Math.ceil(b[1] * hd) + mg + 1; k.height = OY + Math.ceil(b[3] * hd) + mg + 1; k.OX = OX; k.OY = OY;
+    const kc = k.getContext('2d'); if (!kc) return false; kc.lineCap = ctx.lineCap; kc.setTransform(sc, 0, 0, sc, OX + qx / 4 - sc * MX, OY + qy / 4 - sc * WY);
+    const g = kc.createLinearGradient(MX - HW, 0, MX + HW, 0); g.addColorStop(0, o.top || '#2a2a3a'); g.addColorStop(.3, '#0c0c14'); g.addColorStop(1, '#040408'); spawnBody(kc, MX, WY, HW, o, g);
+    if (SPAWNK.size > 23) SPAWNK.clear(); SPAWNK.set(key, k); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, ix - k.OX, iy - k.OY); ctx.restore(); return true; }
 
 /* ============ the plate kit (v13.6): shared pieces for the painted chapter plates of every book (019i files) ============
    A chapter opening shows one painted plate (artPlate, 019d) above the chapter's caption; the plate is the caption drawn. Book One had
@@ -10135,6 +10161,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.87.0', ['The story scenes under Moon\'s Spawn are lighter on your device. On a phone that draws the game with its processor, a frame of the city street at night now takes about a quarter less work, and the Fete\'s garden about a tenth less: the great rock hanging over the city is drawn once and then copied as it drifts (its blue lamps still blink), and the paper lanterns swinging on their strings are copied from pictures kept for them. Nothing in the game is changed, and your save is untouched.']],
   ['13.86.0', ['The map is lighter on your device. On a phone that draws the game with its processor, each frame of the map screen now takes about a sixth less work, and the city streets a little less too: the shadowed edges of the map are drawn once and then copied, and the big soft glows of lamps and fires are copied from pictures kept for them instead of being painted fresh each frame. Nothing in the game is changed, and your save is untouched.']],
   ['13.85.0', ['Fights are lighter on your device. On a phone that draws the game with its processor, each frame of a fight now takes about a third less work, in the dark fights and the lit ones alike: the darkness is built at half the screen\'s sharpness (it is all soft light, so it looks the same), the shadowed edges of the field and the faint warm glow under your squad are drawn once and then copied, and the blood on the ground is drawn only where there is some. Nothing in the game is changed, and your save is untouched.']],
   ['13.84.0', ['The game opens faster, and runs lighter once it is open. Its code used to be written inside the page itself, so every launch your device read all of it before it could do anything else, and kept a second copy of it in memory the whole time you played. The code is its own file now: your browser reads it in the background while it arrives, and after the first launch keeps it ready to run, so later launches skip that step. Nothing in the game is changed, and your save is untouched.']],
