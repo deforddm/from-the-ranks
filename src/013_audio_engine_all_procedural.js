@@ -16,11 +16,17 @@
    its last four notes and a bell, a mortal fight opens on a drum roll and the lead's falling fifth, and the series ends on the
    whole of it (the coda): Book Ten's voice, slowly, with Book One's flute answering. Stingers duck the running cue for their
    length. Three battle styles per voice, picked by the fight's id (a stable hash), so a fight always sounds the same. Each
-   voice has a trim per cue (in dB, measured by tools/mix_test.mjs) so the books sit within a decibel of each other. */
+   voice has a trim per cue (in dB, measured by tools/mix_test.mjs) so the books sit within a decibel of each other.
+   v13.83.0 (David, Dec 3, 2026: "we still have clicks and scratchy audio at times"): a fading layer is cut only once its fade
+   has finished on the sound's own clock (on a phone it was cut while still sounding, a pop at a scene change); a fade that
+   takes over from another never jumps, in a browser without cancelAndHoldAtTime too (Firefox); a note the scheduler reaches
+   late is left out, not crammed in with the next; the context asks for a 'balanced' buffer, filters work out their curve once
+   a block and not every sample, a fading voice stops once it is below hearing, and the generative music and ambience leave
+   out notes while more than CROWD voices sound, so the sound card is never starved (the crackle). */
 const AUDIO = (() => {
   let ac = null, offline = false, master, busMus, busSfx, busAmb, wetMus, wetSfx, wetAmb, musSend, sfxTo, sfxWet, gHall, gOpen, cueDry, cueWet, codaTill = 0;
   let want = null, pend = false, hush = false, mus = null, amb = null, fading = [], timer = null, muteT = 0, space = 'hall';
-  let bufs = {}, recent = {};
+  let bufs = {}, recent = {}, quiet = false, ends = [], dropped = 0;
   const warned = {};
   /* ---- the voices: one per book ---- */
   const VOICES = {
@@ -129,11 +135,14 @@ const AUDIO = (() => {
 
   /* ---- the graph ---- */
   function gn(v, to){ const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }
-  function F(type, fr, q, to){ const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = fr; if (q != null) n.Q.value = q; if (to) n.connect(to); return n; }
+  function F(type, fr, q, to){ const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = fr; if (q != null) n.Q.value = q; krate(n); if (to) n.connect(to); return n; }
+  /* a filter whose cutoff moves (a sweep, a drift) works its curve out again for every sample unless its parameters run at k-rate,
+     once a block (128 samples, under 3 ms): every sweep here is far slower than that, so it sounds the same at a fraction of the work */
+  function krate(n){ try { [n.frequency, n.Q, n.gain, n.detune].forEach(p => { if (p && 'automationRate' in p && p.automationRate !== 'k-rate') p.automationRate = 'k-rate'; }); } catch(e) {} }
   function init(){
     if (ac) return true;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-    try { ac = new C(); } catch(e) { return false; }
+    try { ac = new C({latencyHint:'balanced'}); } catch(e) { try { ac = new C(); } catch(e2) { return false; } } // a buffer a little bigger than the smallest: the device has room to keep up, so no crackle
     LEAD = leadFor(ac); build(); ac.onstatechange = sync; return true;
   }
   function build(){
@@ -177,6 +186,12 @@ const AUDIO = (() => {
   const wide = k => bufs[k + '2'] || (bufs[k + '2'] = noiseBuf(k, 2, 4.5));
 
   /* ---- voices: every one is enveloped from and back to silence, and cleans itself up when it ends ---- */
+  /* the fade runs down to a ten-thousandth, but the last of it is far below hearing: a voice is stopped once it falls under FLOOR
+     (about -70 dB), which frees the sound card sooner and is never heard. Each voice's end is kept, so the music can tell a crowd */
+  const FLOOR = 3e-4, CROWD = 40;
+  const tail = (a, v, d) => a + d * (v > FLOOR * 1.5 ? Math.min(1, Math.log(FLOOR / v) / Math.log(1e-4 / v)) : 1);
+  const voiced = (e, k = 1) => { for (let i = 0; i < k; i++) ends.push(e); };
+  function crowded(){ const c = ac.currentTime; ends = ends.filter(e => e > c); return ends.length >= CROWD; }
   function env(g, t, a, peak, d){ t = Math.max(t, ac.currentTime + .006); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
   function vout(head, t, a, v, d, to, pan, wet){
     const g = ac.createGain(); env(g, t, a, v, d); head.connect(g); let o = g;
@@ -185,26 +200,29 @@ const AUDIO = (() => {
     return () => { try { o.disconnect(); if (o !== g) g.disconnect(); } catch(e) {} };
   }
   function tone(fr, {type = 'sine', a = .01, d = .3, v = .3, t = now(), to = sfxTo, wet = null, slide = null, filt = null, det = 0, pan = 0, vib = 0, am = null} = {}){
-    const o = ac.createOscillator(), end = t + a + d + .05, extra = []; o.type = type; o.frequency.setValueAtTime(fr, t); if (det) o.detune.value = det;
+    if (quiet) return null;
+    const o = ac.createOscillator(), end = t + tail(a, v, d) + .05, extra = []; o.type = type; o.frequency.setValueAtTime(fr, t); if (det) o.detune.value = det;
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + a + d);
     let head = o;
     if (filt) { const fl = F(filt.type || 'lowpass', filt.f, filt.q || .7); if (filt.pk) { fl.frequency.setValueAtTime(filt.f, t); fl.frequency.exponentialRampToValueAtTime(filt.pk, t + a + .001); fl.frequency.exponentialRampToValueAtTime(filt.e || filt.f, t + a + d); } head.connect(fl); head = fl; extra.push(fl); }
     if (vib) { const l = ac.createOscillator(), lg = gn(0); l.frequency.value = rnd(4.6, 5.6); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(vib, t + a + d * .5); l.connect(lg); lg.connect(o.detune); l.start(t); l.stop(end); extra.push(l, lg); }
     if (am) { const l = ac.createOscillator(), lg = gn(am[1]), mg = gn(1 - am[1]); l.frequency.value = am[0]; l.connect(lg); lg.connect(mg.gain); head.connect(mg); head = mg; l.start(t); l.stop(end); extra.push(l, lg, mg); }
-    const off = vout(head, t, a, v, d, to, pan, wet);
+    const off = vout(head, t, a, v, d, to, pan, wet); voiced(end, 1 + (vib ? 1 : 0) + (am ? 1 : 0));
     o.start(t); o.stop(end); o.onended = () => { off(); extra.forEach(n => { try { n.disconnect(); } catch(e) {} }); try { o.disconnect(); } catch(e) {} };
     return o;
   }
   function noise({a = .005, d = .2, v = .4, t = now(), f: fr = 1200, q = 1, type = 'bandpass', slide = null, to = sfxTo, wet = null, buf = 'w', pan = 0} = {}){
-    const s = ac.createBufferSource(), b = mono(buf), fl = F(type, fr, q), end = t + a + d + .05; s.buffer = b; s.loop = true;
+    if (quiet) return;
+    const s = ac.createBufferSource(), b = mono(buf), fl = F(type, fr, q), end = t + tail(a, v, d) + .05; s.buffer = b; s.loop = true; voiced(end);
     fl.frequency.setValueAtTime(fr, t); if (slide) fl.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + a + d);
     s.connect(fl); const off = vout(fl, t, a, v, d, to, pan, wet);
     s.start(t, Math.random() * (b.duration - .5)); s.stop(end); s.onended = () => { off(); try { s.disconnect(); fl.disconnect(); } catch(e) {} };
   }
   /* a sung note: detuned saws through two formants (an open 'ah') and a dull body, with a slow vibrato */
   function sung(fr, {t = now(), a = .35, d = 1.5, v = .1, to = sfxTo, wet = null, pan = 0} = {}){
+    if (quiet) return;
     const g = ac.createGain(); env(g, t, a, v, d); let o = g; if (pan && ac.createStereoPanner) { o = ac.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(to); if (wet) o.connect(wet);
-    const f1 = F('bandpass', 720, 5, g), f2 = F('bandpass', 1180, 6, g), f3 = F('lowpass', 900, .5, g), end = t + a + d + .1, ns = [f1, f2, f3, g, o]; let n = 0;
+    const f1 = F('bandpass', 720, 5, g), f2 = F('bandpass', 1180, 6, g), f3 = F('lowpass', 900, .5, g), end = t + tail(a, v, d) + .1, ns = [f1, f2, f3, g, o]; let n = 0; voiced(end, 4);
     [-1, 1].forEach(s => { const x = ac.createOscillator(), l = ac.createOscillator(), lg = gn(9); x.type = 'sawtooth'; x.frequency.value = fr; x.detune.value = s * rnd(5, 9);
       l.frequency.value = rnd(4.4, 5.4); l.connect(lg); lg.connect(x.detune); x.connect(f1); x.connect(f2); x.connect(f3); x.start(t); l.start(t); x.stop(end); l.stop(end); n++; ns.push(x, l, lg);
       x.onended = () => { if (--n === 0) ns.forEach(k => { try { k.disconnect(); } catch(e) {} }); }; });
@@ -326,7 +344,7 @@ const AUDIO = (() => {
     if (r.n > 2) return; // a burst of the same sound in one instant (a blast hitting five foes) is heard once, not five times louder
     const was = sfxTo; if (r.n) sfxTo = gn(r.n === 1 ? .5 : .3, busSfx);
     try { fn(...a); } catch(e) {}
-    if (r.n) { const g = sfxTo; setTimeout(() => { try { g.disconnect(); } catch(e) {} }, 5000); }
+    if (r.n) { const g = sfxTo; setTimeout(() => { try { g.disconnect(); } catch(e) {} }, 9000); } // after the longest tail (a bell's, six seconds) has rung out
     sfxTo = was;
   }
   /* which sound a landed blow makes, from the attacker's verb: 'brings the long mace down on' is blunt, 'drives a spear at' a point, 'claws at' teeth */
@@ -350,21 +368,43 @@ const AUDIO = (() => {
     L.far = F('lowpass', 2400, .5); L.far.connect(gn(.35, L.dry)); L.far.connect(L.wet);
     return L;
   }
-  function glide(p, v, s){ // ramp from wherever it is now. Chrome drops a sample to zero if a running ramp is plainly cancelled, and restarts from a finished ramp's end on cancelAndHold, so hold only a ramp that is still running
-    const t = now(); s = Math.max(.02, s); if (p._e > t && p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); } p.linearRampToValueAtTime(v, t + s); p._e = t + s; }
+  /* A fade (glide, duck, sting) keeps its own course on the param as knots (_k, straight lines between them; _p the value before
+     the first), so a new fade can take over from exactly where the old one stands at time t, which is a little ahead of the
+     sound's clock (LEAD). hold(p, t) leaves the param on its course up to t and holding there after, and never makes it jump:
+     - a course still running at t: cancelAndHoldAtTime(t) where the browser has it (Chrome drops a sample to zero if a running
+       ramp is plainly cancelled, and restarts from a finished ramp's end on cancelAndHold, so hold only a ramp still running);
+       where it has not (Firefox), cancelling the ramp would drop the param back to where the ramp began, at once: the course is
+       taken off from now and put back, from where it stands now, as far as t;
+     - a course that ends between now and t: it is left to finish, and its end is held (reading p.value here gave where it stood
+       now, mid-ramp, and the param jumped back to that at t: a click on every volume drag);
+     - no course of ours running: the param holds what it reads. */
+  function at(p, x){ const k = p._k; if (x < k[0][0]) return p._p; for (let i = 1; i < k.length; i++) if (x < k[i][0]) { const [t0, v0] = k[i - 1], [t1, v1] = k[i]; return t1 > t0 ? v0 + (v1 - v0) * (x - t0) / (t1 - t0) : v1; } return k[k.length - 1][1]; }
+  function hold(p, t){
+    const c = ac.currentTime;
+    if (!p._k || p._e <= c) { const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); return v; }
+    const v = at(p, t);
+    if (p._e <= t) { p.cancelScheduledValues(t + 1e-4); p.setValueAtTime(v, t); return v; } // past t, not at it: a ramp ending exactly at t must stay
+    if (p.cancelAndHoldAtTime) { p.cancelAndHoldAtTime(t); return v; }
+    p.cancelScheduledValues(c); p.setValueAtTime(at(p, c), c); p._k.forEach(([x, y]) => { if (x > c && x < t) p.linearRampToValueAtTime(y, x); }); p.linearRampToValueAtTime(v, t); return v;
+  }
+  function course(p, pre, k){ // the new course, after what is left of the old one before it takes over (until then the old one still runs)
+    const t = k[0][0], old = p._k && p._e > ac.currentTime ? p._k.filter(([x]) => x < t) : [];
+    p._p = old.length ? p._p : pre; p._k = old.concat(k); p._e = p._k[p._k.length - 1][0]; }
+  function glide(p, v, s){ // ramp from wherever it is now
+    const t = now(); s = Math.max(.02, s); const v0 = hold(p, t); p.linearRampToValueAtTime(v, t + s); course(p, v0, [[t, v0], [t + s, v]]); }
   function fadeTo(L, v, s){ glide(L.dry.gain, v, s); glide(L.wet.gain, v, s); }
   function retire(L, s){
     if (!L) return; L.step = null; fadeTo(L, 0, s); L.end = now() + s + .05; fading.push(L);
     const slow = fading.filter(x => !x.quick); if (slow.length > 3) { const o = slow[0]; o.quick = true; fadeTo(o, 0, .05); o.end = now() + .07; } // rapid scene changes: cut the oldest short, but never with a click
   }
   function kill(L){ const t = now(); L.keep.forEach(n => { try { n.stop(t); } catch(e) {} }); L.keep.clear(); [L.dry, L.wet, L.near, L.far].forEach(n => { try { n.disconnect(); } catch(e) {} }); }
-  function reap(t){ fading = fading.filter(L => { if (t < L.end) return true; kill(L); return false; }); }
+  function reap(){ const c = ac.currentTime; fading = fading.filter(L => { if (c < L.end) return true; kill(L); return false; }); } // L.end is on the scheduling clock (LEAD ahead), so it is compared with the sound's own: a layer is cut only once its fade has run out
   function settle(){ if (mus && fighting(mus.key)) { retire(mus, 2.5); mus = null; hush = true; } } // a fight is over: let its music go
-  function sting(life){ // a short-lived music layer for a stinger: up at once, gone after life seconds
-    const L = layer(busMus, wetMus, 'sting', V.wet), t = now(); [L.dry.gain, L.wet.gain].forEach(p => { p.setValueAtTime(1, t); p.setValueAtTime(1, t + life - 1.5); p.linearRampToValueAtTime(0, t + life); p._e = t + life; }); L.end = t + life + .05; fading.push(L); return L; }
+  function sting(life){ // a short-lived music layer for a stinger: up at once (before its first note), gone after life seconds
+    const L = layer(busMus, wetMus, 'sting', V.wet), t = now(); [L.dry.gain, L.wet.gain].forEach(p => { p.setValueAtTime(1, t); p.setValueAtTime(1, t + life - 1.5); p.linearRampToValueAtTime(0, t + life); course(p, 0, [[t, 1], [t + life - 1.5, 1], [t + life, 0]]); }); L.end = t + life + .05; fading.push(L); return L; }
   function duck(life, k = .35){ // the running cue steps back under a stinger for its length, and comes back up after
-    const t = now(); [cueDry.gain, cueWet.gain].forEach(p => { if (p._e > t && p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); }
-      p.linearRampToValueAtTime(k, t + .25); p.setValueAtTime(k, t + Math.max(.3, life - 1.5)); p.linearRampToValueAtTime(1, t + life + .5); p._e = t + life + .5; }); }
+    const t = now(); [cueDry.gain, cueWet.gain].forEach(p => { const v0 = hold(p, t), h = t + Math.max(.3, life - 1.5);
+      p.linearRampToValueAtTime(k, t + .25); p.setValueAtTime(k, h); p.linearRampToValueAtTime(1, t + life + .5); course(p, v0, [[t, v0], [t + .25, k], [h, k], [t + life + .5, 1]]); }); }
 
   /* ---- music: generative, in the book's voice ---- */
   const MOT = [[0,-1,0,2],[4,3,1,0],[7,5,4,3],[0,3,4,7],[2,1,0,-3],[4,7,8,7],[0,0,3,2],[7,8,10,7],[4,5,4,1],[0,1,0,-2],[3,2,1,0],[5,4,1,0]];
@@ -375,7 +415,8 @@ const AUDIO = (() => {
   const PB2 = [[[0,4],[-1,3],[-2,2],[-3,1]], [[0,4],[-2,2],[-3,1],[-1,3]], [[0,4],[0,4],[-2,2],[-1,3]]]; // battle2: the bass walks down
   const PB3 = [[[0,4],[1,5],[3,7],[1,5]], [[0,4],[2,6],[3,7],[-1,3]], [[0,4],[3,7],[1,5],[0,4]]]; // battle3: it climbs
   function pad(L, t, degs, dur, v, cut){ // Book One: detuned saws, spread left and right, the filter opening and closing with the swell. Book Two: thinner, a triangle under the saw. Book Three: sung, through the choir's formants
-    const kind = V.pad, g = gn(0, L.near), end = t + dur; let n = 0; const ns = [g];
+    if (quiet) return;
+    const kind = V.pad, g = gn(0, L.near), end = t + dur; let n = 0; const ns = [g]; voiced(end, degs.length * (kind === 'choir' ? 4 : 2));
     if (kind === 'sand') noise({t, a:dur * .45, d:dur * .5, v:v * .45, f:cut * 2.2, q:.5, type:'bandpass', to:L.near, buf:'p'}); // Book Four: the sand under the chord
     if (kind === 'tide') noise({t, a:dur * .55, d:dur * .45, v:v * .55, f:cut * .7, q:.4, type:'lowpass', to:L.near, buf:'p'}); // Book Five: the canal under the chord
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (kind === 'choir' ? 1.6 : 1), t + dur * .4); g.gain.linearRampToValueAtTime(0, end);
@@ -494,7 +535,10 @@ const AUDIO = (() => {
     Object.assign(L, {st, fn:st.fn, i:0, left:0, next:now() + .08, len:60 / st.bpm / (st.sub || 1), step:musicStep});
     fadeTo(L, st.lvl || 1, fin); return L;
   }
-  function musicStep(L, t, look){ if (L.next < t - .3) L.next = t + .05; while (L.next < look) { if (vol('music') > 0) L.fn(L, L.next, L.i); L.next += L.len; L.i++; } }
+  /* a note the scheduler reaches after its time (the page was busy: a map built, a save) is played silently (its step still runs,
+     so the bars keep count) rather than started in the past, where several would sound at once; so is a note while the sound card is crowded */
+  function musicStep(L, t, look){ if (L.next < t - .3) L.next = t + .05; const c = ac.currentTime + .01, crowd = !offline && crowded();
+    while (L.next < look) { if (vol('music') > 0) { quiet = L.next < c || crowd; if (quiet && crowd) dropped++; try { L.fn(L, L.next, L.i); } finally { quiet = false; } } L.next += L.len; L.i++; } }
 
   /* ---- ambience: stereo noise beds and drones, plus events at random intervals ---- */
   function bed(L, {buf = 'b', type = 'bandpass', f: fr = 400, q = .7, v = .3, drift = 0, rate = .07}){
@@ -616,7 +660,7 @@ const AUDIO = (() => {
     const L = layer(busAmb, wetAmb, key, .22); L.ev = []; (AMB[key] || AMB.wind)(L);
     L.ev.forEach(e => e.at = now() + rnd(.3, 1) * e.m); L.step = ambStep; fadeTo(L, AMB_LVL[key] || 1, fin); setSpace(SPACE[key] || 'open', 2); return L;
   }
-  function ambStep(L, t, look){ L.ev.forEach(e => { if (e.at < t - .3) e.at = t + rnd(.1, 1) * e.m; while (e.at < look) { if (vol('amb') > 0) try { e.fn(L, Math.max(e.at, t)); } catch(x) {} e.at += e.m * rnd(.35, 1.65); } }); }
+  function ambStep(L, t, look){ const crowd = !offline && crowded(); L.ev.forEach(e => { if (e.at < t - .3) e.at = t + rnd(.1, 1) * e.m; while (e.at < look) { if (vol('amb') > 0) { quiet = crowd; if (crowd) dropped++; try { e.fn(L, Math.max(e.at, t)); } catch(x) {} finally { quiet = false; } } e.at += e.m * rnd(.35, 1.65); } }); }
 
   /* ---- what to play where ---- */
   /* a talk scene's backdrop, a map's decor and a battle's setting each name a place; PLACE turns the names into an ambience. Unknown names fall to their book's open country */
@@ -730,7 +774,7 @@ const AUDIO = (() => {
     if (!hush && (!mus || mus.key !== c.mus)) { const fight = fighting(c.mus); retire(mus, fight ? .8 : 2.5); mus = startMusic(c.mus, fight ? .15 : 2.5); }
     if (!amb || amb.key !== c.amb) { retire(amb, 2.2); amb = startAmb(c.amb, 2.2); }
   }
-  function tick(){ if (!live()) return; const t = now(), look = t + .45; [mus, amb].forEach(L => { if (L && L.step) try { L.step(L, t, look); } catch(e) {} }); reap(t); }
+  function tick(){ if (!live()) return; const t = now(), look = t + .45; [mus, amb].forEach(L => { if (L && L.step) try { L.step(L, t, look); } catch(e) {} }); reap(); }
   function sync(){ // run the scheduler exactly while the context is running, visible and not muted
     if (!ac) return;
     if (live() && !muted() && (offline || !document.hidden)) { if (!timer && !offline) timer = setInterval(tick, 120); apply(); tick(); }
@@ -756,13 +800,13 @@ const AUDIO = (() => {
   }
   function vis(){ if (!ac || offline) return; if (document.hidden) { if (ac.state === 'running') sus(); } else if (!muted()) res(); sync(); }
   document.addEventListener('visibilitychange', vis); window.addEventListener('pagehide', vis); window.addEventListener('pageshow', vis);
-  const _dev = {attach(c){ ac = c; offline = true; bufs = {}; recent = {}; codaTill = 0; mus = amb = null; fading = []; want = null; hush = false; build(); }, tick, sync, cue, placeAmb, battleAmb,
+  const _dev = {attach(c){ ac = c; offline = true; bufs = {}; recent = {}; ends = []; dropped = 0; codaTill = 0; mus = amb = null; fading = []; want = null; hush = false; build(); }, tick, sync, cue, placeAmb, battleAmb,
     force(m, a){ if (m) mus = startMusic(m, .01); if (a) amb = startAmb(a, .01); },
     advance(sec){ [mus, amb].forEach(L => { if (L && L.step) L.step(L, now(), now() + sec); }); }, // offline tests: schedule sec seconds of whatever is playing
     theme(bt = .7){ const t = now() + .1, L = sting(15); pad(L, t, [0, 4], 4.8, .055, 600); pad(L, t + 4.4, [-2, 2], 4, .05, 600); pad(L, t + 8, [0, 4], 6, .055, 600); themeLine(L, t + .3, 0, 8, bt, themeInst()); }, // the whole theme in the current voice, for listening
     voice(k){ if (VOICES[k]) { V = VOICES[k]; if (ac) musSend.gain.value = V.wet; } return V.key; },
     get names(){ return {sfx:Object.keys(SFX), amb:Object.keys(AMB), mus:Object.keys(STYLE), voices:Object.keys(VOICES), places:Object.keys(PLACE)}; },
-    get state(){ return {want, mus:mus && mus.key, amb:amb && amb.key, voice:V.key, space, fading:fading.length, timer:!!timer, hush, ctx:ac && ac.state}; }};
+    get state(){ return {want, mus:mus && mus.key, amb:amb && amb.key, voice:V.key, space, fading:fading.length, timer:!!timer, hush, ctx:ac && ac.state, lead:LEAD, voices:ac ? (crowded(), ends.length) : 0, dropped}; }};
   return {unlock, play, blow, setScene, applyVolumes, revoice(){ if (revoiceNow() && want && ac) setScene(want); }, _dev, get ready(){ return live(); }};
 })();
 ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => AUDIO.unlock(), {passive:true, capture:true}));
