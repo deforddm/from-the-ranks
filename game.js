@@ -7880,7 +7880,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
   </div>
   <div class="bs-ledge">
     ${SHELF_DEFS}
-    <section class="bs-shelf"><div class="bs-row" role="group" aria-label="The books">${`<span class="bs-end bs-l">${SHELF_ENDS[0]}</span>`}${books.map(B => shelfSpine(B, list.filter(e => onShelf(e, B.id)).length)).join('')}${`<span class="bs-end bs-r">${SHELF_ENDS[1]}</span>`}</div><div class="bs-plank">${SHELF_PLANK}</div><p class="bs-hint">${FINE() ? 'Hover or click a book' : 'Tap a book'}</p></section>
+    <section class="bs-shelf"><div class="bs-row" role="group" aria-label="The books">${`<span class="bs-end bs-l">${SHELF_ENDS[0]}</span>`}${books.map(B => shelfSpine(B, list.filter(e => onShelf(e, B.id)).length)).join('')}${`<span class="bs-end bs-r">${SHELF_ENDS[1]}</span>`}</div><div class="bs-plank">${SHELF_PLANK}</div><p class="bs-hint">${FINE() ? 'Click a book' : 'Tap a book'}</p></section>
     <footer class="bs-foot"><button class="bs-btn bs-quiet${due ? ' bs-due' : ''}" id="bImp"${due ? ` title="Clearing the browser's data erases every save on this device; a backup file does not."` : ''} aria-label="${due ? 'Back up saves' : list.length ? 'Backups and save codes' : 'Load a backup or save code'}">${due ? 'Back up saves' : 'Backups'}</button>${list.length ? '<button class="bs-btn bs-quiet" id="bDeeds">Deeds</button>' : ''}<button class="bs-ver" id="bVer" aria-label="What's new in this version">v${VERSION}</button></footer>
   </div>
 </main>
@@ -7910,19 +7910,18 @@ function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return
     const sc = root.querySelector('.bs-scene'); if (sc) sc.style.setProperty('--px', (SHELF_LOOK[id] && SHELF_LOOK[id].px) || '62%');
     titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = `beside ${B.title}`;
     const a = root.querySelector('.bs-acts'); a.innerHTML = shelfActs(id, list); a.querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go, id, x)); }
-  /* a mouse: pointing at a book chooses it after a beat, so a sweep across the shelf doesn't flicker; leaving the shelf keeps the last one */
-  let hoverT = 0; const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);
+  /* v13.95.1: a click or tap picks a book; pointing at one only shows its name, so a sweep across the shelf never changes the choice */
+  const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);
   /* v13.95.1: the card sits above the book unless that would cover the way in (big type, a short window); then it sits under the shelf */
   const peekAt = r => { const w = peek.offsetWidth, h = peek.offsetHeight, a = root.querySelector('.bs-acts'), pl = shelf.querySelector('.bs-plank');
     const floor = a ? a.getBoundingClientRect().bottom + 6 : 0; let top = r.top - 8 - h;
-    if (top < floor) { top = (pl ? pl.getBoundingClientRect().bottom : r.bottom) + 8; if (top + h > innerHeight - 4) top = Math.max(floor, innerHeight - 4 - h); }
-    peek.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 4), innerWidth - w / 2 - 4) + 'px'; peek.style.top = top + 'px'; };
+    if (top < floor) { top = (pl ? pl.getBoundingClientRect().bottom : r.bottom) + 8; if (top + h > innerHeight - 4) top = r.bottom + 4; if (top + h > innerHeight - 4) return false; }
+    peek.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 4), innerWidth - w / 2 - 4) + 'px'; peek.style.top = top + 'px'; return true; };
   spines.forEach((s, i) => { const id = s.dataset.id, B = BOOKS[id];
-    s.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hoverT); hoverT = setTimeout(() => pick(id), 110);
-      if (peek) { const r = s.getBoundingClientRect(); peek.innerHTML = `<b>Book ${B.word}</b> · ${esc(B.name)}<small>beside ${esc(B.title)}</small>`; peekAt(r); peek.classList.add('bs-on'); }
-      shelf.classList.add('bs-picking'); });
-    s.addEventListener('pointerleave', () => { clearTimeout(hoverT); if (peek) peek.classList.remove('bs-on'); shelf.classList.remove('bs-picking'); });
-    s.addEventListener('click', () => { clearTimeout(hoverT); if (cur === id && !FINE()) { const p = primary(); if (p) p.focus(); return; } if (cur !== id) AUDIO.play('click'); pick(id); });
+    s.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !peek) return;
+      peek.innerHTML = `<b>Book ${B.word}</b> · ${esc(B.name)}<small>beside ${esc(B.title)}</small>`; if (peekAt(s.getBoundingClientRect())) { peek.classList.add('bs-on'); shelf.classList.add('bs-picking'); } });
+    s.addEventListener('pointerleave', () => { if (peek) peek.classList.remove('bs-on'); shelf.classList.remove('bs-picking'); });
+    s.addEventListener('click', () => { if (cur === id && !FINE()) { const p = primary(); if (p) p.focus(); return; } if (cur !== id) AUDIO.play('click'); pick(id); });
     s.addEventListener('dblclick', () => { const p = primary(); if (p) p.click(); });
     s.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = spines[(i + (e.key === 'ArrowRight' ? 1 : spines.length - 1)) % spines.length]; n.focus(); pick(n.dataset.id); }
       if (e.key === 'Enter' && cur === id) { e.preventDefault(); const p = primary(); if (p) p.click(); } }); });
@@ -10365,7 +10364,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
-  ['13.95.1', ['The bookshelf title reads cleanly on a big screen and with larger text. The second line of the Continue button was cut in half there, and the card that names a book under the pointer could sit on top of the buttons. The buttons now grow with their words, and the card moves under the shelf when there is no room above the book. Your saves are untouched.'], 'm'],
+  ['13.95.1', ['The bookshelf title reads cleanly on a big screen and with larger text. The second line of the Continue button was cut in half there, and the card that names a book under the pointer could sit on top of the buttons. The buttons now grow with their words, and the card moves under the shelf when there is no room above the book. A book is now picked only by a click or a tap: pointing at one shows its name without changing the choice, so sliding across the shelf no longer jumps from book to book. Your saves are untouched.'], 'm'],
   ['13.95.0', ['A new title screen: a bookshelf. The ten books stand on a worn plank under a lantern, between a Claw\'s knife and a helm. Point at a book, or tap it, and its picture, title and story come up above the shelf, with the way in: carry on as the sergeant you played there last, or start a new one. A book holds a tassel for each sergeant you have saved in it, and the book you played last is the one chosen when the game opens. A book\'s own page, with all its sergeants, its name and its difficulty, is a tap further, as before. Your saves are untouched.']],
   ['13.94.1', ['A first visit to the game downloads it once, not twice. The game keeps a copy of itself so that it opens at once later and plays offline, and to make that copy it fetched the whole game a second time, about 5 MB, straight after the first. It now takes the copy from what the browser has just downloaded, after asking the site whether it is still the same. Updates download the new version once, as before. Nothing in the game is changed, and your save is untouched.'], 'm'],
   ['13.94.0', ['Maps and fights from Book Two on open sooner. Their ground is shaded with soft patches of light and dark, and those were drawn again for every tile they touched, ten to sixteen thousand soft gradients a map: on a test computer drawing without its graphics chip, opening one took about 200 ms, now about 75. The patches are worked out once a map and each tile takes its share. The ground looks the same, a touch smoother up close where the old drawing left a faint grain. Nothing in the game is changed, and your save is untouched.']],

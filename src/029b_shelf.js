@@ -31,7 +31,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
   </div>
   <div class="bs-ledge">
     ${SHELF_DEFS}
-    <section class="bs-shelf"><div class="bs-row" role="group" aria-label="The books">${`<span class="bs-end bs-l">${SHELF_ENDS[0]}</span>`}${books.map(B => shelfSpine(B, list.filter(e => onShelf(e, B.id)).length)).join('')}${`<span class="bs-end bs-r">${SHELF_ENDS[1]}</span>`}</div><div class="bs-plank">${SHELF_PLANK}</div><p class="bs-hint">${FINE() ? 'Hover or click a book' : 'Tap a book'}</p></section>
+    <section class="bs-shelf"><div class="bs-row" role="group" aria-label="The books">${`<span class="bs-end bs-l">${SHELF_ENDS[0]}</span>`}${books.map(B => shelfSpine(B, list.filter(e => onShelf(e, B.id)).length)).join('')}${`<span class="bs-end bs-r">${SHELF_ENDS[1]}</span>`}</div><div class="bs-plank">${SHELF_PLANK}</div><p class="bs-hint">${FINE() ? 'Click a book' : 'Tap a book'}</p></section>
     <footer class="bs-foot"><button class="bs-btn bs-quiet${due ? ' bs-due' : ''}" id="bImp"${due ? ` title="Clearing the browser's data erases every save on this device; a backup file does not."` : ''} aria-label="${due ? 'Back up saves' : list.length ? 'Backups and save codes' : 'Load a backup or save code'}">${due ? 'Back up saves' : 'Backups'}</button>${list.length ? '<button class="bs-btn bs-quiet" id="bDeeds">Deeds</button>' : ''}<button class="bs-ver" id="bVer" aria-label="What's new in this version">v${VERSION}</button></footer>
   </div>
 </main>
@@ -61,19 +61,18 @@ function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return
     const sc = root.querySelector('.bs-scene'); if (sc) sc.style.setProperty('--px', (SHELF_LOOK[id] && SHELF_LOOK[id].px) || '62%');
     titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = `beside ${B.title}`;
     const a = root.querySelector('.bs-acts'); a.innerHTML = shelfActs(id, list); a.querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go, id, x)); }
-  /* a mouse: pointing at a book chooses it after a beat, so a sweep across the shelf doesn't flicker; leaving the shelf keeps the last one */
-  let hoverT = 0; const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);
+  /* v13.95.1: a click or tap picks a book; pointing at one only shows its name, so a sweep across the shelf never changes the choice */
+  const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);
   /* v13.95.1: the card sits above the book unless that would cover the way in (big type, a short window); then it sits under the shelf */
   const peekAt = r => { const w = peek.offsetWidth, h = peek.offsetHeight, a = root.querySelector('.bs-acts'), pl = shelf.querySelector('.bs-plank');
     const floor = a ? a.getBoundingClientRect().bottom + 6 : 0; let top = r.top - 8 - h;
-    if (top < floor) { top = (pl ? pl.getBoundingClientRect().bottom : r.bottom) + 8; if (top + h > innerHeight - 4) top = Math.max(floor, innerHeight - 4 - h); }
-    peek.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 4), innerWidth - w / 2 - 4) + 'px'; peek.style.top = top + 'px'; };
+    if (top < floor) { top = (pl ? pl.getBoundingClientRect().bottom : r.bottom) + 8; if (top + h > innerHeight - 4) top = r.bottom + 4; if (top + h > innerHeight - 4) return false; }
+    peek.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 4), innerWidth - w / 2 - 4) + 'px'; peek.style.top = top + 'px'; return true; };
   spines.forEach((s, i) => { const id = s.dataset.id, B = BOOKS[id];
-    s.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hoverT); hoverT = setTimeout(() => pick(id), 110);
-      if (peek) { const r = s.getBoundingClientRect(); peek.innerHTML = `<b>Book ${B.word}</b> · ${esc(B.name)}<small>beside ${esc(B.title)}</small>`; peekAt(r); peek.classList.add('bs-on'); }
-      shelf.classList.add('bs-picking'); });
-    s.addEventListener('pointerleave', () => { clearTimeout(hoverT); if (peek) peek.classList.remove('bs-on'); shelf.classList.remove('bs-picking'); });
-    s.addEventListener('click', () => { clearTimeout(hoverT); if (cur === id && !FINE()) { const p = primary(); if (p) p.focus(); return; } if (cur !== id) AUDIO.play('click'); pick(id); });
+    s.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !peek) return;
+      peek.innerHTML = `<b>Book ${B.word}</b> · ${esc(B.name)}<small>beside ${esc(B.title)}</small>`; if (peekAt(s.getBoundingClientRect())) { peek.classList.add('bs-on'); shelf.classList.add('bs-picking'); } });
+    s.addEventListener('pointerleave', () => { if (peek) peek.classList.remove('bs-on'); shelf.classList.remove('bs-picking'); });
+    s.addEventListener('click', () => { if (cur === id && !FINE()) { const p = primary(); if (p) p.focus(); return; } if (cur !== id) AUDIO.play('click'); pick(id); });
     s.addEventListener('dblclick', () => { const p = primary(); if (p) p.click(); });
     s.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = spines[(i + (e.key === 'ArrowRight' ? 1 : spines.length - 1)) % spines.length]; n.focus(); pick(n.dataset.id); }
       if (e.key === 'Enter' && cur === id) { e.preventDefault(); const p = primary(); if (p) p.click(); } }); });
