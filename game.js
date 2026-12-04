@@ -1,4 +1,4 @@
-const VERSION = '13.91.0';
+const VERSION = '13.92.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -207,7 +207,7 @@ const PERF = (() => {
    a block and not every sample, a fading voice stops once it is below hearing, and the generative music and ambience leave
    out notes while more than CROWD voices sound, so the sound card is never starved (the crackle). */
 const AUDIO = (() => {
-  let ac = null, offline = false, master, busMus, busSfx, busAmb, wetMus, wetSfx, wetAmb, musSend, sfxTo, sfxWet, gHall, gOpen, cueDry, cueWet, codaTill = 0;
+  let ac = null, offline = false, roomy = false, master, busMus, busSfx, busAmb, wetMus, wetSfx, wetAmb, musSend, sfxTo, sfxWet, gHall, gOpen, cueDry, cueWet, codaTill = 0;
   let want = null, pend = false, hush = false, mus = null, amb = null, fading = [], timer = null, muteT = 0, space = 'hall';
   let bufs = {}, recent = {}, quiet = false, ends = [], dropped = 0;
   const warned = {};
@@ -332,14 +332,28 @@ const AUDIO = (() => {
     const lim = ac.createDynamicsCompressor(); // a limiter: catches stacked explosions, leaves everything else alone
     lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2; lim.connect(ac.destination);
     master = gn(0, F('highpass', 30, .7, lim));
-    const hall = ac.createConvolver(); hall.buffer = ir(2.6, 6.5, .43); hall.connect(gn(.5, master)); gHall = gn(space === 'hall' ? 1 : 0, hall);
-    const open = ac.createConvolver(); open.buffer = ir(.9, 9, .3); open.connect(gn(.42, master)); gOpen = gn(space === 'open' ? 1 : 0, open);
+    const hall = ac.createConvolver(); hall.connect(gn(.5, master)); gHall = gn(space === 'hall' ? 1 : 0, hall);
+    const open = ac.createConvolver(); open.connect(gn(.42, master)); gOpen = gn(space === 'open' ? 1 : 0, open);
+    rooms(hall, open);
     const verbIn = gn(1); verbIn.connect(gHall); verbIn.connect(gOpen);
     busMus = gn(0, master); busSfx = gn(0, master); busAmb = gn(0, master);
     wetMus = gn(0, verbIn); wetSfx = gn(0, verbIn); wetAmb = gn(0, verbIn);
     musSend = gn(V.wet, wetMus); sfxTo = busSfx; sfxWet = gn(.35, wetSfx);
     cueDry = gn(1, busMus); cueWet = gn(1, wetMus); // the music cues run through here, so a stinger can duck them; the stingers go round it
     applyVolumes();
+  }
+  /* v13.92.0: the echoes of the two spaces (a hall, the open air) were worked out inside the first tap of a sitting: about 80 ms on a desktop,
+     a few hundred on a phone, and that tap's answer waited for it. The sound has to be started inside the tap (phones insist); its echoes need not be.
+     They are now made just after the screen has answered, in four short pieces the page can take taps between, and the music and ambience begin once
+     they are in, so the music never plays without its echo. Offline (the tests) they are made at once, as before. */
+  function rooms(hall, open){
+    let h, o; const steps = [() => { h = ir(2.6, 6.5, .43); }, () => { hall.buffer = h; }, () => { o = ir(.9, 9, .3); }, () => { open.buffer = o; }];
+    const run = s => { try { s(); } catch(e) { warn('room', 'a space could not be made: ' + e); } };
+    if (offline) { steps.forEach(run); roomy = true; return; }
+    roomy = false; const c = ac; let i = 0, go = false;
+    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); } };
+    const start = () => { if (!go) { go = true; next(); } };
+    try { requestAnimationFrame(() => setTimeout(start, 0)); } catch(e) {} setTimeout(start, 150); // after the next frame, or soon in any case
   }
   function ir(sec, decay, dull){ // a space: decaying noise that loses its top end as it dies. The hall is long and dark; the open air short and thin
     const sr = ac.sampleRate, n = Math.floor(sr * sec), b = ac.createBuffer(2, n, sr);
@@ -960,7 +974,7 @@ const AUDIO = (() => {
   function tick(){ if (!live()) return; const t = now(), look = t + .45; [mus, amb].forEach(L => { if (L && L.step) try { L.step(L, t, look); } catch(e) {} }); reap(); }
   function sync(){ // run the scheduler exactly while the context is running, visible and not muted
     if (!ac) return;
-    if (live() && !muted() && (offline || !document.hidden)) { if (!timer && !offline) timer = setInterval(tick, 120); apply(); tick(); }
+    if (live() && roomy && !muted() && (offline || !document.hidden)) { if (!timer && !offline) timer = setInterval(tick, 120); apply(); tick(); }
     else if (timer) { clearInterval(timer); timer = null; }
   }
   function setScene(kind){ want = kind; hush = false; if (!pend) { pend = true; Promise.resolve().then(() => { pend = false; sync(); }); } } // several calls in one task settle on the last
@@ -10270,6 +10284,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.92.0', ['The first tap of a sitting answers sooner. That tap is the one that starts the sound, and the game worked out the echoes of its two spaces, a hall and the open air, before the screen could answer it: about 70 ms on a computer and likely a few hundred on a phone. The echoes are now made just after the screen has answered, in short pieces, and the music and ambience begin once they are in, about a tenth of a second later than before, under their usual slow fade. On a computer drawing the game without its graphics chip, the tap that opens a book went from about 160 ms to the screen answering to about 88. The sound is the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.91.0', ['Coming back to a map is quicker. Every talk ends by laying the map out again, and every fight hands back to it, and each time the whole map was painted again from nothing. Now the map just painted is kept and shown again at once, unless something on it has changed since (a gate opened, a fire gone out), which paints it afresh as before. Resizing the window no longer paints the map again either, unless the map changes size. On a computer drawing the game without its graphics chip, the end of a talk held the page about 57 ms and now about 18, the end of a fight about 51 and now 19, and a resize about 38 and now none. The maps look the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.90.0', ['The pause when a new map or a fight opens is shorter. The ground under a map used to be painted twice, once by hand and once more under its finished look, and its soft light was drawn at full size under a stencil of every wall; now it is painted once and the light is drawn small and scaled up. On a phone that draws the game with its processor, the stall as Pale opens went from about 150 ms to 70, an open map from about 120 to 80, and a lit fight from about 80 to 30. The ground looks the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.89.0', ['The people of the later books are lighter on your device too. Nearly two hundred of them, from the Chain of Dogs to the last book (Book Two\'s squad and most of Book Five\'s among them), are drawn once for the way they face and their size on the screen and then copied: on a phone that draws the game with its processor, a frame of a Book Two scene takes about a fifth less work and a Book Two fight about a seventh less. Anyone whose cloak, hair or eyes move is drawn as before. Nothing in the game is changed, and your save is untouched.']],

@@ -24,7 +24,7 @@
    a block and not every sample, a fading voice stops once it is below hearing, and the generative music and ambience leave
    out notes while more than CROWD voices sound, so the sound card is never starved (the crackle). */
 const AUDIO = (() => {
-  let ac = null, offline = false, master, busMus, busSfx, busAmb, wetMus, wetSfx, wetAmb, musSend, sfxTo, sfxWet, gHall, gOpen, cueDry, cueWet, codaTill = 0;
+  let ac = null, offline = false, roomy = false, master, busMus, busSfx, busAmb, wetMus, wetSfx, wetAmb, musSend, sfxTo, sfxWet, gHall, gOpen, cueDry, cueWet, codaTill = 0;
   let want = null, pend = false, hush = false, mus = null, amb = null, fading = [], timer = null, muteT = 0, space = 'hall';
   let bufs = {}, recent = {}, quiet = false, ends = [], dropped = 0;
   const warned = {};
@@ -149,14 +149,28 @@ const AUDIO = (() => {
     const lim = ac.createDynamicsCompressor(); // a limiter: catches stacked explosions, leaves everything else alone
     lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2; lim.connect(ac.destination);
     master = gn(0, F('highpass', 30, .7, lim));
-    const hall = ac.createConvolver(); hall.buffer = ir(2.6, 6.5, .43); hall.connect(gn(.5, master)); gHall = gn(space === 'hall' ? 1 : 0, hall);
-    const open = ac.createConvolver(); open.buffer = ir(.9, 9, .3); open.connect(gn(.42, master)); gOpen = gn(space === 'open' ? 1 : 0, open);
+    const hall = ac.createConvolver(); hall.connect(gn(.5, master)); gHall = gn(space === 'hall' ? 1 : 0, hall);
+    const open = ac.createConvolver(); open.connect(gn(.42, master)); gOpen = gn(space === 'open' ? 1 : 0, open);
+    rooms(hall, open);
     const verbIn = gn(1); verbIn.connect(gHall); verbIn.connect(gOpen);
     busMus = gn(0, master); busSfx = gn(0, master); busAmb = gn(0, master);
     wetMus = gn(0, verbIn); wetSfx = gn(0, verbIn); wetAmb = gn(0, verbIn);
     musSend = gn(V.wet, wetMus); sfxTo = busSfx; sfxWet = gn(.35, wetSfx);
     cueDry = gn(1, busMus); cueWet = gn(1, wetMus); // the music cues run through here, so a stinger can duck them; the stingers go round it
     applyVolumes();
+  }
+  /* v13.92.0: the echoes of the two spaces (a hall, the open air) were worked out inside the first tap of a sitting: about 80 ms on a desktop,
+     a few hundred on a phone, and that tap's answer waited for it. The sound has to be started inside the tap (phones insist); its echoes need not be.
+     They are now made just after the screen has answered, in four short pieces the page can take taps between, and the music and ambience begin once
+     they are in, so the music never plays without its echo. Offline (the tests) they are made at once, as before. */
+  function rooms(hall, open){
+    let h, o; const steps = [() => { h = ir(2.6, 6.5, .43); }, () => { hall.buffer = h; }, () => { o = ir(.9, 9, .3); }, () => { open.buffer = o; }];
+    const run = s => { try { s(); } catch(e) { warn('room', 'a space could not be made: ' + e); } };
+    if (offline) { steps.forEach(run); roomy = true; return; }
+    roomy = false; const c = ac; let i = 0, go = false;
+    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); } };
+    const start = () => { if (!go) { go = true; next(); } };
+    try { requestAnimationFrame(() => setTimeout(start, 0)); } catch(e) {} setTimeout(start, 150); // after the next frame, or soon in any case
   }
   function ir(sec, decay, dull){ // a space: decaying noise that loses its top end as it dies. The hall is long and dark; the open air short and thin
     const sr = ac.sampleRate, n = Math.floor(sr * sec), b = ac.createBuffer(2, n, sr);
@@ -777,7 +791,7 @@ const AUDIO = (() => {
   function tick(){ if (!live()) return; const t = now(), look = t + .45; [mus, amb].forEach(L => { if (L && L.step) try { L.step(L, t, look); } catch(e) {} }); reap(); }
   function sync(){ // run the scheduler exactly while the context is running, visible and not muted
     if (!ac) return;
-    if (live() && !muted() && (offline || !document.hidden)) { if (!timer && !offline) timer = setInterval(tick, 120); apply(); tick(); }
+    if (live() && roomy && !muted() && (offline || !document.hidden)) { if (!timer && !offline) timer = setInterval(tick, 120); apply(); tick(); }
     else if (timer) { clearInterval(timer); timer = null; }
   }
   function setScene(kind){ want = kind; hush = false; if (!pend) { pend = true; Promise.resolve().then(() => { pend = false; sync(); }); } } // several calls in one task settle on the last
