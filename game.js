@@ -1,4 +1,4 @@
-const VERSION = '13.85.0';
+const VERSION = '13.86.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1916,7 +1916,29 @@ function dealCard(pool){ S.cardPool = pool.slice(); return pool[R(pool.length)];
 function shade(hex, amt){ const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
   const f = v => Math.max(0, Math.min(255, Math.round(v + (amt < 0 ? v*amt : (255-v)*amt)))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
 function rgba(hex, a){ const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
-function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2); }
+function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; if (!glowKept(ctx, x, y, r, col, a)) ctx.fillRect(x - r, y - r, r*2, r*2); }
+/* v13.86.0: a glow that is wide on the screen and drawn again and again (a lamp, a fire's light, the squad's lantern) is copied from a kept
+   picture of it: the same soft disc at full strength, kept for its colour and its size on the screen, put down at the nearest whole screen
+   pixel with the glow's own strength as its opacity. On a phone that draws the game with its processor a copy costs a fraction of drawing
+   the gradient. Only where it cannot show: unturned and unstretched, wide enough that half a pixel's shift moves no pixel by more than
+   about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
+   twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
+const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+function glowKept(ctx, x, y, r, col, a){
+  if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
+  const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
+  const m = ctx.getTransform(); if (m.b || m.c || m.a !== m.d || !(m.a > 0)) return false;
+  const aa = a > 1 ? 1 : a, rs = r*m.a; if (rs < 24 || rs < 128*aa || rs > 640) return false;
+  const key = col + ' ' + rs; let k = GLOWK.get(key);
+  if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
+    const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
+    const kc = k.getContext('2d'); if (!kc) return false; const g = kc.createRadialGradient(R, R, 0, R, R, rs); g.addColorStop(0, rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); kc.fillStyle = g; kc.fillRect(0, 0, 2*R, 2*R);
+    GLOWK.set(key, k); GLOWPX += 4*R*R;
+    while (GLOWPX > 3e6 && GLOWK.size > 1) { const [ok, ov] = GLOWK.entries().next().value; GLOWK.delete(ok); GLOWPX -= ov.width*ov.height; } }
+  else { GLOWK.delete(key); GLOWK.set(key, k); } // the most recently used last
+  const ga = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = ga*aa;
+  ctx.drawImage(k, Math.round(m.a*x + m.e) - k.R, Math.round(m.a*y + m.f) - k.R); ctx.restore(); return true;
+}
 function poly(ctx, pts, fill, stroke){ ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 function ell(ctx, x, y, rx, ry, fill, rot = 0){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fillStyle = fill; ctx.fill(); }
 /* a Hound of Shadow, side on, facing +x, feet on y = 0, about 56 units nose to tail and 19 at the shoulder.
@@ -7956,8 +7978,16 @@ function drawExplore(t){
   if (G.pannable) (WAYS || []).forEach(w => { const nx = w.at.x*T + T/2 - cam.x, ny = w.at.y*T + T*.4 - cam.y; if (nx < 0 || nx > G.vw || ny < 0 || ny > G.vh) off.push([nx, ny]); });
   ctx.restore();
   // darkness at the edges (deeper at night), on the view: the same shape the whole map always had
-  const vw = G.vw, vh = G.vh, hd = Math.hypot(vw, vh) / 2;
-  const v = ctx.createRadialGradient(vw/2, vh/2, hd*.4, vw/2, vh/2, hd); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${a.decor === 'pale' ? .6 : a.decor === 'plain' || a.decor === 'hills' ? .35 : a.decor === 'plain_dusk' || a.decor === 'hills_dusk' || a.decor === 'city_dusk' ? .5 : a.decor === 'city_night' || a.decor === 'roof_night' || est ? .45 : lake ? .35 : .7})`); ctx.fillStyle = v; ctx.fillRect(0,0,vw,vh);
+  const vw = G.vw, vh = G.vh, hd = Math.hypot(vw, vh) / 2, va = a.decor === 'pale' ? .6 : a.decor === 'plain' || a.decor === 'hills' ? .35 : a.decor === 'plain_dusk' || a.decor === 'hills_dusk' || a.decor === 'city_dusk' ? .5 : a.decor === 'city_night' || a.decor === 'roof_night' || est ? .45 : lake ? .35 : .7;
+  const vig = (c, fill = true) => { const v = c.createRadialGradient(vw/2, vh/2, hd*.4, vw/2, vh/2, hd); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${va})`); c.fillStyle = v; if (fill) c.fillRect(0,0,vw,vh); };
+  // v13.86.0: drawn once into a kept canvas the size of the screen, with the screen's own scale and offset, and copied on pixel for pixel while
+  // the view, the strength and the screen stay the same: a copy costs a fifth of drawing the gradient on a phone that draws on its processor (31 does the same for a fight)
+  const vm = ctx.getTransform ? ctx.getTransform() : null;
+  if (!vm || vm.b || vm.c || vm.a !== vm.d || !(vm.a > 0)) vig(ctx);
+  else { const cv = G.cv, key = [vw, vh, va, cv.width, cv.height, vm.a, vm.e, vm.f].join(); let k = G.evig;
+    if (!k || G.evigK !== key) { k = G.evig = G.evig || document.createElement('canvas'); k.width = cv.width; k.height = cv.height; G.evigK = key;
+      const kc = k.getContext('2d'); kc.setTransform(vm.a, 0, 0, vm.d, vm.e, vm.f); vig(kc); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, 0, 0); ctx.restore(); vig(ctx, false); }
   if (G.pannable) drawCamEdges(ctx, t, cam, off);
 }
 /* when the map runs on past the view: a soft brass chevron on that side, and a diamond for anyone new out there */
@@ -10105,6 +10135,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.86.0', ['The map is lighter on your device. On a phone that draws the game with its processor, each frame of the map screen now takes about a sixth less work, and the city streets a little less too: the shadowed edges of the map are drawn once and then copied, and the big soft glows of lamps and fires are copied from pictures kept for them instead of being painted fresh each frame. Nothing in the game is changed, and your save is untouched.']],
   ['13.85.0', ['Fights are lighter on your device. On a phone that draws the game with its processor, each frame of a fight now takes about a third less work, in the dark fights and the lit ones alike: the darkness is built at half the screen\'s sharpness (it is all soft light, so it looks the same), the shadowed edges of the field and the faint warm glow under your squad are drawn once and then copied, and the blood on the ground is drawn only where there is some. Nothing in the game is changed, and your save is untouched.']],
   ['13.84.0', ['The game opens faster, and runs lighter once it is open. Its code used to be written inside the page itself, so every launch your device read all of it before it could do anything else, and kept a second copy of it in memory the whole time you played. The code is its own file now: your browser reads it in the background while it arrives, and after the first launch keeps it ready to run, so later launches skip that step. Nothing in the game is changed, and your save is untouched.']],
   ['13.83.1', ['The title screen is lighter on your device. The ten book covers under "Choose your book" were each a moving picture, and together they kept a phone or a laptop hard at work while the screen only sat there: a player saw their whole browser stutter on arriving. The covers are still pictures now. The picture at the top of the title moves as before, and nothing else is changed.']],

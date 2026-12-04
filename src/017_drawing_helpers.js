@@ -2,7 +2,29 @@
 function shade(hex, amt){ const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
   const f = v => Math.max(0, Math.min(255, Math.round(v + (amt < 0 ? v*amt : (255-v)*amt)))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
 function rgba(hex, a){ const n = parseInt(hex.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
-function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2); }
+function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; if (!glowKept(ctx, x, y, r, col, a)) ctx.fillRect(x - r, y - r, r*2, r*2); }
+/* v13.86.0: a glow that is wide on the screen and drawn again and again (a lamp, a fire's light, the squad's lantern) is copied from a kept
+   picture of it: the same soft disc at full strength, kept for its colour and its size on the screen, put down at the nearest whole screen
+   pixel with the glow's own strength as its opacity. On a phone that draws the game with its processor a copy costs a fraction of drawing
+   the gradient. Only where it cannot show: unturned and unstretched, wide enough that half a pixel's shift moves no pixel by more than
+   about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
+   twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
+const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+function glowKept(ctx, x, y, r, col, a){
+  if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
+  const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
+  const m = ctx.getTransform(); if (m.b || m.c || m.a !== m.d || !(m.a > 0)) return false;
+  const aa = a > 1 ? 1 : a, rs = r*m.a; if (rs < 24 || rs < 128*aa || rs > 640) return false;
+  const key = col + ' ' + rs; let k = GLOWK.get(key);
+  if (!k) { const n = GLOWSEEN.get(key) || 0; if (!n) { if (GLOWSEEN.size > 400) GLOWSEEN.clear(); GLOWSEEN.set(key, 1); return false; } GLOWSEEN.delete(key);
+    const R = Math.ceil(rs) + 1; k = document.createElement('canvas'); k.width = k.height = 2*R; k.R = R;
+    const kc = k.getContext('2d'); if (!kc) return false; const g = kc.createRadialGradient(R, R, 0, R, R, rs); g.addColorStop(0, rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); kc.fillStyle = g; kc.fillRect(0, 0, 2*R, 2*R);
+    GLOWK.set(key, k); GLOWPX += 4*R*R;
+    while (GLOWPX > 3e6 && GLOWK.size > 1) { const [ok, ov] = GLOWK.entries().next().value; GLOWK.delete(ok); GLOWPX -= ov.width*ov.height; } }
+  else { GLOWK.delete(key); GLOWK.set(key, k); } // the most recently used last
+  const ga = ctx.globalAlpha; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = ga*aa;
+  ctx.drawImage(k, Math.round(m.a*x + m.e) - k.R, Math.round(m.a*y + m.f) - k.R); ctx.restore(); return true;
+}
 function poly(ctx, pts, fill, stroke){ ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 function ell(ctx, x, y, rx, ry, fill, rot = 0){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fillStyle = fill; ctx.fill(); }
 /* a Hound of Shadow, side on, facing +x, feet on y = 0, about 56 units nose to tail and 19 at the shoulder.

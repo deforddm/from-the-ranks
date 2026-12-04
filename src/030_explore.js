@@ -277,8 +277,16 @@ function drawExplore(t){
   if (G.pannable) (WAYS || []).forEach(w => { const nx = w.at.x*T + T/2 - cam.x, ny = w.at.y*T + T*.4 - cam.y; if (nx < 0 || nx > G.vw || ny < 0 || ny > G.vh) off.push([nx, ny]); });
   ctx.restore();
   // darkness at the edges (deeper at night), on the view: the same shape the whole map always had
-  const vw = G.vw, vh = G.vh, hd = Math.hypot(vw, vh) / 2;
-  const v = ctx.createRadialGradient(vw/2, vh/2, hd*.4, vw/2, vh/2, hd); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${a.decor === 'pale' ? .6 : a.decor === 'plain' || a.decor === 'hills' ? .35 : a.decor === 'plain_dusk' || a.decor === 'hills_dusk' || a.decor === 'city_dusk' ? .5 : a.decor === 'city_night' || a.decor === 'roof_night' || est ? .45 : lake ? .35 : .7})`); ctx.fillStyle = v; ctx.fillRect(0,0,vw,vh);
+  const vw = G.vw, vh = G.vh, hd = Math.hypot(vw, vh) / 2, va = a.decor === 'pale' ? .6 : a.decor === 'plain' || a.decor === 'hills' ? .35 : a.decor === 'plain_dusk' || a.decor === 'hills_dusk' || a.decor === 'city_dusk' ? .5 : a.decor === 'city_night' || a.decor === 'roof_night' || est ? .45 : lake ? .35 : .7;
+  const vig = (c, fill = true) => { const v = c.createRadialGradient(vw/2, vh/2, hd*.4, vw/2, vh/2, hd); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${va})`); c.fillStyle = v; if (fill) c.fillRect(0,0,vw,vh); };
+  // v13.86.0: drawn once into a kept canvas the size of the screen, with the screen's own scale and offset, and copied on pixel for pixel while
+  // the view, the strength and the screen stay the same: a copy costs a fifth of drawing the gradient on a phone that draws on its processor (31 does the same for a fight)
+  const vm = ctx.getTransform ? ctx.getTransform() : null;
+  if (!vm || vm.b || vm.c || vm.a !== vm.d || !(vm.a > 0)) vig(ctx);
+  else { const cv = G.cv, key = [vw, vh, va, cv.width, cv.height, vm.a, vm.e, vm.f].join(); let k = G.evig;
+    if (!k || G.evigK !== key) { k = G.evig = G.evig || document.createElement('canvas'); k.width = cv.width; k.height = cv.height; G.evigK = key;
+      const kc = k.getContext('2d'); kc.setTransform(vm.a, 0, 0, vm.d, vm.e, vm.f); vig(kc); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(k, 0, 0); ctx.restore(); vig(ctx, false); }
   if (G.pannable) drawCamEdges(ctx, t, cam, off);
 }
 /* when the map runs on past the view: a soft brass chevron on that side, and a diamond for anyone new out there */
