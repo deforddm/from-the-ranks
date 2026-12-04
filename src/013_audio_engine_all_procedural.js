@@ -168,7 +168,7 @@ const AUDIO = (() => {
     const run = s => { try { s(); } catch(e) { warn('room', 'a space could not be made: ' + e); } };
     if (offline) { steps.forEach(run); roomy = true; return; }
     roomy = false; const c = ac; let i = 0, go = false;
-    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); } };
+    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); beds(c); } };
     const start = () => { if (!go) { go = true; next(); } };
     try { requestAnimationFrame(() => setTimeout(start, 0)); } catch(e) {} setTimeout(start, 150); // after the next frame, or soon in any case
   }
@@ -198,6 +198,15 @@ const AUDIO = (() => {
   }
   const mono = k => bufs[k] || (bufs[k] = noiseBuf(k, 1, 2));
   const wide = k => bufs[k + '2'] || (bufs[k + '2'] = noiseBuf(k, 2, 4.5));
+  /* v13.93.0: each noise was made the first time a sound asked for it, so the first place with a new kind of air paid for its four-and-a-half
+     seconds of stereo noise in the middle of its change of scene (about 7 ms on a computer, several times that on a phone). Once the echoes are
+     in, the rest are made one at a time when the page is idle, so a change of scene finds them ready. The noise is the same noise. */
+  function beds(c){
+    const todo = [() => wide('p'), () => wide('b'), () => wide('w'), () => mono('b'), () => mono('p'), () => mono('w')];
+    const idle = f => { try { if (window.requestIdleCallback) return requestIdleCallback(f, {timeout:3000}); } catch(e) {} setTimeout(f, 250); };
+    const next = () => { if (c !== ac || !todo.length) return; try { todo.shift()(); } catch(e) {} if (todo.length) idle(next); };
+    idle(next);
+  }
 
   /* ---- voices: every one is enveloped from and back to silence, and cleans itself up when it ends ---- */
   /* the fade runs down to a ten-thousandth, but the last of it is far below hearing: a voice is stopped once it falls under FLOOR

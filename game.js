@@ -1,4 +1,4 @@
-const VERSION = '13.92.0';
+const VERSION = '13.93.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -351,7 +351,7 @@ const AUDIO = (() => {
     const run = s => { try { s(); } catch(e) { warn('room', 'a space could not be made: ' + e); } };
     if (offline) { steps.forEach(run); roomy = true; return; }
     roomy = false; const c = ac; let i = 0, go = false;
-    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); } };
+    const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); beds(c); } };
     const start = () => { if (!go) { go = true; next(); } };
     try { requestAnimationFrame(() => setTimeout(start, 0)); } catch(e) {} setTimeout(start, 150); // after the next frame, or soon in any case
   }
@@ -381,6 +381,15 @@ const AUDIO = (() => {
   }
   const mono = k => bufs[k] || (bufs[k] = noiseBuf(k, 1, 2));
   const wide = k => bufs[k + '2'] || (bufs[k + '2'] = noiseBuf(k, 2, 4.5));
+  /* v13.93.0: each noise was made the first time a sound asked for it, so the first place with a new kind of air paid for its four-and-a-half
+     seconds of stereo noise in the middle of its change of scene (about 7 ms on a computer, several times that on a phone). Once the echoes are
+     in, the rest are made one at a time when the page is idle, so a change of scene finds them ready. The noise is the same noise. */
+  function beds(c){
+    const todo = [() => wide('p'), () => wide('b'), () => wide('w'), () => mono('b'), () => mono('p'), () => mono('w')];
+    const idle = f => { try { if (window.requestIdleCallback) return requestIdleCallback(f, {timeout:3000}); } catch(e) {} setTimeout(f, 250); };
+    const next = () => { if (c !== ac || !todo.length) return; try { todo.shift()(); } catch(e) {} if (todo.length) idle(next); };
+    idle(next);
+  }
 
   /* ---- voices: every one is enveloped from and back to silence, and cleans itself up when it ends ---- */
   /* the fade runs down to a ten-thousandth, but the last of it is far below hearing: a voice is stopped once it falls under FLOOR
@@ -10284,6 +10293,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.93.0', ['A change of scene no longer stops to make the sound of a new kind of air. The game makes the noise behind its wind, grass and rain the first time a place asks for it, and the first place with a new kind of air paid for it in the middle of its change of scene: about 30 ms on a test computer drawing without its graphics chip, more on a phone. That noise is now made a piece at a time while the game sits idle, so a new place finds it ready (0.6 ms in the same test). The sound is the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.92.0', ['The first tap of a sitting answers sooner. That tap is the one that starts the sound, and the game worked out the echoes of its two spaces, a hall and the open air, before the screen could answer it: about 70 ms on a computer and likely a few hundred on a phone. The echoes are now made just after the screen has answered, in short pieces, and the music and ambience begin once they are in, about a tenth of a second later than before, under their usual slow fade. On a computer drawing the game without its graphics chip, the tap that opens a book went from about 160 ms to the screen answering to about 88. The sound is the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.91.0', ['Coming back to a map is quicker. Every talk ends by laying the map out again, and every fight hands back to it, and each time the whole map was painted again from nothing. Now the map just painted is kept and shown again at once, unless something on it has changed since (a gate opened, a fire gone out), which paints it afresh as before. Resizing the window no longer paints the map again either, unless the map changes size. On a computer drawing the game without its graphics chip, the end of a talk held the page about 57 ms and now about 18, the end of a fight about 51 and now 19, and a resize about 38 and now none. The maps look the same. Nothing in the game is changed, and your save is untouched.']],
   ['13.90.0', ['The pause when a new map or a fight opens is shorter. The ground under a map used to be painted twice, once by hand and once more under its finished look, and its soft light was drawn at full size under a stencil of every wall; now it is painted once and the light is drawn small and scaled up. On a phone that draws the game with its processor, the stall as Pale opens went from about 150 ms to 70, an open map from about 120 to 80, and a lit fight from about 80 to 30. The ground looks the same. Nothing in the game is changed, and your save is untouched.']],
