@@ -11,8 +11,9 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
 const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+let KEEPOFF = false; // v13.99.0: on while a figure is drawn whole for a colour filter (018 figFiltered): no kept pictures then, as under the filter itself
 function glowKept(ctx, x, y, r, col, a){
-  if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
+  if (KEEPOFF || !(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
   const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
   // any transform that keeps a circle a circle (a scale the same both ways, turned or mirrored: a lantern swinging on its string, a figure facing left)
   const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;

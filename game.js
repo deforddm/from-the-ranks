@@ -1,4 +1,4 @@
-const VERSION = '13.98.0';
+const VERSION = '13.99.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1971,8 +1971,9 @@ function glow(ctx, x, y, r, col, a){ const g = ctx.createRadialGradient(x, y, 0,
    about 1/255 (strength x 128 screen pixels of radius), plain blending, no shadow or filter, and only once the same glow has come round
    twice (one that grows and shrinks is drawn as before). Up to 3 million pixels of kept glows, the least used let go first. */
 const GLOWK = new Map(), GLOWSEEN = new Map(); let GLOWPX = 0;
+let KEEPOFF = false; // v13.99.0: on while a figure is drawn whole for a colour filter (018 figFiltered): no kept pictures then, as under the filter itself
 function glowKept(ctx, x, y, r, col, a){
-  if (!(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
+  if (KEEPOFF || !(a > 0) || !(r > 0) || !ctx.getTransform || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none')) return false;
   const op = ctx.globalCompositeOperation; if (op === 'copy' || op === 'source-in' || op === 'source-out' || op === 'destination-in' || op === 'destination-atop') return false;
   // any transform that keeps a circle a circle (a scale the same both ways, turned or mirrored: a lantern swinging on its string, a figure facing left)
   const m = ctx.getTransform(), s2 = m.a*m.a + m.b*m.b; if (!(s2 > 0) || Math.abs(m.c*m.c + m.d*m.d - s2) > s2*1e-9 || Math.abs(m.a*m.c + m.b*m.d) > s2*1e-9) return false;
@@ -2104,7 +2105,7 @@ function beastOx(x, col, o = {}){
 function drawFigure(ctx, kind, cx, cy, s, t, o = {}){
   if (kind === 'sgt' && (BOOK === 'dg' || BOOK === 'hoc' || (BOOK === 'bh' && typeof b6SgtLook === 'function' && b6SgtLook()) || (BOOK === 'rg' && typeof b7SgtLook === 'function' && b7SgtLook() === 'dg') || (BOOK === 'dod' && typeof b9SgtLook === 'function' && b9SgtLook() === 'dg') || (BOOK === 'tcg' && typeof b10SgtLook === 'function' && b10SgtLook() === 'dg')) && FIGX.sgt_dg) kind = 'sgt_dg'; if (kind === 'sgt' && (BOOK === 'mt' || (BOOK === 'rg' && typeof b7SgtLook === 'function' && b7SgtLook() === 'mt') || (BOOK === 'dod' && typeof b9SgtLook === 'function' && b9SgtLook() === 'mt') || (BOOK === 'tcg' && typeof b10SgtLook === 'function' && b10SgtLook() === 'mt')) && FIGX.sgt_mt) kind = 'sgt_mt'; // Book Two has its own sergeant (55b); Book Four is the same sergeant (70); Book Five's is Letherii (80d)
   const dir = o.dir || 1, bob = o.still ? 0 : Math.sin(t/420 + (o.phase||0)) * .6 * s;
-  if (figKept(ctx, kind, cx, cy, s, dir, bob, t, o)) return;
+  if (figKept(ctx, kind, cx, cy, s, dir, bob, t, o) || figFiltered(ctx, kind, cx, cy, s, dir, t, o)) return;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(dir * s, s); ctx.translate(0, bob);
   ctx.globalAlpha = o.alpha ?? 1;
   const A = ctx.globalAlpha;
@@ -2353,6 +2354,78 @@ function figKept(ctx, kind, cx, cy, s, dir, bob, t, o){
   else { FIGK.delete(key); FIGK.set(key, k); }
   if (k.direct) return false;
   if (!k.none) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(k, ix + k.ox, iy + k.oy); ctx.restore(); }
+  return true; }
+/* v13.99.0: a figure drawn under a colour filter: Book Three's squads in shadow on seventeen of its backdrops (ctx.filter = 'brightness(.42)
+   saturate(.5)' and the like), and the shadowed squads on two books' title pictures. A canvas filter is applied shape by shape, so each of a
+   figure's forty-odd shapes went through a filter pass of its own, every frame: those backdrops drew 6 to 8 frames a second in a test browser
+   where every other backdrop draws 60. Here the figure is drawn whole, with no filter, into a scratch canvas lined up on the same screen pixels,
+   and copied on through the filter once. The same picture: these filters only scale and mix the colours (brightness and saturation turned down,
+   sepia, greyscale) and push nothing past full, so filtering the figure once gives what filtering each shape gave, but for rounding where two of
+   its shapes overlap at a soft edge (at most 9/255, on 0.2% of a backdrop's values). Taken only where that holds: such a filter (figFMat), plain
+   blending, no shadow or dashes. A figure that blends, clears or reads its canvas itself (watched on the scratch canvas) is drawn as before from
+   then on (FIGFNO). The scratch is cut to the figure's reach: measured once for each look (its kind, book and options but its phase, facing and see-through) over its looks and a run of its moves (FIGFB), with room to spare. */
+const FIGFB = new Map(), FIGFNO = new Set(), FIGFM = new Map(); let FIGFC = null, FIGFG = null, FIGFBAD = false;
+function figFMat(f){ // does the filter only scale and mix the colours, with nothing pushed past full?
+  let ok = FIGFM.get(f); if (ok !== undefined) return ok;
+  let M = [1,0,0, 0,1,0, 0,0,1], rest = f; ok = true; const re = /([a-z-]+)\(\s*([\d.]+)(%?)\s*\)/g; let m;
+  while ((m = re.exec(f))) { rest = rest.replace(m[0], ''); const v = +m[2] / (m[3] ? 100 : 1), a = 1 - Math.min(1, v); let N;
+    if (m[1] === 'brightness') N = [v,0,0, 0,v,0, 0,0,v];
+    else if (m[1] === 'saturate') N = [.213+.787*v, .715-.715*v, .072-.072*v, .213-.213*v, .715+.285*v, .072-.072*v, .213-.213*v, .715-.715*v, .072+.928*v];
+    else if (m[1] === 'grayscale') N = [.2126+.7874*a, .7152-.7152*a, .0722-.0722*a, .2126-.2126*a, .7152+.2848*a, .0722-.0722*a, .2126-.2126*a, .7152-.7152*a, .0722+.9278*a];
+    else if (m[1] === 'sepia') N = [.393+.607*a, .769-.769*a, .189-.189*a, .349-.349*a, .686+.314*a, .168-.168*a, .272-.272*a, .534-.534*a, .131+.869*a];
+    else { ok = false; break; }
+    const P = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) P.push(N[i*3]*M[j] + N[i*3+1]*M[3+j] + N[i*3+2]*M[6+j]); M = P; }
+  if (rest.trim()) ok = false;
+  for (let i = 0; ok && i < 3; i++) if (Math.min(M[i*3], M[i*3+1], M[i*3+2]) < -1e-9 || M[i*3] + M[i*3+1] + M[i*3+2] > 1 + 1e-9) ok = false;
+  if (FIGFM.size > 50) FIGFM.clear(); FIGFM.set(f, ok); return ok; }
+function figFWatch(g){ // a canvas of ours: a figure that sets a blending mode or a filter on it, clears it or reads it back is noted (FIGFBAD)
+  const P = CanvasRenderingContext2D.prototype, d = n => Object.getOwnPropertyDescriptor(P, n), gco = d('globalCompositeOperation'), fil = d('filter');
+  if (gco && gco.set) Object.defineProperty(g, 'globalCompositeOperation', {configurable:true, get(){ return gco.get.call(g); }, set(v){ if (v !== 'source-over') FIGFBAD = true; gco.set.call(g, v); }});
+  if (fil && fil.set) Object.defineProperty(g, 'filter', {configurable:true, get(){ return fil.get.call(g); }, set(v){ if (v !== 'none') FIGFBAD = true; fil.set.call(g, v); }});
+  ['clearRect', 'getImageData', 'putImageData'].forEach(n => { const f = P[n]; g[n] = function(){ FIGFBAD = true; return f.apply(g, arguments); }; });
+  const di = P.drawImage; g.drawImage = function(img){ if (img === g.canvas) FIGFBAD = true; return di.apply(g, arguments); };
+  return g; }
+function figFRaw(g, kind, cx, cy, s, t, o){ // the figure itself, as drawFigure draws it with no kept pictures; false if it touched its canvas in a way a copy can't carry
+  const was = FIGRAW, wk = KEEPOFF; FIGRAW = true; KEEPOFF = true; FIGFBAD = false;
+  try { FIGDRAW(g, kind, cx, cy, s, t, o); } catch (e) { FIGFBAD = true; } finally { FIGRAW = was; KEEPOFF = wk; }
+  return !FIGFBAD; }
+function figFBox(kind, t, o){ // how far the figure reaches from where it stands, in its own units, over a run of its moves; null: too far, or drawn as before
+  let key; try { key = BOOK + '|' + kind + '|' + JSON.stringify(o, (k, v) => k === 'phase' || k === 'dir' || k === 'alpha' ? undefined : v); } catch (e) { return null; }
+  let b = FIGFB.get(key); if (b !== undefined) return b;
+  const F = 160, P = CanvasRenderingContext2D.prototype; b = null;
+  if (!FIGFG) { const c = document.createElement('canvas'); c.width = c.height = 2*F; const g = c.getContext('2d', {willReadFrequently:true}); FIGFG = g ? figFWatch(g) : false; }
+  const g = FIGFG;
+  if (g) { g.setTransform(1, 0, 0, 1, 0, 0); P.clearRect.call(g, 0, 0, 2*F, 2*F); let ok = true;
+    for (let i = 0; i < 36 && ok; i++) { const k = Math.floor(i/3); g.save(); ok = figFRaw(g, kind, F, F, 1, t + (i%3)*397 + k*1013, Object.assign({}, o, {dir:i%2 ? -1 : 1, alpha:1, phase:(o.phase || 0) + k*.37})); g.restore(); } // twelve looks (b2Pick and the like pick by phase), each at three moments, both ways
+    if (ok) { const u = new Uint32Array(P.getImageData.call(g, 0, 0, 2*F, 2*F).data.buffer), N = 2*F; let x0 = N, y0 = N, x1 = -1, y1 = -1;
+      for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) b = {x:4, y0:-4, y1:4};
+      else if (x0 > 0 && y0 > 0 && x1 < N - 1 && y1 < N - 1) { const X = Math.max(F - x0, x1 + 1 - F), Y0 = y0 - F, Y1 = y1 + 1 - F, mx = 4 + X*.3, my = 4 + (Y1 - Y0)*.25;
+        b = {x:X + mx, y0:Y0 - my, y1:Y1 + my}; } } }
+  if (!b) FIGFNO.add(kind);
+  if (FIGFB.size > 300) FIGFB.clear(); FIGFB.set(key, b); return b; }
+function figFiltered(ctx, kind, cx, cy, s, dir, t, o){
+  const fl = ctx.filter; if (!fl || fl === 'none' || FIGRAW || FIGFNO.has(kind) || !ctx.getTransform || !ctx.canvas || typeof document === 'undefined') return false;
+  if (ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.getLineDash && ctx.getLineDash().length) || !figFMat(fl)) return false;
+  const b = figFBox(kind, t, o); if (!b) return false;
+  // the figure's reach on this canvas, in its pixels: its box (bob and all) placed, scaled and turned as drawFigure will draw it
+  const m = ctx.getTransform(), hx = b.x*s*Math.max(1, Math.abs(dir)), pad = (1 + .6*s)*s, ya = cy + b.y0*s - pad, yb = cy + b.y1*s + pad; let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
+  for (const [x, y] of [[cx - hx, ya], [cx + hx, ya], [cx - hx, yb], [cx + hx, yb]]) { const px = m.a*x + m.c*y + m.e, py = m.b*x + m.d*y + m.f; X0 = Math.min(X0, px); X1 = Math.max(X1, px); Y0 = Math.min(Y0, py); Y1 = Math.max(Y1, py); }
+  if (!isFinite(X0 + X1 + Y0 + Y1)) return false;
+  const x0 = Math.max(0, Math.floor(X0)), y0 = Math.max(0, Math.floor(Y0)), x1 = Math.min(ctx.canvas.width, Math.ceil(X1)), y1 = Math.min(ctx.canvas.height, Math.ceil(Y1)), w = x1 - x0, h = y1 - y0;
+  if (w <= 0 || h <= 0) return true; // none of it falls on the canvas
+  if (w > 4096 || h > 4096) return false;
+  if (!FIGFC) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); if (!g) { FIGFNO.add(kind); return false; } FIGFC = figFWatch(g); }
+  const g = FIGFC, c = g.canvas;
+  if (c.width < w || c.height < h) { c.width = Math.max(c.width, Math.ceil(w/64)*64); c.height = Math.max(c.height, Math.ceil(h/64)*64); }
+  else { g.setTransform(1, 0, 0, 1, 0, 0); CanvasRenderingContext2D.prototype.clearRect.call(g, 0, 0, w, h); }
+  g.save(); g.setTransform(m.a, m.b, m.c, m.d, m.e - x0, m.f - y0); // the same pixels, moved by whole pixels
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0;
+  g.lineWidth = ctx.lineWidth; g.lineCap = ctx.lineCap; g.lineJoin = ctx.lineJoin; g.miterLimit = ctx.miterLimit; g.fillStyle = ctx.fillStyle; g.strokeStyle = ctx.strokeStyle;
+  g.font = ctx.font; g.textAlign = ctx.textAlign; g.textBaseline = ctx.textBaseline; g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; if (ctx.imageSmoothingQuality) g.imageSmoothingQuality = ctx.imageSmoothingQuality;
+  const ok = figFRaw(g, kind, cx, cy, s, t, o); g.restore();
+  if (!ok) { FIGFNO.add(kind); return false; } // drawn as before, now and from now on
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(c, 0, 0, w, h, x0, y0, w, h); ctx.restore(); // through the filter, once
   return true; }
 
 
@@ -3941,7 +4014,7 @@ function spawnBody(ctx, MX, WY, HW, o, g){ const O = spawnOutline(), K = HW / 31
    the screen's own scale and offset, plain blending at full opacity, no shadow, filter or dashes. */
 const SPAWNK = new Map();
 function spawnKept(ctx, MX, WY, HW, o){
-  if (!ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
+  if (KEEPOFF || !ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
   const m = ctx.getTransform(), sc = m.a; if (m.b || m.c || !(sc > 0) || Math.abs(m.d - sc) > sc * 1e-9) return false;
   const hd = HW * sc, X = sc * MX + m.e, Y = sc * WY + m.f; if (!(hd >= 8) || hd > 900 || !isFinite(X + Y)) return false;
   let ix = Math.floor(X), iy = Math.floor(Y), qx = Math.round((X - ix) * 4), qy = Math.round((Y - iy) * 4); if (qx === 4) { ix++; qx = 0; } if (qy === 4) { iy++; qy = 0; }
@@ -10407,6 +10480,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.99.0', ['Book Three\'s scenes with people standing in shadow run smoothly now. Seventeen of its backdrops, from the Divide road and the camps at night to the walls of Capustan and the lift field, darken the squad or the Host by running every shape of every figure through a dimming pass of its own, each frame; on a phone that draws the game with its processor they managed only a handful of frames a second. Each person in shadow is now drawn whole and dimmed once: in a test browser these scenes went from 4 to 10 frames a second to 43 to 60. The pictures are the same but for a shade on the odd edge pixel. Your saves are untouched.']],
   ['13.98.0', ['The Maps tab opens at once. It used to wait about a tenth of a second the first time in a sitting while it made the world map folded away under "Where the books meet"; that map is now made only when you go to unfold it, and the road map is kept from one opening to the next. The maps look exactly as before. Your saves are untouched.'], 'm'],
   ['13.97.1', ['On a phone or computer that can\'t keep up with the bookshelf title, the picture at the top of the title now holds still as well as the grain: its stars, lights and smoke stop moving, as they do with "reduce motion" on. Everywhere else, and on any device that keeps up, the title moves as before. Your saves are untouched.'], 'm'],
   ['13.97.0', ['Walking back to the map you just came from opens it at once. The game used to paint the whole map again each time you changed maps, a short pause as it opened; it now keeps the map you just left too, as long as there is room for both, and uses it again while nothing on it has changed. Maps look exactly as before, and your saves are untouched.'], 'm'],

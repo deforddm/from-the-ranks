@@ -32,7 +32,7 @@ function spawnBody(ctx, MX, WY, HW, o, g){ const O = spawnOutline(), K = HW / 31
    the screen's own scale and offset, plain blending at full opacity, no shadow, filter or dashes. */
 const SPAWNK = new Map();
 function spawnKept(ctx, MX, WY, HW, o){
-  if (!ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
+  if (KEEPOFF || !ctx.getTransform || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
   const m = ctx.getTransform(), sc = m.a; if (m.b || m.c || !(sc > 0) || Math.abs(m.d - sc) > sc * 1e-9) return false;
   const hd = HW * sc, X = sc * MX + m.e, Y = sc * WY + m.f; if (!(hd >= 8) || hd > 900 || !isFinite(X + Y)) return false;
   let ix = Math.floor(X), iy = Math.floor(Y), qx = Math.round((X - ix) * 4), qy = Math.round((Y - iy) * 4); if (qx === 4) { ix++; qx = 0; } if (qy === 4) { iy++; qy = 0; }
