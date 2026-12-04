@@ -235,7 +235,7 @@ h2.m{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0;color
 body.reduce::before{animation:none!important}
 @media (prefers-reduced-motion: reduce){body.auto-motion::before{animation:none!important}}
 /* v13.82.0: a device that can't keep up (012b) keeps the grain but stops blending it into everything under it and stops it moving: the blend redrew the whole screen on every frame */
-body.lowfx::before{mix-blend-mode:normal;opacity:.07;animation:none}
+body.lowfx::before,body.lowtitle::before{mix-blend-mode:normal;opacity:.07;animation:none} /* v13.96.1: lowtitle, the same on the bookshelf title alone (012b) */
 .objective{font-family:var(--prose);font-size:.85rem;color:#f2c46b;text-align:center;padding:4px 10px;border-bottom:1px solid rgba(232,192,115,.2);letter-spacing:.02em}
 .picks{display:grid;gap:10px}.picks .pk{border:1px solid rgba(232,192,115,.2);padding:8px 10px;border-radius:6px}.picks .pk h4{margin:0 0 6px}.picks .opt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.picks .opt2 button{text-align:left;white-space:normal;line-height:1.3;padding:8px}.picks .opt2 button b{display:block;font-family:var(--display)}.picks .opt2 button.on{outline:2px solid var(--brass)}
 .kit .row{gap:6px;flex-wrap:wrap}.kit .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.kit .it small{display:block;opacity:.7}
@@ -718,12 +718,12 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.96.0'){sessionStorage.setItem('ftr-load','13.96.0');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.a7f558b04c.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.96.1'){sessionStorage.setItem('ftr-load','13.96.1');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.025c4123f6.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.a66e0f16c8.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.adcdb64de1.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.4f5c812a9a.js" onerror="ftrMiss()"></script>
-<script src="js/012b_perf.8fb3b688c2.js" onerror="ftrMiss()"></script>
+<script src="js/012b_perf.c019a9e443.js" onerror="ftrMiss()"></script>
 <script src="js/013_audio_engine_all_procedural.3e45ca6460.js" onerror="ftrMiss()"></script>
 <script src="js/014_data.ca3097dc8f.js" onerror="ftrMiss()"></script>
 <script src="js/014b_items.750b542455.js" onerror="ftrMiss()"></script>
@@ -773,7 +773,7 @@ body.vision #sheet .choice{border-left-color:rgba(154,134,224,.6)}
 <script src="js/031c_stakes.d524ba1310.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.7b46485849.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.745f82dde0.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.f22ed71d0d.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.bbcac802a2.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.1820e5b29e.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.d5110c2e6a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.0cb5b4d90b.js" onerror="ftrMiss()"></script>

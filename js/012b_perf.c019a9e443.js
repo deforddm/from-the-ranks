@@ -47,6 +47,23 @@ const PERF = (() => {
     const nx = TIERS[P.tier + 1]; // the next step: the first changes the grain at any density; the others only where the screen is sharper than their cap
     if (m > 25 && nx && (P.tier === 0 || (window.devicePixelRatio || 1) > nx.cap)) { P.trial = {from:P.tier, m0:m}; P.tier++; apply(); }
   };
+  /* v13.96.1: the bookshelf title (David, Dec 4, 2026: "Grain on slow phones"). The same test, on the title alone: a device that
+     stays under about 40 frames a second there for a few seconds stops the film grain blending and moving on the title, as step 1
+     does on the map and in a fight, and nothing else: no density, no other screen, the title's pictures and their movement as
+     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings. */
+  const T = {low:false, done:false, trial:0, since:0, last:0, gaps:[]};
+  const titleTest = (t, cover) => {
+    const on = view === 'title' && cover === 0 && !document.hidden && !document.body.classList.contains('lowfx');
+    if (!on) { T.since = T.last = 0; T.gaps.length = 0; }
+    else if (!T.done) {
+      if (!T.since) T.since = t;
+      if (t - T.since > 1500) { if (T.last) { const d = t - T.last; if (d > 0 && d < 250) T.gaps.push(d); } T.last = t; } // the title's first moments (its fade, its fonts) are slow by nature
+      if (T.gaps.length >= 90) { const m = med(T.gaps); T.gaps.length = 0;
+        if (T.trial) { if (!(m < T.trial * .9)) T.low = false; T.trial = 0; T.done = true; } // it helped: keep it; it made no difference: back as it was
+        else if (m > 25) { T.low = true; T.trial = m; T.since = t; T.last = 0; } } }
+    document.body.classList.toggle('lowtitle', T.low && view === 'title');
+  };
+  P.title = T;
   /* called once per screen refresh; returns whether this refresh draws */
   P.tick = (t, cover) => {
     const dt = t - lastTick; lastTick = t;
@@ -54,6 +71,7 @@ const PERF = (() => {
     if (ticks.length >= 20 && !(k % 20)) P.skip = Math.max(1, Math.floor(1000 / med(ticks) / 55)); // 120 and 144 Hz: 2; 165: 3; 240: 4; 60 and 90: 1
     const draw = (k++ % P.skip) === 0; if (!draw) return false;
     if (P.refit) refit();
+    titleTest(t, cover);
     // the time between drawn frames, measured only where the game draws the most and nothing is over it
     const live = !P.settled && !P.refit && cover === 0 && !document.hidden && ['explore', 'battle', 'scene', 'intro'].includes(view) && t > quietUntil;
     if (live && wasLive) { const d = t - lastDraw; if (d > 0 && d < 250) drawn.push(d); }

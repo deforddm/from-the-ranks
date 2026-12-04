@@ -1,4 +1,4 @@
-const VERSION = '13.96.0';
+const VERSION = '13.96.1';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -162,6 +162,23 @@ const PERF = (() => {
     const nx = TIERS[P.tier + 1]; // the next step: the first changes the grain at any density; the others only where the screen is sharper than their cap
     if (m > 25 && nx && (P.tier === 0 || (window.devicePixelRatio || 1) > nx.cap)) { P.trial = {from:P.tier, m0:m}; P.tier++; apply(); }
   };
+  /* v13.96.1: the bookshelf title (David, Dec 4, 2026: "Grain on slow phones"). The same test, on the title alone: a device that
+     stays under about 40 frames a second there for a few seconds stops the film grain blending and moving on the title, as step 1
+     does on the map and in a fight, and nothing else: no density, no other screen, the title's pictures and their movement as
+     they were. A change that made no difference is undone and the title is not judged again. Nothing is kept between sittings. */
+  const T = {low:false, done:false, trial:0, since:0, last:0, gaps:[]};
+  const titleTest = (t, cover) => {
+    const on = view === 'title' && cover === 0 && !document.hidden && !document.body.classList.contains('lowfx');
+    if (!on) { T.since = T.last = 0; T.gaps.length = 0; }
+    else if (!T.done) {
+      if (!T.since) T.since = t;
+      if (t - T.since > 1500) { if (T.last) { const d = t - T.last; if (d > 0 && d < 250) T.gaps.push(d); } T.last = t; } // the title's first moments (its fade, its fonts) are slow by nature
+      if (T.gaps.length >= 90) { const m = med(T.gaps); T.gaps.length = 0;
+        if (T.trial) { if (!(m < T.trial * .9)) T.low = false; T.trial = 0; T.done = true; } // it helped: keep it; it made no difference: back as it was
+        else if (m > 25) { T.low = true; T.trial = m; T.since = t; T.last = 0; } } }
+    document.body.classList.toggle('lowtitle', T.low && view === 'title');
+  };
+  P.title = T;
   /* called once per screen refresh; returns whether this refresh draws */
   P.tick = (t, cover) => {
     const dt = t - lastTick; lastTick = t;
@@ -169,6 +186,7 @@ const PERF = (() => {
     if (ticks.length >= 20 && !(k % 20)) P.skip = Math.max(1, Math.floor(1000 / med(ticks) / 55)); // 120 and 144 Hz: 2; 165: 3; 240: 4; 60 and 90: 1
     const draw = (k++ % P.skip) === 0; if (!draw) return false;
     if (P.refit) refit();
+    titleTest(t, cover);
     // the time between drawn frames, measured only where the game draws the most and nothing is over it
     const live = !P.settled && !P.refit && cover === 0 && !document.hidden && ['explore', 'battle', 'scene', 'intro'].includes(view) && t > quietUntil;
     if (live && wasLive) { const d = t - lastDraw; if (d > 0 && d < 250) drawn.push(d); }
@@ -10364,6 +10382,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.96.1', ['On a phone or computer that can\'t keep up with the bookshelf title (under about 40 frames a second there for a few seconds), the film grain over the title stops moving and blending into the picture, as it already does on the map and in fights on such a device. The title\'s pictures and the way they move are as before, and nothing changes on a device that keeps up. Your saves are untouched.'], 'm'],
   ['13.96.0', ['Updates download only what changed. The game used to come as one large file, about 5 MB, and every new version downloaded all of it again, even for a change to one chapter. It now comes as about 280 small files, one for each part of the game, and a new version downloads only the parts that changed; the rest is kept from before. The first update after this one is the first that saves anything, since this one is new from top to bottom. Nothing in the game is changed, and your save is untouched.'], 'm'],
   ['13.95.1', ['The bookshelf title reads cleanly on a big screen and with larger text. The second line of the Continue button was cut in half there, and the card that names a book under the pointer could sit on top of the buttons. The buttons now grow with their words, and the card moves under the shelf when there is no room above the book. A book is now picked only by a click or a tap: pointing at one shows its name without changing the choice, so sliding across the shelf no longer jumps from book to book. Your saves are untouched.'], 'm'],
   ['13.95.0', ['A new title screen: a bookshelf. The ten books stand on a worn plank under a lantern, between a Claw\'s knife and a helm. Point at a book, or tap it, and its picture, title and story come up above the shelf, with the way in: carry on as the sergeant you played there last, or start a new one. A book holds a tassel for each sergeant you have saved in it, and the book you played last is the one chosen when the game opens. A book\'s own page, with all its sergeants, its name and its difficulty, is a tap further, as before. Your saves are untouched.']],
