@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.87.0'; // story scenes draw lighter: Moon's Spawn and the swinging paper lanterns copied from kept pictures
+const CACHE = 'ftr-v13.88.0'; // people draw lighter: Book One's figures and the squad copied from kept pictures
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page (since v13.84.0 a small one). Precached once; './' and every navigation are answered from it.
 const CODE = './game.js'; // the game itself (about 18 MB, 5 MB as sent). The page asks for game.js?v=…; the match below ignores the ?v=.

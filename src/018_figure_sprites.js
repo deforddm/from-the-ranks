@@ -3,6 +3,7 @@
 function drawFigure(ctx, kind, cx, cy, s, t, o = {}){
   if (kind === 'sgt' && (BOOK === 'dg' || BOOK === 'hoc' || (BOOK === 'bh' && typeof b6SgtLook === 'function' && b6SgtLook()) || (BOOK === 'rg' && typeof b7SgtLook === 'function' && b7SgtLook() === 'dg') || (BOOK === 'dod' && typeof b9SgtLook === 'function' && b9SgtLook() === 'dg') || (BOOK === 'tcg' && typeof b10SgtLook === 'function' && b10SgtLook() === 'dg')) && FIGX.sgt_dg) kind = 'sgt_dg'; if (kind === 'sgt' && (BOOK === 'mt' || (BOOK === 'rg' && typeof b7SgtLook === 'function' && b7SgtLook() === 'mt') || (BOOK === 'dod' && typeof b9SgtLook === 'function' && b9SgtLook() === 'mt') || (BOOK === 'tcg' && typeof b10SgtLook === 'function' && b10SgtLook() === 'mt')) && FIGX.sgt_mt) kind = 'sgt_mt'; // Book Two has its own sergeant (55b); Book Four is the same sergeant (70); Book Five's is Letherii (80d)
   const dir = o.dir || 1, bob = o.still ? 0 : Math.sin(t/420 + (o.phase||0)) * .6 * s;
+  if (figKept(ctx, kind, cx, cy, s, dir, bob, t, o)) return;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(dir * s, s); ctx.translate(0, bob);
   ctx.globalAlpha = o.alpha ?? 1;
   const A = ctx.globalAlpha;
@@ -203,4 +204,41 @@ function drawFigure(ctx, kind, cx, cy, s, t, o = {}){
 }
 /* figures added by later books: FIGX[kind](ctx, helpers, t, o), drawn in the same ~32px frame, already translated, scaled and bobbing */
 const FIGX = {};
+/* v13.88.0: a Book One figure (FIG1, 018b) is the same picture every frame: only where it stands and its bob move it (fig1Man reads no clock and no
+   game state, and a figure is drawn the same whatever the canvas was set to before). So, at full opacity and plain blending, it is drawn once
+   into a kept picture for its look, the way it faces, its size on the screen and the half screen pixel it stands on, cut to what it covers,
+   and copied on from then. A street of revellers or a fight's squad costs a few copies a frame, not hundreds of shapes. Not kept: a figure
+   whose look moves with the clock (its spec reads t), one fading in or out, any blending, shadow, filter or dashes, and a canvas turned or
+   stretched. A picture is made the second time its key comes round, at most two new ones a frame, up to 2.5 million kept pixels, the
+   least used let go first. The squad's own pictures in the switch (FIGSW) are kept the same way, drawn through drawFigure itself. */
+const FIGK = new Map(), FIGSEEN = new Map(), FIGJ = new Map(); let FIGPX = 0, FIGT = -1, FIGNEW = 0;
+const FIGSW = new Set(['sgt', 'brisk', 'kettle', 'ohl', 'ellis']), FIGDRAW = drawFigure; let FIGRAW = false; // the squad's own cases in the switch above that read no clock, no o and no game state (Tuft's eyes and wisps move, so she is drawn as before); FIGDRAW: this drawFigure, before later books wrap it (88b and on)
+function figKept(ctx, kind, cx, cy, s, dir, bob, t, o){
+  if (FIGRAW) return false;
+  const f = typeof FIG1 !== 'undefined' && FIG1[kind], sw = !f && FIGSW.has(kind); if (!(f && f.spec) && !sw || (typeof window !== 'undefined' && window.FTR_OLDFIGS) || (o.alpha ?? 1) !== 1 || !ctx.getTransform) return false;
+  if (ctx.globalCompositeOperation !== 'source-over' || ctx.shadowBlur || ctx.shadowOffsetX || ctx.shadowOffsetY || (ctx.filter && ctx.filter !== 'none') || (ctx.getLineDash && ctx.getLineDash().length)) return false;
+  const m = ctx.getTransform(), a = m.a; if (m.b || m.c || !(a > 0) || Math.abs(m.d - a) > a*1e-9 || !(s > 0)) return false;
+  let spec = sw ? null : f.spec, sj;
+  if (sw) sj = ctx.lineCap + ctx.lineJoin + ctx.miterLimit; // the switch's strokes take the canvas's caps and joins
+  else if (typeof spec === 'function') { let used = false; const tp = {valueOf(){ used = true; return 0; }, toString(){ used = true; return '0'; }}; spec = spec(tp, o); if (used || !spec) return false; sj = JSON.stringify(spec); }
+  else { sj = FIGJ.get(kind); if (sj == null) { sj = JSON.stringify(spec); FIGJ.set(kind, sj); } }
+  const k2 = a*s, X = Math.round((a*cx + m.e)*2)/2, Y = Math.round((a*(cy + s*bob) + m.f)*2)/2; if (!isFinite(X + Y) || k2 > 12) return false;
+  const ix = Math.floor(X), iy = Math.floor(Y), qx = X - ix, qy = Y - iy, key = kind + '|' + dir + '|' + k2 + '|' + (o.air ? 1 : 0) + '|' + qx + '|' + qy + '|' + sj;
+  let k = FIGK.get(key);
+  if (!k) { const n = FIGSEEN.get(key); if (!n) { if (FIGSEEN.size > 600) FIGSEEN.clear(); FIGSEEN.set(key, 1); return false; }
+    if (t !== FIGT) { FIGT = t; FIGNEW = 0; } if (FIGNEW >= 2) return false; FIGNEW++; FIGSEEN.delete(key);
+    const U = 48, OX = Math.ceil(U*Math.abs(dir)*k2), OY = Math.ceil(U*k2), c = document.createElement('canvas'); c.width = 2*OX; c.height = 2*OY; const cc = c.getContext('2d'); if (!cc) return false;
+    if (sw) { cc.lineCap = ctx.lineCap; cc.lineJoin = ctx.lineJoin; cc.miterLimit = ctx.miterLimit; FIGRAW = true; try { FIGDRAW(cc, kind, OX + qx, OY + qy, k2, 0, {dir, still: true, air: o.air}); } finally { FIGRAW = false; } }
+    else { cc.setTransform(dir*k2, 0, 0, k2, OX + qx, OY + qy); if (!o.air) ell(cc, 0, 13, 9, 3, 'rgba(0,0,0,.5)'); fig1Man(cc, 0, spec); }
+    const W = c.width, H = c.height, u = new Uint32Array(cc.getImageData(0, 0, W, H).data.buffer); let x0 = W, y0 = H, x1 = -1, y1 = -1; // the alpha byte is the top one (little-endian, as every phone)
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (u[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    k = document.createElement('canvas'); if (x1 < 0) { k.width = k.height = 1; k.ox = k.oy = 0; k.none = true; }
+    else if (!x0 || !y0 || x1 === W - 1 || y1 === H - 1) { k.width = k.height = 1; k.direct = true; } // bigger than the frame it was drawn in: drawn as before
+    else { k.width = x1 - x0 + 1; k.height = y1 - y0 + 1; const kc = k.getContext('2d'); if (!kc) return false; kc.drawImage(c, -x0, -y0); k.ox = x0 - OX; k.oy = y0 - OY; }
+    c.width = c.height = 0; FIGK.set(key, k); FIGPX += k.width*k.height;
+    while (FIGPX > 2.5e6 && FIGK.size > 1) { const [ok, ov] = FIGK.entries().next().value; FIGK.delete(ok); FIGPX -= ov.width*ov.height; } }
+  else { FIGK.delete(key); FIGK.set(key, k); }
+  if (k.direct) return false;
+  if (!k.none) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(k, ix + k.ox, iy + k.oy); ctx.restore(); }
+  return true; }
 

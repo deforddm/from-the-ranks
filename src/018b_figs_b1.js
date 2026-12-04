@@ -79,7 +79,7 @@ function fig1Man(ctx, t, s){
   arm(1, s.fr === undefined ? {} : s.fr);
   if (s.sc) ctx.restore();
 }
-{ const M = (kind, spec) => { FIG1[kind] = (ctx, t, o) => fig1Man(ctx, t, typeof spec === 'function' ? spec(t, o) : spec); };
+{ const M = (kind, spec) => { FIG1[kind] = (ctx, t, o) => fig1Man(ctx, t, typeof spec === 'function' ? spec(t, o) : spec); FIG1[kind].spec = spec; }; // .spec: for figKept (018)
   const HOT = 'rgba(255,150,120,.75)';
   /* the Host's own gone bad */
   M('deserter', {top:['#6a5238', '#33251a'], patch:'#7a2a22', belt:'#2a1c12', sk:'#a58268', helm:['cap', '#56524a'], beard:'#3a2a1e', fr:{pose:'fwd', item:['sword', '#b4aea0']}, bk:{pose:'low'}, long:true});
