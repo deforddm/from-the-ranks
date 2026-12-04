@@ -1,4 +1,4 @@
-const VERSION = '13.99.3';
+const VERSION = '13.99.4';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -26374,7 +26374,10 @@ function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
   const lc = light.split(',').map(v => +v); if (lc.length !== 3 || lc.some(v => !(v >= 0 && v <= 255)) || !(lit >= 0 && lit <= 1) || !(dk >= 0 && dk <= 1)) return null;
   /* every light patch is the one colour and every dark one black, so the layer is that colour at some strength (Q) over a cover (A):
      two numbers a spot, not four */
-  const W = (x1 - x0 + 2) * s, H = (y1 - y0 + 2) * s, u = T / s, ox = (x0 - 1) * T, oy = (y0 - 1) * T, Q = new Float32Array(W * H), A = new Float32Array(W * H);
+  /* v13.99.4: the two kept side by side (QA: strength, then cover, for each spot), each column's x worked out once, and the light and the dark
+     patches each given their own inner loop: about an eighth less work, every number the same */
+  const W = (x1 - x0 + 2) * s, H = (y1 - y0 + 2) * s, u = T / s, ox = (x0 - 1) * T, oy = (y0 - 1) * T, QA = new Float32Array(W * H * 2);
+  const X = new Float64Array(W); for (let i = 0; i < W; i++) X[i] = ox + (i + .5) * u;
   for (let gy = y0 - 4; gy < y1 + 4; gy++) for (let gx = x0 - 4; gx < x1 + 4; gx++) { // the same order every tile drew them in: by row, then along it
     const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz, l = hash(gx,gy,94) > .55, a0 = l ? lit : dk;
     if (!(r > 0) || !(a0 > 0)) continue;
@@ -26382,12 +26385,14 @@ function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
     const i0 = Math.max(0, Math.ceil((ax - ox) / u - .5)), i1 = Math.min(W - 1, Math.ceil((bx - ox) / u - .5) - 1), j0 = Math.max(0, Math.ceil((ay - oy) / u - .5)), j1 = Math.min(H - 1, Math.ceil((by - oy) / u - .5) - 1);
     const r2 = r * r, k0 = a0 / r;
     for (let j = j0; j <= j1; j++) { const dy = oy + (j + .5) * u - cy, w2 = r2 - dy * dy; if (w2 <= 0) continue;
-      const w = Math.sqrt(w2), dy2 = dy * dy, s0 = Math.max(i0, Math.ceil((cx - w - ox) / u - .5)), s1 = Math.min(i1, Math.ceil((cx + w - ox) / u - .5) - 1);
-      for (let i = s0, o = j * W + s0; i <= s1; i++, o++) { const dx = ox + (i + .5) * u - cx, d2 = dx * dx + dy2; if (d2 >= r2) continue;
-        const a = a0 - k0 * Math.sqrt(d2), q = 1 - a; Q[o] = l ? a + Q[o] * q : Q[o] * q; A[o] = a + A[o] * q; } } }
+      const w = Math.sqrt(w2), dy2 = dy * dy, s0 = Math.max(i0, Math.ceil((cx - w - ox) / u - .5)), s1 = Math.min(i1, Math.ceil((cx + w - ox) / u - .5) - 1), base = j * W;
+      if (l) { for (let i = s0; i <= s1; i++) { const dx = X[i] - cx, d2 = dx * dx + dy2; if (d2 >= r2) continue;
+        const o = (base + i) << 1, a = a0 - k0 * Math.sqrt(d2), q = 1 - a; QA[o] = a + QA[o] * q; QA[o + 1] = a + QA[o + 1] * q; } }
+      else { for (let i = s0; i <= s1; i++) { const dx = X[i] - cx, d2 = dx * dx + dy2; if (d2 >= r2) continue;
+        const o = (base + i) << 1, a = a0 - k0 * Math.sqrt(d2), q = 1 - a; QA[o] = QA[o] * q; QA[o + 1] = a + QA[o + 1] * q; } } } }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (!g || !g.createImageData) return null;
   const img = g.createImageData(W, H), D = img.data;
-  for (let o = 0, p = 0; o < A.length; o++, p += 4) { const al = A[o]; if (!(al > 0)) continue; const f = Q[o] / al; D[p] = lc[0] * f + .5; D[p + 1] = lc[1] * f + .5; D[p + 2] = lc[2] * f + .5; D[p + 3] = al * 255 + .5; }
+  for (let o = 0, p = 0; o < QA.length; o += 2, p += 4) { const al = QA[o + 1]; if (!(al > 0)) continue; const f = QA[o] / al; D[p] = lc[0] * f + .5; D[p + 1] = lc[1] * f + .5; D[p + 2] = lc[2] * f + .5; D[p + 3] = al * 255 + .5; }
   g.putImageData(img, 0, 0); return c;
 }
 function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
