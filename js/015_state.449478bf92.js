@@ -57,7 +57,7 @@ function setBook(b){
 }
 const inBook = b => (S ? S.book || 'gotm' : BOOK) === b;
 /* difficulty, per sergeant: Story (gentler foes, easier checks), Soldier (as written), Bridgeburner (harder). Changeable any time. */
-const DIFFS = {story:{name:'Story', hp:.75, dmg:.7, atk:-1, dc:-2, blurb:'Softer fights, easier checks, enemies without tricks, and the gods always answer. For the story.'},
+const DIFFS = {story:{name:'Story', hp:.75, dmg:.7, atk:-1, dc:-2, blurb:'Softer fights, easier checks, enemies without tricks, and the gods always answer. For the story. Settings can skip the fights altogether.'},
   soldier:{name:'Soldier', hp:1, dmg:1, atk:0, dc:0, blurb:'The book as written. Enemies have their tricks; each god answers once a chapter.'},
   bridgeburner:{name:'Bridgeburner', hp:1.25, dmg:1.2, atk:1, dc:1, carry:true, blurb:'Tougher foes that hit harder, less forgiving checks, and wounds that carry from fight to fight until the squad rests.'}};
 const DIFF = () => DIFFS[(S && S.diff) || 'soldier'] || DIFFS.soldier;

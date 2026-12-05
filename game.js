@@ -1,4 +1,4 @@
-const VERSION = '13.99.7';
+const VERSION = '13.100.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1471,7 +1471,7 @@ function setBook(b){
 }
 const inBook = b => (S ? S.book || 'gotm' : BOOK) === b;
 /* difficulty, per sergeant: Story (gentler foes, easier checks), Soldier (as written), Bridgeburner (harder). Changeable any time. */
-const DIFFS = {story:{name:'Story', hp:.75, dmg:.7, atk:-1, dc:-2, blurb:'Softer fights, easier checks, enemies without tricks, and the gods always answer. For the story.'},
+const DIFFS = {story:{name:'Story', hp:.75, dmg:.7, atk:-1, dc:-2, blurb:'Softer fights, easier checks, enemies without tricks, and the gods always answer. For the story. Settings can skip the fights altogether.'},
   soldier:{name:'Soldier', hp:1, dmg:1, atk:0, dc:0, blurb:'The book as written. Enemies have their tricks; each god answers once a chapter.'},
   bridgeburner:{name:'Bridgeburner', hp:1.25, dmg:1.2, atk:1, dc:1, carry:true, blurb:'Tougher foes that hit harder, less forgiving checks, and wounds that carry from fight to fight until the squad rests.'}};
 const DIFF = () => DIFFS[(S && S.diff) || 'soldier'] || DIFFS.soldier;
@@ -10286,6 +10286,7 @@ function openSettings(){
       ${seg('fs', 'Text size', [[.9,'Small'],[1,'Normal'],[1.15,'Large'],[1.3,'Larger']])}
       ${fullOK() ? seg('full', 'Full screen', [[true,'On'],[false,'Off']], 'No browser bars and no taskbar, just the game. <kbd>F</kbd> or the corner button turns it on and off any time; <kbd>Esc</kbd> leaves it. On: every visit goes full screen at your first click.') : ''}
       ${S ? `<div class="opt"><label>Difficulty</label><div class="seg">${Object.entries(DIFFS).map(([k, d]) => `<button class="btn ${(S.diff || 'soldier') === k ? 'on' : ''}" data-sdiff="${k}">${d.name}</button>`).join('')}</div><small>${DIFF().blurb} For Sergeant ${esc(S.name)} only; change it whenever you like.</small></div>` : ''}
+      ${S && DIFF() === DIFFS.story ? `<div class="opt"><label>Fights</label><div class="seg"><button class="btn ${S.skipFights ? '' : 'on'}" data-sskip="0">Play them</button><button class="btn ${S.skipFights ? 'on' : ''}" data-sskip="1">Skip them</button></div><small>Skip them: every fight ends as it begins, as a win, with its experience, its spoils and the story after it as written. Nobody falls. Story only.</small></div>` : ''}
       ${seg('dice', 'Roll numbers', [[true,'On'],[false,'Off']], 'Print every attack and check roll in the log.')}
       ${PAD.on ? `<div class="opt keyhelp"><label>Controller</label><small><b>Stick or D-pad</b> walk; move the target square in a fight; move between buttons elsewhere<br><b>A</b> press, talk, or strike the target square · <b>B</b> back · <b>X</b> end the turn · <b>Y</b> the squad<br><b>LB / RB</b> the choices, or the abilities in a fight · <b>Start</b> settings · <b>View</b> the journal</small></div>` : ''}
       ${FINE() ? `<div class="opt keyhelp"><label>Keyboard</label><small><b>Talking</b> <kbd>1</kbd>–<kbd>9</kbd> pick a choice · <kbd>Space</kbd> takes the only one, or hurries the die<br>
@@ -10301,6 +10302,7 @@ function openSettings(){
     </div></div>`;
   ['master','music','sfx','amb'].forEach(k => { const el = $('#s_' + k); el.oninput = () => { SET[k] = +el.value; $('#v_' + k).textContent = Math.round(SET[k]*100) + '%'; saveSet(); }; el.onchange = () => AUDIO.play(k === 'music' ? 'heal' : 'click'); });
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; SET[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; saveSet(); AUDIO.play('click'); if (k === 'full') { fullTried = true; toggleFull(SET.full); } openSettings(); if (k === 'art' && view === 'title') { showTitle(); openSettings(); } if (view === 'explore' && (k === 'map' || k === 'fs')) { fitCanvas(ACOLS(), AROWS()); mapBtn(); } });
+  m.querySelectorAll('[data-sskip]').forEach(b => b.onclick = () => { AUDIO.play('click'); S.skipFights = b.dataset.sskip === '1'; save(); openSettings(); }); // v13.100.0 (989h)
   m.querySelectorAll('[data-sdiff]').forEach(b => b.onclick = () => { AUDIO.play('click'); S.diff = b.dataset.sdiff; save(); openSettings(); });
   if ($('#sInst')) $('#sInst').onclick = async () => { AUDIO.play('click'); const ok = await runInstall(); const b = $('#sInst'); if (b) { b.disabled = true; b.textContent = ok ? 'Installed' : 'Maybe later'; } };
   if ($('#sReset')) $('#sReset').onclick = () => { const b = $('#sReset'); AUDIO.play('click');
@@ -10515,6 +10517,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.100.0', ['Story can now skip the fights. Under Settings, Difficulty, pick Story and then Fights: Skip them. Every fight then ends as it begins, as a win: the squad gets its experience and spoils, nobody falls, and the story goes on exactly as written, the scenes after each fight included. It belongs to the one sergeant, and only while on Story; Play them, or another difficulty, brings the fights back.']],
   ['13.99.7', ['Two fixes to the title. With Motion set to Reduced, the glow under the lantern now holds still with everything else. And while your saves have not been backed up, the title says so again in a line under its buttons, with the reason: clearing the browser\'s data erases every save on this device, and a backup file does not. Your saves are untouched.'], 'm'],
   ['13.99.6', ['The bookshelf title gives its words more room. Each book\'s story under its name, the second line of the Continue button and the line naming your other sergeants in that book now show in full instead of stopping short with dots, on a phone as on a big screen. The other sergeants\' line has a row of its own under the buttons, and nothing moves as you pick from one book to the next. Your saves are untouched.'], 'm'],
   ['13.99.5', ['Fixed: at the end of Stones on the Water in Book Eight, with neither Brannoc nor Vasso along, a line of the game\'s own code could show where the bells along the shore should be. It now reads as it should. Your saves are untouched.'], 'm'],
@@ -125317,6 +125320,27 @@ function townArt(ctx, map, cols, rows, T, dark, style){
 { const _prerender = prerender; prerender = function(map, cols, rows, dark, tunnel, style, battle){ _prerender(map, cols, rows, dark, tunnel, style, battle);
     try { const {bctx, T} = G; if (!bctx || !townArtOn(style)) return; townArt(bctx, map, cols, rows, T, dark, style); } catch (e) { console.warn('town art', e); } };
   prerender.base = _prerender.base || _prerender; }
+
+/* ============ v13.100.0: Story can skip the fights (David, Dec 4, 2026: "add an option in story mode to bypass combat but maintain storyline") ============
+   S.skipFights, per sergeant, set in Settings under Difficulty, and only while the difficulty is Story (switching to Soldier or Bridgeburner
+   plays the fights again; switching back to Story skips them again). A skipped fight opens as usual, so every book's own start-of-fight code
+   runs, then ends at once through endBeat(true): the same road as a clean win, so the experience, the salve, the flags each book's win() sets,
+   a second ground's "Push on" and the scene after it are all as written. Nobody in the squad falls, so a mortal fight costs no one, and a fight
+   the books count rounds for reads as a middling one (its objective's rounds, else 5). Loaded after every other startBattle wrapper (989h). */
+const skipFightsOn = () => !!(S && S.skipFights && DIFF() === DIFFS.story);
+function skipFight(){
+  const ob = B.def.objective;
+  B.over = true; B.busy = true; B.skipped = true; B.mode = null; B.aim = null;
+  B.units.forEach(u => { if (u.side === 'e') u.hp = 0; });
+  B.round = ob && ob.rounds ? ob.rounds : 5;
+  tally('skipped');
+  blog(`<em>The squad sees this one through. The fights are skipped on Story; Settings brings them back.</em>`);
+  updBattleUI();
+  later(() => endBeat(true), pace(700));
+}
+{ const _sb = startBattle; startBattle = function(id){ const r = _sb.apply(this, arguments);
+    try { if (skipFightsOn() && B && B.id === id && !B.over && S.scene === 'battle') skipFight(); } catch(e) { console.warn('skipFight', e); }
+    return r; }; }
 
 /* ============ resume & boot ============ */
 function resume(){
