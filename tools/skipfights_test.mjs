@@ -3,6 +3,8 @@
 //   - with it on, every fight in every book (a second ground included) ends as a win: the talk after it opens, the
 //     experience is paid, nobody in the squad is down, and no page error;
 //   - with it on but the difficulty Soldier, a fight is played as usual (not over at the start).
+//   - v13.101.0: a Story sergeant who has never chosen is asked at the first fight (held until answered); Fight them plays it,
+//     Skip the fights skips it; either answer is kept and not asked again; Soldier is never asked.
 // Usage: node tools/skipfights_test.mjs   (exit 1 on a failure)
 import { server, browser, openGame } from './page.mjs';
 const srv = await server(); const br = await browser();
@@ -53,6 +55,26 @@ for (const id of ids) {
 ok(done > 100, `${done} fights started with the fights skipped`);
 ok(!bad.length, `every one ends as a win, nobody down${bad.length ? ': ' + bad.slice(0, 8).join('\n   ') : ''}`);
 
+const ask = await page.evaluate(async () => {
+  const wait = (f, ms = 8000) => new Promise(res => { const t0 = Date.now(); const k = () => { let v; try { v = f(); } catch (e) {} if (v || Date.now() - t0 > ms) return res(v); setTimeout(k, 25); }; k(); });
+  const id = Object.keys(BATTLES).find(k => !/^b\d+_/.test(k) && !BATTLES[k].stage2 && !BATTLES[k].objective), out = {};
+  const fresh = () => { S = newState('Ask'); S.diff = 'story'; S.chapter = 1; S.scene = 'explore'; delete S.skipFights; save(); $('#sheet').hidden = true; };
+  fresh(); startBattle(id);
+  out.asked = !$('#sheet').hidden && !!$('#skFight') && !!$('#skSkip') && B.over === true;
+  await new Promise(r => setTimeout(r, 900)); out.held = B.turn === 0;
+  $('#skFight').click(); out.fightKept = S.skipFights === false;
+  await wait(() => B && B.turn > 0); out.played = !!B && B.turn > 0 && !B.over;
+  B = null; fresh(); startBattle(id); $('#skSkip').click(); out.skipKept = S.skipFights === true;
+  await wait(() => S.scene !== 'battle'); out.skipped = S.scene !== 'battle';
+  S.skipFights = false; S.scene = 'explore'; save(); $('#sheet').hidden = true; startBattle(id); out.notAgain = $('#sheet').hidden && !B.over;
+  B = null; S = newState('Sol2'); S.diff = 'soldier'; S.chapter = 1; save(); $('#sheet').hidden = true; startBattle(id); out.soldierNoAsk = $('#sheet').hidden && !B.over;
+  B = null; return out; });
+ok(ask.asked, 'Story, never chosen: the first fight asks, Fight them / Skip the fights, the fight held');
+ok(ask.held, 'the fight waits while the question is open');
+ok(ask.fightKept && ask.played, 'Fight them: kept on the save, the fight plays');
+ok(ask.skipKept && ask.skipped, 'Skip the fights: kept on the save, the fight is skipped');
+ok(ask.notAgain, 'once answered, a later fight does not ask');
+ok(ask.soldierNoAsk, 'Soldier is never asked');
 const sol = await page.evaluate(() => { S = newState('Skip'); S.diff = 'soldier'; S.skipFights = true; S.chapter = 1; save();
   const id = Object.keys(BATTLES).find(k => !/^b\d+_/.test(k)); startBattle(id); const o = B.over; return { id, o }; });
 ok(!sol.o, `on Soldier the fight is played (${sol.id})`);

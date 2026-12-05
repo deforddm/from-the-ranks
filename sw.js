@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.100.0'; // Story can skip the fights (Settings, under Difficulty)
+const CACHE = 'ftr-v13.101.0'; // Story asks at the first fight whether to skip the fights
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

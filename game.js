@@ -1,4 +1,4 @@
-const VERSION = '13.100.0';
+const VERSION = '13.101.0';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10517,6 +10517,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.0', ['On Story, the game now asks at your first fight whether you want to fight or skip the fights, and remembers the answer. Settings, under Difficulty, still changes it.']],
   ['13.100.0', ['Story can now skip the fights. Under Settings, Difficulty, pick Story and then Fights: Skip them. Every fight then ends as it begins, as a win: the squad gets its experience and spoils, nobody falls, and the story goes on exactly as written, the scenes after each fight included. It belongs to the one sergeant, and only while on Story; Play them, or another difficulty, brings the fights back.']],
   ['13.99.7', ['Two fixes to the title. With Motion set to Reduced, the glow under the lantern now holds still with everything else. And while your saves have not been backed up, the title says so again in a line under its buttons, with the reason: clearing the browser\'s data erases every save on this device, and a backup file does not. Your saves are untouched.'], 'm'],
   ['13.99.6', ['The bookshelf title gives its words more room. Each book\'s story under its name, the second line of the Continue button and the line naming your other sergeants in that book now show in full instead of stopping short with dots, on a phone as on a big screen. The other sergeants\' line has a row of its own under the buttons, and nothing moves as you pick from one book to the next. Your saves are untouched.'], 'm'],
@@ -125338,8 +125339,24 @@ function skipFight(){
   updBattleUI();
   later(() => endBeat(true), pace(700));
 }
-{ const _sb = startBattle; startBattle = function(id){ const r = _sb.apply(this, arguments);
-    try { if (skipFightsOn() && B && B.id === id && !B.over && S.scene === 'battle') skipFight(); } catch(e) { console.warn('skipFight', e); }
+/* v13.101.0 (David, Dec 4, 2026: "Make the choice to skip battle available the first time you come to combat in story mode"): a Story sergeant
+   who has never chosen (S.skipFights undefined) is asked at the first fight, over its board, with the fight held (B.over) until they answer.
+   Either answer is kept on the save and the question never comes again; Settings still changes it. A second ground never asks. */
+function skipAsk(){
+  B.over = true; B.busy = true; B.asking = true; updBattleUI();
+  const sh = $('#sheet'); sh.hidden = false;
+  sh.innerHTML = `<div class="sp">Before the first fight</div><div class="txt">${fmt('You are playing on Story. Fights can be skipped: each one ends as it begins, as a win, with its experience, its spoils and the story after it as written, and nobody falls.\n\nYou can change this later in Settings, under Difficulty.')}</div>
+    <div class="choices"><button class="choice" id="skFight">Fight them</button><button class="choice" id="skSkip">Skip the fights</button></div>`;
+  sh.scrollTop = 0; toTop();
+  const pick = skip => { if (!B || !B.asking) return; AUDIO.play('click'); S.skipFights = skip; save(); sh.hidden = true; sh.innerHTML = ''; B.asking = false;
+    if (skip) return skipFight();
+    B.over = false; const b0 = B; setTimeout(() => { if (B === b0 && !B.over && B.turn === 0 && B.idx === -1) nextTurn(); }, 600); }; // the fight's own first turn may have come and gone while it waited
+  $('#skFight').onclick = () => pick(false); $('#skSkip').onclick = () => pick(true);
+}
+{ const _sb = startBattle; startBattle = function(id, opt){ const r = _sb.apply(this, arguments);
+    try { if (B && B.id === id && !B.over && S.scene === 'battle') {
+      if (skipFightsOn()) skipFight();
+      else if (S.skipFights === undefined && DIFF() === DIFFS.story && !(opt && opt.stage === 2)) skipAsk(); } } catch(e) { console.warn('skipFight', e); }
     return r; }; }
 
 /* ============ resume & boot ============ */

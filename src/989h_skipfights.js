@@ -15,6 +15,22 @@ function skipFight(){
   updBattleUI();
   later(() => endBeat(true), pace(700));
 }
-{ const _sb = startBattle; startBattle = function(id){ const r = _sb.apply(this, arguments);
-    try { if (skipFightsOn() && B && B.id === id && !B.over && S.scene === 'battle') skipFight(); } catch(e) { console.warn('skipFight', e); }
+/* v13.101.0 (David, Dec 4, 2026: "Make the choice to skip battle available the first time you come to combat in story mode"): a Story sergeant
+   who has never chosen (S.skipFights undefined) is asked at the first fight, over its board, with the fight held (B.over) until they answer.
+   Either answer is kept on the save and the question never comes again; Settings still changes it. A second ground never asks. */
+function skipAsk(){
+  B.over = true; B.busy = true; B.asking = true; updBattleUI();
+  const sh = $('#sheet'); sh.hidden = false;
+  sh.innerHTML = `<div class="sp">Before the first fight</div><div class="txt">${fmt('You are playing on Story. Fights can be skipped: each one ends as it begins, as a win, with its experience, its spoils and the story after it as written, and nobody falls.\n\nYou can change this later in Settings, under Difficulty.')}</div>
+    <div class="choices"><button class="choice" id="skFight">Fight them</button><button class="choice" id="skSkip">Skip the fights</button></div>`;
+  sh.scrollTop = 0; toTop();
+  const pick = skip => { if (!B || !B.asking) return; AUDIO.play('click'); S.skipFights = skip; save(); sh.hidden = true; sh.innerHTML = ''; B.asking = false;
+    if (skip) return skipFight();
+    B.over = false; const b0 = B; setTimeout(() => { if (B === b0 && !B.over && B.turn === 0 && B.idx === -1) nextTurn(); }, 600); }; // the fight's own first turn may have come and gone while it waited
+  $('#skFight').onclick = () => pick(false); $('#skSkip').onclick = () => pick(true);
+}
+{ const _sb = startBattle; startBattle = function(id, opt){ const r = _sb.apply(this, arguments);
+    try { if (B && B.id === id && !B.over && S.scene === 'battle') {
+      if (skipFightsOn()) skipFight();
+      else if (S.skipFights === undefined && DIFF() === DIFFS.story && !(opt && opt.stage === 2)) skipAsk(); } } catch(e) { console.warn('skipFight', e); }
     return r; }; }
