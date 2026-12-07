@@ -1,4 +1,4 @@
-const VERSION = '13.101.17';
+const VERSION = '13.101.18';
 
 
 
@@ -1157,18 +1157,18 @@ const VERB = {sgt:'cuts at',brisk:'drives her spear at',kettle:'looses a quarrel
 const FOES = {
   deserter:{name:'Deserter',sig:'D',hp:11,ac:12,atk:3,dmg:[1,6,1],rng:1,mv:4,init:1,verb:'hacks at'},
   xbow:{name:'Deserter crossbow',sig:'X',hp:8,ac:11,atk:3,dmg:[1,8,0],rng:5,mv:3,init:2,verb:'shoots at'},
-  stone:{name:'The Stonebound',sig:'Ω',hp:48,ac:14,atk:5,dmg:[2,6,2],rng:1,mv:3,init:0,boss:true,verb:'hammers'},
+  stone:{name:'The Stonebound',sig:'\u03A9',hp:48,ac:14,atk:5,dmg:[2,6,2],rng:1,mv:3,init:0,boss:true,verb:'hammers'},
   shade:{name:'Shade',sig:'s',hp:7,ac:13,atk:3,dmg:[1,6,0],rng:1,mv:5,init:3,verb:'claws at'},
 };
 const CARDS = {
   oponn:{name:'Oponn, the Twins',house:'Unaligned',hue:'#e8c073',txt:`The jesters of chance, back to back. "The Lady's pulling," Tuft says. "For now."`,fx:'+1 to your squad\'s attacks, throws and skill checks this chapter.'},
   obelisk:{name:'Obelisk',house:'Unaligned',hue:'#bdb3a3',txt:`A standing stone, unaligned and older than anyone's gods. "Something endures," Tuft says, as if that were good news.`,fx:'+4 maximum health for every squadmate this chapter.'},
-  knight:{name:'Knight of High House Dark',house:'High House Dark',hue:'#7d7fc9',txt:`A tall figure with a black sword, turned away. Tuft puts the card back fast. "He's watching the city. Not us. Probably."`,fx:'Enemies take −1 to hit this chapter.'},
-  assassin:{name:'Assassin of High House Shadow',house:'High House Shadow',hue:'#9a86e0',txt:`A figure half in shadow, rope and knives. Tuft grins for the first time in days.`,fx:'Your squad lands critical hits on 19–20.'},
+  knight:{name:'Knight of High House Dark',house:'High House Dark',hue:'#7d7fc9',txt:`A tall figure with a black sword, turned away. Tuft puts the card back fast. "He's watching the city. Not us. Probably."`,fx:'Enemies take \u22121 to hit this chapter.'},
+  assassin:{name:'Assassin of High House Shadow',house:'High House Shadow',hue:'#9a86e0',txt:`A figure half in shadow, rope and knives. Tuft grins for the first time in days.`,fx:'Your squad lands critical hits on 19\u201320.'},
  
   sceptre:{name:'Sceptre',house:'Unaligned',hue:'#bdb3a3',txt:'A rod of office, tilted, with nobody\'s hand on it.',fx:'None. It refuses her.'},
   orb:{name:'Orb',house:'Unaligned',hue:'#bdb3a3',txt:'A grey sphere hanging in the dark, with a point of light in it that isn\'t the lamp\'s.',fx:'None. It refuses her.'},
-  blank:{name:'The unpainted card',house:'—',hue:'#d8d0c0',txt:'No house. No figure. Gesso and grain, and nothing on it yet.',fx:'None. It isn\'t anyone\'s yet.'},
+  blank:{name:'The unpainted card',house:'\u2014',hue:'#d8d0c0',txt:'No house. No figure. Gesso and grain, and nothing on it yet.',fx:'None. It isn\'t anyone\'s yet.'},
 };
 const LEVELS = [0,100,250,450,700,1000,1400,1900,2230,2560,2890,3220,3550,3880,4210,4540,4870,5200,5530,5860,6190,6520,6850,7180,7510,7840,8170,8500];
 const lvCap = () => (typeof S !== 'undefined' && S && S.book === 'tcg') ? (S.thread === 'l' ? 20 : 28) : (typeof S !== 'undefined' && S && S.book === 'dod') ? (S.thread === 'l' ? 16 : 24) : (typeof S !== 'undefined' && S && S.book === 'tth') ? 21 : (typeof S !== 'undefined' && S && S.book === 'rg') ? (S.thread === 'l' ? 12 : 21) : (typeof S !== 'undefined' && S && S.book === 'bh') ? 18 : (typeof S !== 'undefined' && S && (S.book === 'moi' || S.book === 'hoc')) ? 15 : 8;
@@ -1218,8 +1218,8 @@ const PICKS = {
       kettle:[['longfuse','Crossbow Cradle','A munitions cradle on the heavy crossbow: sharpers, burners, smokers and cussers never scatter, and reach one tile further.'],['quorl','Quorl Signal','Once a fight: a Moranth drop. A sharper from the sky, anywhere within 5, not from the satchel.']],
       tuft:[['shadowstep','Shadow Step','Step through Meanas to any open tile within 4. No free swings. Strain 1.'],['shadowlash','Shadow Lash','Meanas at an enemy within 5 that leaps on to the nearest enemy within 2 of the last one struck, 2 less each leap: three enemies, four from level 7, five from level 14. Never a squadmate. Strain 4.']],
       ohl:[['triage','Field Triage','Mend heals +3 and reaches 4 tiles.'],['argument','Argument with Hood','Once a fight: a downed squadmate within 2 stands up at 6 health. Strain 3.']],
-      ellis:[['quickshot','Quick Shot','Once a fight: two arrows at one target within reach.'],['ghost','Ghost Step','Enemies take −2 to hit Ellis. Six years of not being where the sentry looked.']],
-      vell:[['ropeswing','Rope Swing','Once a turn, without using his action: swing to any open tile within 3 (further as the squad levels). No free swings.'],['snare','Snare','Whatever the hook hauls in is tangled in the line: −2 to hit and −2 armour through its next turn.']] },
+      ellis:[['quickshot','Quick Shot','Once a fight: two arrows at one target within reach.'],['ghost','Ghost Step','Enemies take \u22122 to hit Ellis. Six years of not being where the sentry looked.']],
+      vell:[['ropeswing','Rope Swing','Once a turn, without using his action: swing to any open tile within 3 (further as the squad levels). No free swings.'],['snare','Snare','Whatever the hook hauls in is tangled in the line: \u22122 to hit and \u22122 armour through its next turn.']] },
   vet:[['iron','Iron','+6 health.'],['keen','Keen','+1 to hit.'],['fleet','Fleet','+1 move.'],['nerve','Nerve','+1 initiative, and +1 to every skill check this soldier rolls.'],['stout','Stout','+1 armour.'],['edge','Edge','+1 damage on every blow.'],
  
     ['iron2','Iron II','+6 health again.'],['keen2','Keen II','+1 to hit again.'],['fleet2','Fleet II','+1 move again.'],['nerve2','Nerve II','+1 initiative and +1 to every skill check again.'],['stout2','Stout II','+1 armour again.'],['edge2','Edge II','+1 damage on every blow again.']],
@@ -1346,8 +1346,8 @@ const freeSlot = (id, g) => { const gg = (S && S.gear && S.gear[id]) || {}; retu
  
 function unwear(g){ if (!S) return; [S.gear, S.parked].forEach(G => Object.values(G || {}).forEach(gg => Object.keys(gg || {}).forEach(k => { if (gg[k] === g) delete gg[k]; }))); }
  
-const diceW = d => d ? `${d[0]}d${d[1]}${d[2] > 0 ? '+' + d[2] : d[2] < 0 ? '−' + (-d[2]) : ''}` : '';
-const sgnW = n => (n < 0 ? '−' : '+') + Math.abs(n);
+const diceW = d => d ? `${d[0]}d${d[1]}${d[2] > 0 ? '+' + d[2] : d[2] < 0 ? '\u2212' + (-d[2]) : ''}` : '';
+const sgnW = n => (n < 0 ? '\u2212' : '+') + Math.abs(n);
  
 function baseDmg(id){ const t = TPL[id]; if (!t) return null; const w = S && S.gear && S.gear[id] && S.gear[id].weapon, it = w && ITEMS[w]; return (it && it.dmg) || t.dmg; }
 
@@ -1665,7 +1665,7 @@ function rollAgain(r){
   const tier = nat === 20 ? 'crit' : nat === 1 ? 'fumble' : ok ? (margin >= 5 ? 'clean' : 'ok') : (margin >= -2 && r.near ? 'near' : 'fail');
   return Object.assign({}, r, {crown, r1, r2, nat, tot, margin, ok, tier, pass:ok || tier === 'near'});
 }
-const TIERW = {crit:'a natural 20', clean:'clean', ok:'success', near:'yes, but…', fail:'failure', fumble:'a natural 1'};
+const TIERW = {crit:'a natural 20', clean:'clean', ok:'success', near:'yes, but\u2026', fail:'failure', fumble:'a natural 1'};
  
 
 
@@ -1687,8 +1687,8 @@ function settleRoll(r, c){
   else if (r.tier === 'near') {
     if (c.near && (c.near.fx || c.near.t)) extra(c.near, 'bad');
     else if (r.stat === 'might') { const n = bruiseN(); bruise(r.who, n); note(`Yes, but ${NAME(r.who)} pays for it in skin: ${n} health down at the start of the next fight.`, 'bad'); }
-    else { S.rattled[r.who] = 1; note(`Yes, but it takes it out of ${NAME(r.who)}: rattled, −1 on their next check.`, 'bad'); } }
-  else if (r.tier === 'fumble') { S.rattled[r.who] = 1; note(`A natural 1. ${NAME(r.who)} is rattled: −1 on their next check.`, 'bad'); extra(c.fumble, 'bad'); }
+    else { S.rattled[r.who] = 1; note(`Yes, but it takes it out of ${NAME(r.who)}: rattled, \u22121 on their next check.`, 'bad'); } }
+  else if (r.tier === 'fumble') { S.rattled[r.who] = 1; note(`A natural 1. ${NAME(r.who)} is rattled: \u22121 on their next check.`, 'bad'); extra(c.fumble, 'bad'); }
   if (r.ok && c.trick) earnTrick(c.trick, r.who);
   save();
 }
@@ -1697,8 +1697,8 @@ function settleRoll(r, c){
 function rollDice(r, done, spun){
   const sh = $('#sheet'); const old = $('#dice'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'dice'; el.className = 'dice' + (r.trick ? ' trk' : '');
-  const eds = SET.dice ? [`${r.label.toLowerCase()} ${r.base >= 0 ? '+' : '−'}${Math.abs(r.base)}`, ...r.edges.map(e => `${e[0]} ${e[1] > 0 ? '+' : '−'}${Math.abs(e[1])}`)].join(' · ') : '';
-  el.innerHTML = `<div class="dwho">${esc(NAME(r.who))}${r.help ? `, with ${esc(NAME(r.help))} (+2)` : ''} · ${r.label} ${r.dc}${r.trick ? ` · <span class="dtrk">✦ ${esc(TRICKS[r.trick].name)}</span>` : ''}</div><div class="d20"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="#1a1613" stroke="#c9973f" stroke-width="2"/><polygon points="50,4 92,28 50,40 8,28" fill="rgba(201,151,63,.12)"/><polygon points="50,40 92,28 92,72 50,96 8,72 8,28" fill="none" stroke="rgba(201,151,63,.5)" stroke-width="1"/><line x1="50" y1="40" x2="50" y2="96" stroke="rgba(201,151,63,.5)"/></svg><span class="dn">20</span></div><div class="dres"></div>${eds ? `<div class="deds">${esc(eds)}</div>` : ''}<div class="dact"></div>`;
+  const eds = SET.dice ? [`${r.label.toLowerCase()} ${r.base >= 0 ? '+' : '\u2212'}${Math.abs(r.base)}`, ...r.edges.map(e => `${e[0]} ${e[1] > 0 ? '+' : '\u2212'}${Math.abs(e[1])}`)].join(' · ') : '';
+  el.innerHTML = `<div class="dwho">${esc(NAME(r.who))}${r.help ? `, with ${esc(NAME(r.help))} (+2)` : ''} · ${r.label} ${r.dc}${r.trick ? ` · <span class="dtrk">\u2726 ${esc(TRICKS[r.trick].name)}</span>` : ''}</div><div class="d20"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="#1a1613" stroke="#c9973f" stroke-width="2"/><polygon points="50,4 92,28 50,40 8,28" fill="rgba(201,151,63,.12)"/><polygon points="50,40 92,28 92,72 50,96 8,72 8,28" fill="none" stroke="rgba(201,151,63,.5)" stroke-width="1"/><line x1="50" y1="40" x2="50" y2="96" stroke="rgba(201,151,63,.5)"/></svg><span class="dn">20</span></div><div class="dres"></div>${eds ? `<div class="deds">${esc(eds)}</div>` : ''}<div class="dact"></div>`;
   sh.appendChild(el); el.scrollIntoView({block:'nearest'});
   const n = el.querySelector('.dn'), res = el.querySelector('.dres'), die = el.querySelector('.d20'), act = el.querySelector('.dact');
   const t0 = performance.now(), dur = REDUCE() ? 200 : 950; let fin = false, gone = false;
@@ -1707,12 +1707,12 @@ function rollDice(r, done, spun){
   const settle = () => { if (fin) return; fin = true; n.textContent = r.nat; die.style.transform = '';
     die.classList.add(r.tier === 'crit' ? 'crit' : r.tier === 'fumble' ? 'fumble' : 'set'); el.classList.add(r.pass ? 'ok' : 'bad', 't-' + r.tier);
     const two = r.crown && SET.dice ? ` <span class="dm">(the Crown: ${r.r1} and ${r.r2})</span>` : '';
-    res.innerHTML = `${SET.dice ? `${r.nat} <span class="dm">${r.mod >= 0 ? '+' : '−'} ${Math.abs(r.mod)}</span> = <b>${r.tot}</b>${two} ` : ''}<span class="dv">${TIERW[r.tier]}</span>${r.ok && r.trick ? ` <span class="dtrk">✦ ${esc(NAME(r.who))} learns ${esc(TRICKS[r.trick].name)}</span>` : ''}`;
+    res.innerHTML = `${SET.dice ? `${r.nat} <span class="dm">${r.mod >= 0 ? '+' : '\u2212'} ${Math.abs(r.mod)}</span> = <b>${r.tot}</b>${two} ` : ''}<span class="dv">${TIERW[r.tier]}</span>${r.ok && r.trick ? ` <span class="dtrk">\u2726 ${esc(NAME(r.who))} learns ${esc(TRICKS[r.trick].name)}</span>` : ''}`;
     AUDIO.play('dice', r.pass); if (r.tier === 'crit' && !REDUCE()) { const f = $('#flash'); if (f) { f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } }
     const pull = !spun && (r.tier === 'fail' || r.tier === 'fumble' || r.tier === 'near') && typeof trickLeft === 'function' && trickLeft('pull') > 0;
     if (pull) { act.innerHTML = `<button class="btn pullb" id="dPull">Spin the coin · the Lady's Pull (${trickLeft('pull')} left)</button><button class="btn" id="dStand">Let it stand</button>`;
       $('#dPull').onclick = e => { e.stopPropagation(); spendTrick('pull'); AUDIO.play('coin'); gone = true; el.remove();
-        const r2 = rollAgain(r); S.push = 1; note(`${NAME(trickBy('pull'))} spins the coin. The Lady pulls; the Lord will push back on the next check (−2).`, ''); rollDice(r2, done, true); };
+        const r2 = rollAgain(r); S.push = 1; note(`${NAME(trickBy('pull'))} spins the coin. The Lady pulls; the Lord will push back on the next check (\u22122).`, ''); rollDice(r2, done, true); };
       $('#dStand').onclick = e => { e.stopPropagation(); leave(); };
       el.onclick = leave; return; }
     setTimeout(leave, REDUCE() ? 500 : 2200); };
@@ -1729,22 +1729,22 @@ const smartq = t => { let prev = '';
   return String(t).split(/(<[^>]*>)/).map((x, i) => {
     if (i % 2) { if (SQ_BLOCK.test(x)) prev = ''; return x; }
     if (!x) return x;
-    let y = x.replace(/(^|[\s(\[])"(?=\S)/g, '$1“').replace(/([—–*])"(?=[\w*'‘])/g, '$1“').replace(/"/g, '”');
+    let y = x.replace(/(^|[\s(\[])"(?=\S)/g, '$1\u201C').replace(/([\u2014\u2013*])"(?=[\w*'\u2018])/g, '$1\u201C').replace(/"/g, '\u201D');
     y = y.replace(/'/g, (q, at, str) => { const p = at ? str[at - 1] : prev, n = str[at + 1] || '';
-      if (/[\p{L}\p{N}]/u.test(p)) return '’';
-      if (/\d/.test(n)) return '’';
-      if (/[\p{L}\p{N}]/u.test(n) && !SQ_ELIDE.test(str.slice(at + 1))) return '‘';
-      return /[\p{L}\p{N}]/u.test(n) ? '’' : (p === '' || /[\s(\[—–“]/.test(p)) && /[*‘]/.test(n) ? '‘' : '’'; });
+      if (/[\p{L}\p{N}]/u.test(p)) return '\u2019';
+      if (/\d/.test(n)) return '\u2019';
+      if (/[\p{L}\p{N}]/u.test(n) && !SQ_ELIDE.test(str.slice(at + 1))) return '\u2018';
+      return /[\p{L}\p{N}]/u.test(n) ? '\u2019' : (p === '' || /[\s(\[\u2014\u2013\u201C]/.test(p)) && /[*\u2018]/.test(n) ? '\u2018' : '\u2019'; });
     prev = y.slice(-1); return y; }).join(''); };
  
-const closeDash = p => p.replace(/(\S) —(?: (?=\S)|(?=["”’']|$))/g, '$1—');
+const closeDash = p => p.replace(/(\S) \u2014(?: (?=\S)|(?=["\u201D\u2019']|$))/g, '$1\u2014');
 const fmt = t => t.replace(/\{sgt\}/g, esc(S.name)).replace(/\{who\}/g, () => esc(NAME(ROLL().who && (SQUAD().includes(ROLL().who) || ROLL().who === 'sgt') ? ROLL().who : 'sgt'))).split(/\n\n/).filter(p => p.trim()).map(p => `<p>${smartq(closeDash(p)).replace(/\*(.+?)\*/g,'<em>$1</em>')}</p>`).join('');
 
 
 
 function checkTag(c){
   const id = roller(c.check[0], c.check[2], c), p = oddsOf(c, id), T = c.trick && TRICKS[c.trick] && !(S.tricks && S.tricks[c.trick]) ? TRICKS[c.trick] : null;
-  return `<span class="tagk ${T ? 'trk' : ''}">${T ? '✦ ' : ''}${STATN[c.check[0]]}${SET.dice ? ' ' + dcOf(c) : ''} · ${esc(NAME(id))} ${SET.dice ? p + '%' : oddsWord(p)}</span>`;
+  return `<span class="tagk ${T ? 'trk' : ''}">${T ? '\u2726 ' : ''}${STATN[c.check[0]]}${SET.dice ? ' ' + dcOf(c) : ''} · ${esc(NAME(id))} ${SET.dice ? p + '%' : oddsWord(p)}</span>`;
 }
 let curCh = [];
 
@@ -1832,10 +1832,10 @@ function choose(c){
 function openPicker(c, ids){
   const box = $('#sheet').querySelector('.choices'); if (!box) return rollFor(c, ids[0]);
   const best = roller(c.check[0], null, c), T = c.trick && TRICKS[c.trick], all = SQUAD(), no = all.filter(id => !ids.includes(id));
-  const why = id => { const es = edgesFor(c, id); return [`${STATN[c.check[0]].toLowerCase()} ${statOf(id, c.check[0]) >= 0 ? '+' : '−'}${Math.abs(statOf(id, c.check[0]))}`, ...es.map(e => `${e[0]} ${e[1] > 0 ? '+' : '−'}${Math.abs(e[1])}`)].join(' · '); };
+  const why = id => { const es = edgesFor(c, id); return [`${STATN[c.check[0]].toLowerCase()} ${statOf(id, c.check[0]) >= 0 ? '+' : '\u2212'}${Math.abs(statOf(id, c.check[0]))}`, ...es.map(e => `${e[0]} ${e[1] > 0 ? '+' : '\u2212'}${Math.abs(e[1])}`)].join(' · '); };
   box.classList.add('picker');
   box.innerHTML = `<div class="pkwhat">${smartq(esc(c.t).replace(/&quot;/g,'"'))}</div>
-    <div class="pkhead">Who handles it? <span>${STATN[c.check[0]]}${SET.dice ? ' ' + dcOf(c) : ''}${T && !(S.tricks && S.tricks[c.trick]) ? ` · <b class="dtrk">✦ whoever makes it learns ${esc(T.name)}</b>` : ''}</span></div>
+    <div class="pkhead">Who handles it? <span>${STATN[c.check[0]]}${SET.dice ? ' ' + dcOf(c) : ''}${T && !(S.tricks && S.tricks[c.trick]) ? ` · <b class="dtrk">\u2726 whoever makes it learns ${esc(T.name)}</b>` : ''}</span></div>
     ${ids.map(id => { const p = oddsOf(c, id); return `<button class="choice who ${id === best ? 'best' : ''}" data-who="${id}"><span class="tagk">${SET.dice ? p + '% · ' : ''}${oddsWord(p)}</span><b>${esc(NAME(id))}</b><small>${esc(why(id))}</small></button>`; }).join('')}
     ${no.map(id => `<button class="choice who" disabled><b>${esc(NAME(id))}</b><small>${esc((T && T.notWhy && T.notWhy[id]) || (c.notWhy && c.notWhy[id]) || 'not this one')}</small></button>`).join('')}
     <button class="choice back" data-back="1">Back</button>`;
@@ -1924,10 +1924,10 @@ const TRICKS = {
     fx:'Once a fight: every squadmate within 4 heals 1d6+2, and 1 more for each squad level past the first, wakes from any daze, and steps out of any fire under them.'},
   pull:{name:'The Lady\'s Pull', ch:3, use:'chapter', n:2, ab:'t_pull', where:'the Phoenix Inn, watching a boy spin a coin',
     lore:'Oponn are twins, back to back. The Lady pulls and the Lord pushes, and nobody who has felt the one has escaped the other.',
-    get fx(){ return `${trickTimes('pull')} a chapter: spin the coin after a failed check and roll it again, or before an attack and roll it twice, keeping the better. The Lord pushes back: the squad's next check is −2. One more use from level 5.`; }},
+    get fx(){ return `${trickTimes('pull')} a chapter: spin the coin after a failed check and roll it again, or before an attack and roll it twice, keeping the better. The Lord pushes back: the squad's next check is \u22122. One more use from level 5.`; }},
   bluefire:{name:'Blue Fire', ch:3, use:'chapter', n:2, ab:'t_bluefire', where:'Hedge\'s cellar under the gas mains',
     lore:'A pig\'s bladder of Darujhistan\'s lamp-gas, tied off, with a sapper\'s fuse in the neck. Hedge calls it "the city\'s own sharper." Fiddler calls it something else.',
-    get fx(){ return `${trickTimes('bluefire')} a chapter: throw it, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included, and everything caught is dazzled: −3 to hit through the next round. Grows with level.`; }},
+    get fx(){ return `${trickTimes('bluefire')} a chapter: throw it, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included, and everything caught is dazzled: \u22123 to hit through the next round. Grows with level.`; }},
   cant:{name:'Claw Hand-Cant', ch:4, use:'fight', ab:'t_cant', where:'Kalam\'s roof',
     lore:'The Claw talks with its fingers: a flick for watch, a curl for here, a cut across the palm that means this one, now. Kalam showed it once and said he hadn\'t.',
     get fx(){ const n = 1 + lvT(); return `Once a fight, and it does not use the bearer's action: sign an enemy within 6. The next ${n > 1 ? ['','','two','three'][n] + ' hits' : 'hit'} on it this round ${n > 1 ? 'are criticals' : 'is a critical'}. Grows with level.`; }},
@@ -1940,7 +1940,7 @@ const TRICKS = {
     get fx(){ return `${trickTimes('otataral')} a chapter: a pinch thrown at an enemy within ${3 + lvT()}. For the rest of the fight its sorcery fails: no lances, no slams, no shadow-bolts, one blow a turn. Elder sorcery shrugs it off: the Jaghut's ice is Omtose Phellack. Grows with level. Tuft and Ohl will not carry it.`; }},
   dark:{name:'A Courtesy of Darkness', ch:6, use:'fight', ab:'t_dark', sorcery:true, elder:true, where:'the terrace at Lady Simtal\'s',
     lore:'A tall guest in a black dragon mask inclined his head, once, the way the Tiste Andii do to someone whose face they know. Something of Kurald Galain came with the nod and has not left.',
-    get fx(){ return `Once a fight: a 3×3 of Andii dark within 5, for ${2 + lvAt(5)} rounds. Nothing shoots into it, out of it or through it, and enemies standing in it are −2 to hit. Grows with level. Elder sorcery: otataral does not touch it.`; }},
+    get fx(){ return `Once a fight: a 3×3 of Andii dark within 5, for ${2 + lvAt(5)} rounds. Nothing shoots into it, out of it or through it, and enemies standing in it are \u22122 to hit. Grows with level. Elder sorcery: otataral does not touch it.`; }},
   rime:{name:'Omtose Rime', ch:6, use:'fight', ab:'t_rime', sorcery:true, elder:true, where:'the Tyrant\'s frost on the garden lawn',
     lore:'Jaghut ice, Omtose Phellack, the warren of the old cold. A ring of it went across the lawn and stopped at the bearer\'s boots, and a little of it stayed.',
     get fx(){ return `Once a fight: an enemy within 4 is rimed. It loses its next turn (a boss shakes that off on ${12 + 2*lvT()}+), and every hit on it does +${2 + lvT()} through the next round. Grows with level. Elder sorcery: otataral does not touch it.`; }},
@@ -1956,7 +1956,7 @@ function spendTrick(k){ const T = TRICKS[k], t = S.tricks && S.tricks[k]; if (!T
 function earnTrick(k, who){
   const T = TRICKS[k]; if (!T) return; S.tricks ??= {}; if (S.tricks[k]) return;
   S.tricks[k] = {who, ch:S.chapter || 0, left:T.n != null ? trickN(k) : null}; tally('tricks'); AUDIO.play('trick');
-  note(`✦ ${NAME(who)} learns a trick: ${T.name}. ${T.fx}`, 'trick');
+  note(`\u2726 ${NAME(who)} learns a trick: ${T.name}. ${T.fx}`, 'trick');
 }
  
 function refillTricks(){ Object.entries((S && S.tricks) || {}).forEach(([k, t]) => { const T = TRICKS[k]; if (T && T.use === 'chapter') t.left = trickN(k); }); }
@@ -3255,7 +3255,7 @@ function drawPinup(cv){
     ell(ctx, kx, ky, 5, 2.6, 'rgba(70,36,12,.7)'); }
  
   ctx.save(); ctx.font = '700 30px "IM Fell English SC", Georgia, serif'; ctx.fillStyle = 'rgba(60,16,10,.42)'; ctx.textAlign = 'left';
-  ctx.fillText('MORANTH · MUNITIONS', 34, 50); ctx.textAlign = 'right'; ctx.fillText('THIS SIDE UP ↑  · DO NOT DROP', 572, 742); ctx.restore();
+  ctx.fillText('MORANTH · MUNITIONS', 34, 50); ctx.textAlign = 'right'; ctx.fillText('THIS SIDE UP \u2191  · DO NOT DROP', 572, 742); ctx.restore();
  
   const panel = () => { ctx.beginPath(); ctx.moveTo(30, 700); ctx.lineTo(30, 250); ctx.bezierCurveTo(30, 120, 160, 70, 300, 70); ctx.bezierCurveTo(440, 70, 570, 120, 570, 250); ctx.lineTo(570, 700); ctx.quadraticCurveTo(570, 716, 554, 716); ctx.lineTo(46, 716); ctx.quadraticCurveTo(30, 716, 30, 700); ctx.closePath(); };
   ctx.save(); panel(); ctx.clip();
@@ -3448,7 +3448,7 @@ function drawPinup(cv){
 
 const ART_CSS = "@keyframes k-ashfall{0%{transform:translate(0,-40px);opacity:0}10%{opacity:.9}100%{transform:translate(-60px,940px);opacity:0}}\n@keyframes k-flick{0%,100%{opacity:.85}45%{opacity:1}60%{opacity:.7}}\n@keyframes k-rise{0%{transform:translate(0,0) scale(1);opacity:.55}100%{transform:translate(40px,-160px) scale(1.6);opacity:0}}\n.k-ash{animation:k-ashfall 14s linear infinite}\n.k-flick{animation:k-flick 2.6s ease-in-out infinite}\n.k-smoke{animation:k-rise 9s ease-out infinite;transform-box:fill-box;transform-origin:center}\n@keyframes k-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(50px)}}\n@keyframes k-flap{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-6deg)}}\n.k-mist{animation:k-drift 20s ease-in-out infinite}\n.k-flag{animation:k-flap 3s ease-in-out infinite;transform-box:fill-box;transform-origin:right center}\n@media (prefers-reduced-motion: reduce){.k-ash,.k-flick,.k-smoke,.k-mist,.k-flag{animation:none}}\n@keyframes dk-run{0%{transform:translateX(-6px)}50%{transform:translateX(6px)}100%{transform:translateX(-6px)}}\n@keyframes dk-breathe{0%,100%{opacity:.35}50%{opacity:.75}}\n@keyframes dk-spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}\n@keyframes dk-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}\n.dk-run{animation:dk-run 2.4s ease-in-out infinite}\n.dk-breathe{animation:dk-breathe 5s ease-in-out infinite}\n.dk-spin{animation:dk-spin 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}\n.dk-sway{animation:dk-sway 6s ease-in-out infinite;transform-origin:80px 0}\n@media (prefers-reduced-motion: reduce){.dk-run,.dk-breathe,.dk-spin{animation:dk-spin 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}\n.dk-sway{animation:none}}\n@keyframes pt-eyes{0%,92%,100%{opacity:1}95%{opacity:.1}}\n@keyframes pt-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}\n@keyframes pt-pulse{0%,100%{opacity:.55}50%{opacity:.95}}\n.pt-eyes{animation:pt-eyes 6s ease-in-out infinite}\n.pt-sway{animation:pt-sway 5s ease-in-out infinite;transform-origin:100px 30px}\n.pt-pulse{animation:pt-pulse 3.5s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.pt-eyes,.pt-sway,.pt-pulse{animation:none}}\n@keyframes cp-flame{0%,100%{opacity:.8}40%{opacity:1}70%{opacity:.65}}\n.cp-flame{animation:cp-flame 2.4s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.cp-flame{animation:none}}\n@keyframes ar-shimmer{0%,100%{opacity:.25}50%{opacity:.6}}\n.ar-shimmer{animation:ar-shimmer 4s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.ar-shimmer{animation:none}}\n@keyframes tk-warm{0%,100%{opacity:.35}50%{opacity:.75}}\n@keyframes tk-swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}\n.tk-warm{animation:tk-warm 3.4s ease-in-out infinite}\n.tk-swing{animation:tk-swing 4.5s ease-in-out infinite;transform-origin:120px 6px}\n@media (prefers-reduced-motion: reduce){.tk-warm,.tk-swing{animation:none}}\n@keyframes a2-shimmer{0%,100%{opacity:.25}50%{opacity:.7}}\n.a2-shimmer{animation:a2-shimmer 4s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.a2-shimmer{animation:none}}\n@keyframes t2-shimmer{0%,100%{opacity:.25}50%{opacity:.7}}\n.t2-shimmer{animation:t2-shimmer 4s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.t2-shimmer{animation:none}}\n@keyframes mu-fuse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}\n@keyframes mu-drift{0%{transform:translate(0,0);opacity:.7}100%{transform:translate(14px,-24px);opacity:0}}\n.mu-fuse{animation:mu-fuse .9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}\n.mu-drift{animation:mu-drift 4s ease-out infinite}\n@media (prefers-reduced-motion: reduce){.mu-fuse,.mu-drift{animation:none}}\n@keyframes in-creak{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}\n@keyframes in-ember{0%,100%{opacity:.7}50%{opacity:1}}\n.in-creak{animation:in-creak 5s ease-in-out infinite;transform-origin:150px 64px}\n.in-ember{animation:in-ember 2.2s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.in-creak,.in-ember{animation:none}}\n@keyframes vs-wheel{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}\n@keyframes vs-glimmer{0%,100%{opacity:.55}50%{opacity:1}}\n@keyframes vs-mist{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}\n@keyframes vs-rise{0%{transform:translate(0,0)}100%{transform:translate(20px,-40px)}}\n@keyframes vs-drift{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(-40px,120px);opacity:0}}\n.vs-ravens{animation:vs-wheel 60s linear infinite;transform-origin:950px 120px}\n.vs-glimmer{animation:vs-glimmer 3s ease-in-out infinite}\n.vs-mist{animation:vs-mist 18s ease-in-out infinite}\n.vs-rise{animation:vs-rise 9s ease-in-out infinite alternate}\n.vs-moth{animation:vs-drift 9s linear infinite}\n@media (prefers-reduced-motion: reduce){.vs-ravens,.vs-glimmer,.vs-mist,.vs-rise{animation:vs-rise 9s ease-in-out infinite alternate}\n.vs-moth{animation:none}}\n@keyframes mg-march{to{stroke-dashoffset:-48}}\n@keyframes mg-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}\n@keyframes mg-wheel{to{transform:rotate(360deg)}}\n.mg-road{animation:mg-march 3s linear infinite}\n.mg-spawn{animation:mg-hover 6s ease-in-out infinite}\n.mg-wheel{animation:mg-wheel 40s linear infinite;transform-origin:626px 326px}\n@media (prefers-reduced-motion: reduce){.mg-road,.mg-spawn,.mg-wheel{animation:none}}\n@keyframes md-gas{0%,100%{opacity:.55}50%{opacity:1}}\n.md-gas{animation:md-gas 3.2s ease-in-out infinite}\n.md-gas2{animation:md-gas 4.1s ease-in-out infinite;animation-delay:-1.7s}\n@media (prefers-reduced-motion: reduce){.md-gas,.md-gas2{animation:none}}\n@keyframes mp-smoulder{0%,100%{opacity:.35}50%{opacity:.75}}\n.mp-smoulder{animation:mp-smoulder 3s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.mp-smoulder{animation:none}}\n@keyframes mh-tear{0%,100%{opacity:.5}50%{opacity:1}}\n@keyframes mh-pad{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}\n.mh-tear{animation:mh-tear 2.6s ease-in-out infinite}\n.mh-pad{animation:mh-pad 6s linear infinite}\n@media (prefers-reduced-motion: reduce){.mh-tear,.mh-pad{animation:none}}\n@keyframes cc-spark{0%,100%{opacity:.3}50%{opacity:.9}}\n.cc-spark{animation:cc-spark 2.8s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.cc-spark{animation:none}}\n@keyframes oc-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(0.1)}}\n.oc-blink{animation:oc-blink 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}\n@media (prefers-reduced-motion: reduce){.oc-blink{animation:none}}\n@keyframes rd-rise{0%{transform:translate(0,0)}100%{transform:translate(30px,-70px)}}\n@keyframes rd-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}\n@keyframes rd-lamp{0%,100%{opacity:.55}50%{opacity:1}}\n.rd-rise{animation:rd-rise 9s ease-in-out infinite alternate}\n.rd-bob{animation:rd-bob 3.5s ease-in-out infinite}\n.rd-lamp{animation:rd-lamp 3s ease-in-out infinite}\n@media (prefers-reduced-motion: reduce){.rd-rise,.rd-bob,.rd-lamp{animation:none}}\nth,td{padding:7px 10px;text-align:center;border-bottom:1px solid #2a241c}";
 const ART_SIZE = {"title/key":[1600.0,900.0],"deck/oponn":[160.0,220.0],"deck/obelisk":[160.0,220.0],"deck/knight":[160.0,220.0],"deck/assassin":[160.0,220.0],"deck/hounds":[160.0,220.0],"deck/raven":[160.0,220.0],"deck/magi":[160.0,220.0],"deck/herald":[160.0,220.0],"deck/chains":[160.0,220.0],"deck/crown":[160.0,220.0],"deck/blank":[160.0,220.0],"patrons/brisk":[200.0,200.0],"patrons/kettle":[200.0,200.0],"patrons/tuft":[200.0,200.0],"patrons/ohl":[200.0,200.0],"patrons/ellis":[200.0,200.0],"patrons/sgt":[200.0,200.0],"chapters/0":[330.0,200.0],"chapters/1":[330.0,200.0],"chapters/2":[330.0,200.0],"chapters/3":[330.0,200.0],"chapters/4":[330.0,200.0],"chapters/5":[330.0,200.0],"chapters/6":[330.0,200.0],"chapters/7":[330.0,200.0],"item/clawknife":[200.0,150.0],"item/rhivibow":[200.0,150.0],"item/daruknife":[200.0,150.0],"item/guildblade":[200.0,150.0],"item/barrowflint":[200.0,150.0],"item/simtalhalberd":[200.0,150.0],"item/blackedblade":[200.0,150.0],"item/heater":[200.0,150.0],"item/toccloak":[200.0,150.0],"item/roadleather":[200.0,150.0],"item/andiicloak":[200.0,150.0],"item/scoutcloak":[200.0,150.0],"item/houndtooth":[240.0,130.0],"item/cadretoken":[240.0,130.0],"item/barrowtorc":[240.0,130.0],"item/secondbadge":[240.0,130.0],"item/lampchip":[240.0,130.0],"item/collsignet":[240.0,130.0],"item/guildtoken":[240.0,130.0],"item/ropehook":[240.0,130.0],"item/rhivicharm":[240.0,130.0],"item/brackcoin":[240.0,130.0],"item/hoodrep":[240.0,130.0],"item/spawnshard":[240.0,130.0],"item/tyrantmap":[240.0,130.0],"item/otatglove":[240.0,130.0],"item/fetemask":[240.0,130.0],"item/bbstrap":[240.0,130.0],"item/moranthchit":[240.0,130.0],"item/phoenixkey":[240.0,130.0],"item/clawpen":[240.0,130.0],"item/b2_auxtulwar":[200.0,150.0],"item/b2_horsebow":[200.0,150.0],"item/b2_semkaxe":[200.0,150.0],"item/b2_tithlance":[200.0,150.0],"item/b2_noblesabre":[200.0,150.0],"item/b2_coldknife":[200.0,150.0],"item/b2_tcrossbow":[200.0,150.0],"item/b2_khundrylblade":[200.0,150.0],"item/b2_arensword":[200.0,150.0],"item/b2_auxmail":[200.0,150.0],"item/b2_wickanhide":[200.0,150.0],"item/b2_officerscale":[200.0,150.0],"item/b2_tleathers":[200.0,150.0],"item/b2_horsehair":[200.0,150.0],"item/b2_arenmail":[200.0,150.0],"item/b2_dipper":[240.0,130.0],"item/b2_lancehead":[240.0,130.0],"item/b2_tamarisk":[240.0,130.0],"item/b2_wellrope":[240.0,130.0],"item/b2_paving":[240.0,130.0],"item/b2_fetish":[240.0,130.0],"item/b2_clawstar":[240.0,130.0],"item/b2_tunnelroot":[240.0,130.0],"item/b2_sappershield":[240.0,130.0],"item/b2_robe":[240.0,130.0],"item/b2_conduct":[240.0,130.0],"item/b2_pikehead":[240.0,130.0],"item/b2_plank":[240.0,130.0],"item/b2_sealskin":[240.0,130.0],"item/b2_tskin":[240.0,130.0],"item/b2_bluethread":[240.0,130.0],"item/b2_whistle":[240.0,130.0],"item/b2_bead":[240.0,130.0],"item/b2_knotstring":[240.0,130.0],"item/b2_sash":[240.0,130.0],"item/b2_dogtooth":[240.0,130.0],"item/b2_crowfeather":[240.0,130.0],"munitions/sharper":[200.0,150.0],"munitions/burner":[200.0,150.0],"munitions/cusser":[200.0,150.0],"munitions/smoker":[200.0,150.0],"munitions/salve":[200.0,150.0],"munitions/keep_sgt":[200.0,150.0],"munitions/keep_brisk":[200.0,150.0],"munitions/keep_kettle":[200.0,150.0],"munitions/keep_tuft":[200.0,150.0],"munitions/keep_ohl":[200.0,150.0],"munitions/keep_ellis":[200.0,150.0],"insignia/patch":[300.0,340.0],"vistas/barrow":[1400.0,440.0],"vistas/lake":[1400.0,440.0],"vistas/canal":[1400.0,440.0],"vistas/prologue":[700.0,440.0],"vistas/pale":[700.0,440.0],"vistas/roof":[700.0,440.0],"vistas/garden":[700.0,440.0],"vistas/hill":[700.0,440.0],"vistas/plain":[700.0,440.0],"vistas/roofdawn":[700.0,440.0],"map/genabackis":[1600.0,1200.0],"map/daru":[1600.0,1200.0],"map/pale":[1600.0,1000.0],"map/gadrobi":[1600.0,1000.0],"cast/whiskeyjack":[150.0,150.0],"cast/dujek_onearm":[150.0,150.0],"cast/quick_ben":[150.0,150.0],"cast/kalam":[150.0,150.0],"cast/fiddler":[150.0,150.0],"cast/hedge":[150.0,150.0],"cast/mallet":[150.0,150.0],"cast/trotts":[150.0,150.0],"cast/sorry":[150.0,150.0],"cast/paran":[150.0,150.0],"cast/toc_the_younger":[150.0,150.0],"cast/tattersail":[150.0,150.0],"cast/kruppe":[150.0,150.0],"cast/crokus":[150.0,150.0],"cast/rallick_nom":[150.0,150.0],"cast/coll":[150.0,150.0],"cast/lorn_the_adjunct":[150.0,150.0],"cast/tool_the_imass":[150.0,150.0],"cast/the_tall_guest":[150.0,150.0],"cast/crone_the_great_raven":[150.0,150.0],"originals/the_grey_cloak":[150.0,150.0],"originals/madryn":[150.0,150.0],"originals/vell":[150.0,150.0],"originals/ch_kess":[150.0,150.0],"originals/pennick":[150.0,150.0],"originals/sethand":[150.0,150.0],"originals/moreau":[150.0,150.0],"originals/quartermaster_pell":[150.0,150.0],"originals/the_guild_veteran":[150.0,150.0],"originals/pell_the_mule":[150.0,150.0],"roads/outlaw":[330.0,220.0],"roads/empire":[330.0,220.0],"roads/city":[330.0,220.0],"roads/disband":[330.0,220.0]};
-const ART_META = {"cast/whiskeyjack":{"lines":["Whiskeyjack","Ch 1 to 7","“All five. Keep doing that.”"],"ch":1},"cast/dujek_onearm":{"lines":["Dujek Onearm","Ch 7 · a voice through a bone","“You came up out of the Pale with all five. I noticed.”"],"ch":7},"cast/quick_ben":{"lines":["Quick Ben","Ch 1, 3, 4, 6, 7","“I'd try to be less interesting.”"],"ch":1},"cast/kalam":{"lines":["Kalam","Ch 1, 3, 4, 6, 7","“Go to sleep, Sergeant. You didn't see that.”"],"ch":1},"cast/fiddler":{"lines":["Fiddler","Ch 1, 3, 4, 6, 7","“I count. It looks like cheating to people who can't.”"],"ch":1},"cast/hedge":{"lines":["Hedge","Ch 1, 3, 6, 7","“You're wasted on the marines.”"],"ch":1},"cast/mallet":{"lines":["Mallet","Ch 3, 6, 7","“It wants days he won't give me.”"],"ch":3},"cast/trotts":{"lines":["Trotts","Ch 3, 6, 7","Bares his teeth. Brisk: “Him I like.”"],"ch":3},"cast/sorry":{"lines":["Sorry","Ch 3, 4 · Ch 7 as Apsalar","“Now stand somewhere I am not.”"],"ch":3},"cast/paran":{"lines":["Paran","Ch 1, 5, 6, 7","“You carried that a long way. It was heavier than it looked.”"],"ch":1},"cast/toc_the_younger":{"lines":["Toc the Younger","Ch 2, 5","“Tell him Toc kept riding. He'll know what it means.”"],"ch":2},"cast/tattersail":{"lines":["Tattersail","Prologue, Ch 1 · gone in Ch 2","“You came back with all five. That's a nice touch.”"],"ch":0},"cast/kruppe":{"lines":["Kruppe","Ch 3, 4, 6, 7","“Kruppe would go in threes, himself. Or sixes.”"],"ch":3},"cast/crokus":{"lines":["Crokus","Ch 3, 4, 6, 7","Spins Oponn's coin. “Nobody catches that.”"],"ch":3},"cast/rallick_nom":{"lines":["Rallick Nom","Ch 4, 6","“Go home, Malazan. This isn't your war.”"],"ch":4},"cast/coll":{"lines":["Coll","Ch 3, 5, 6, 7","“The Empire never conquers a city. It waits.”"],"ch":3},"cast/lorn_the_adjunct":{"lines":["Lorn, the Adjunct","Ch 2, 5, 6","She looked at you the way you'd look at a smudge on a map."],"ch":2},"cast/tool_the_imass":{"lines":["Tool","Ch 5, 7 · on the plain in 2, unnamed","“You are very small. Stay that way.”"],"ch":5},"cast/the_tall_guest":{"lines":["The tall guest","Ch 6 · never named","“I will second him.”"],"ch":6},"cast/crone_the_great_raven":{"lines":["Crone","Ch 2, 5, 7","“Keep counting.”"],"ch":2},"originals/the_grey_cloak":{"lines":["The grey cloak","Claw · Prologue to Ch 7","Clean boots. A very neat hand. A very good memory for sergeants.","“Three rounds, Sergeant. You held them. That's been noted.”"],"ch":0},"originals/madryn":{"lines":["Madryn","Claw handler · the dye-shop · Ch 3","Blue-dyed hands, a pot of tea, and your name in her best hand.","“I'll sit here and think about you.”"],"ch":3},"originals/vell":{"lines":["Vell","Guild journeyman · Ch 4, 7","Ocelot's clan. A rope man, and a black horn token that opens a door.","“Vell. Journeyman. I owe you.”"],"ch":4},"originals/ch_kess":{"lines":["Ch'kess","Black Moranth quartermaster · Ch 7","Two clicks and a hiss. Carries both rolls, the living and the dead.","“Spent is square.”"],"ch":7},"originals/pennick":{"lines":["Pennick","Gate clerk · the Worry Gate · Ch 3, 7","Writes “goat” in his margin when he doubts you. Keep to the right-hand side of the arch.","“I keep a column.”"],"ch":3},"originals/sethand":{"lines":["Sethand","Rhivi guide · the clan-mother's people · Ch 2, 5, 7","Sings over the dead horses, and gives the words to those he trusts.","“Come by the clan-mother's fires. Say my name.”"],"ch":2},"originals/moreau":{"lines":["Moreau","Deserter of the Second · Prologue, Ch 2","Garrow's man in the tunnels, and on a ridge at dusk. Never resolved.","“That's twice. Tell Garrow. Or don't.”"],"ch":0},"originals/quartermaster_pell":{"lines":["Quartermaster Pell","The Host's stores · Ch 1","Has one face and one word for everything. The mule is named for the face.","“Adequate.” · “Off the books. The books never liked you.”"],"ch":1},"originals/the_guild_veteran":{"lines":["The Guild veteran","Ocelot's man · Ch 4, 6, 7","Asks twice. Settles it, lets it lapse, or keeps it open, depending on you.","“Ocelot sends his regards.”"],"ch":4},"originals/pell_the_mule":{"lines":["Pell, the mule","Ch 2 to 7 · in the ledger","Bites Gadrobi. Left with the Paviors' Guild in lieu of wages. Brisk misses the mule.","Kettle: “It does the same face.”"],"ch":2}};
+const ART_META = {"cast/whiskeyjack":{"lines":["Whiskeyjack","Ch 1 to 7","\u201CAll five. Keep doing that.\u201D"],"ch":1},"cast/dujek_onearm":{"lines":["Dujek Onearm","Ch 7 · a voice through a bone","\u201CYou came up out of the Pale with all five. I noticed.\u201D"],"ch":7},"cast/quick_ben":{"lines":["Quick Ben","Ch 1, 3, 4, 6, 7","\u201CI'd try to be less interesting.\u201D"],"ch":1},"cast/kalam":{"lines":["Kalam","Ch 1, 3, 4, 6, 7","\u201CGo to sleep, Sergeant. You didn't see that.\u201D"],"ch":1},"cast/fiddler":{"lines":["Fiddler","Ch 1, 3, 4, 6, 7","\u201CI count. It looks like cheating to people who can't.\u201D"],"ch":1},"cast/hedge":{"lines":["Hedge","Ch 1, 3, 6, 7","\u201CYou're wasted on the marines.\u201D"],"ch":1},"cast/mallet":{"lines":["Mallet","Ch 3, 6, 7","\u201CIt wants days he won't give me.\u201D"],"ch":3},"cast/trotts":{"lines":["Trotts","Ch 3, 6, 7","Bares his teeth. Brisk: \u201CHim I like.\u201D"],"ch":3},"cast/sorry":{"lines":["Sorry","Ch 3, 4 · Ch 7 as Apsalar","\u201CNow stand somewhere I am not.\u201D"],"ch":3},"cast/paran":{"lines":["Paran","Ch 1, 5, 6, 7","\u201CYou carried that a long way. It was heavier than it looked.\u201D"],"ch":1},"cast/toc_the_younger":{"lines":["Toc the Younger","Ch 2, 5","\u201CTell him Toc kept riding. He'll know what it means.\u201D"],"ch":2},"cast/tattersail":{"lines":["Tattersail","Prologue, Ch 1 · gone in Ch 2","\u201CYou came back with all five. That's a nice touch.\u201D"],"ch":0},"cast/kruppe":{"lines":["Kruppe","Ch 3, 4, 6, 7","\u201CKruppe would go in threes, himself. Or sixes.\u201D"],"ch":3},"cast/crokus":{"lines":["Crokus","Ch 3, 4, 6, 7","Spins Oponn's coin. \u201CNobody catches that.\u201D"],"ch":3},"cast/rallick_nom":{"lines":["Rallick Nom","Ch 4, 6","\u201CGo home, Malazan. This isn't your war.\u201D"],"ch":4},"cast/coll":{"lines":["Coll","Ch 3, 5, 6, 7","\u201CThe Empire never conquers a city. It waits.\u201D"],"ch":3},"cast/lorn_the_adjunct":{"lines":["Lorn, the Adjunct","Ch 2, 5, 6","She looked at you the way you'd look at a smudge on a map."],"ch":2},"cast/tool_the_imass":{"lines":["Tool","Ch 5, 7 · on the plain in 2, unnamed","\u201CYou are very small. Stay that way.\u201D"],"ch":5},"cast/the_tall_guest":{"lines":["The tall guest","Ch 6 · never named","\u201CI will second him.\u201D"],"ch":6},"cast/crone_the_great_raven":{"lines":["Crone","Ch 2, 5, 7","\u201CKeep counting.\u201D"],"ch":2},"originals/the_grey_cloak":{"lines":["The grey cloak","Claw · Prologue to Ch 7","Clean boots. A very neat hand. A very good memory for sergeants.","\u201CThree rounds, Sergeant. You held them. That's been noted.\u201D"],"ch":0},"originals/madryn":{"lines":["Madryn","Claw handler · the dye-shop · Ch 3","Blue-dyed hands, a pot of tea, and your name in her best hand.","\u201CI'll sit here and think about you.\u201D"],"ch":3},"originals/vell":{"lines":["Vell","Guild journeyman · Ch 4, 7","Ocelot's clan. A rope man, and a black horn token that opens a door.","\u201CVell. Journeyman. I owe you.\u201D"],"ch":4},"originals/ch_kess":{"lines":["Ch'kess","Black Moranth quartermaster · Ch 7","Two clicks and a hiss. Carries both rolls, the living and the dead.","\u201CSpent is square.\u201D"],"ch":7},"originals/pennick":{"lines":["Pennick","Gate clerk · the Worry Gate · Ch 3, 7","Writes \u201Cgoat\u201D in his margin when he doubts you. Keep to the right-hand side of the arch.","\u201CI keep a column.\u201D"],"ch":3},"originals/sethand":{"lines":["Sethand","Rhivi guide · the clan-mother's people · Ch 2, 5, 7","Sings over the dead horses, and gives the words to those he trusts.","\u201CCome by the clan-mother's fires. Say my name.\u201D"],"ch":2},"originals/moreau":{"lines":["Moreau","Deserter of the Second · Prologue, Ch 2","Garrow's man in the tunnels, and on a ridge at dusk. Never resolved.","\u201CThat's twice. Tell Garrow. Or don't.\u201D"],"ch":0},"originals/quartermaster_pell":{"lines":["Quartermaster Pell","The Host's stores · Ch 1","Has one face and one word for everything. The mule is named for the face.","\u201CAdequate.\u201D · \u201COff the books. The books never liked you.\u201D"],"ch":1},"originals/the_guild_veteran":{"lines":["The Guild veteran","Ocelot's man · Ch 4, 6, 7","Asks twice. Settles it, lets it lapse, or keeps it open, depending on you.","\u201COcelot sends his regards.\u201D"],"ch":4},"originals/pell_the_mule":{"lines":["Pell, the mule","Ch 2 to 7 · in the ledger","Bites Gadrobi. Left with the Paviors' Guild in lieu of wages. Brisk misses the mule.","Kettle: \u201CIt does the same face.\u201D"],"ch":2}};
 const ART = {
 "title/key":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\" aria-hidden=\"true\">\n<defs>\n<linearGradient id=\"k-sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#06060c\"></stop>\n<stop offset=\"0.38\" stop-color=\"#11101f\"></stop>\n<stop offset=\"0.58\" stop-color=\"#231b2b\"></stop>\n<stop offset=\"0.66\" stop-color=\"#3d2a2a\"></stop>\n<stop offset=\"0.68\" stop-color=\"#4b3226\"></stop>\n</linearGradient>\n<linearGradient id=\"k-lake\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#121a28\"></stop>\n<stop offset=\"1\" stop-color=\"#04060a\"></stop>\n</linearGradient>\n<linearGradient id=\"k-spawnTop\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#2a2540\"></stop>\n<stop offset=\"0.25\" stop-color=\"#0d0b16\"></stop>\n<stop offset=\"1\" stop-color=\"#050409\"></stop>\n</linearGradient>\n<radialGradient id=\"k-gas\">\n<stop offset=\"0\" stop-color=\"#bfe6ff\" stop-opacity=\"0.95\"></stop>\n<stop offset=\"0.25\" stop-color=\"#5fb0ff\" stop-opacity=\"0.55\"></stop>\n<stop offset=\"1\" stop-color=\"#2a6fd6\" stop-opacity=\"0\"></stop>\n</radialGradient>\n<radialGradient id=\"k-ember\">\n<stop offset=\"0\" stop-color=\"#ffb46a\" stop-opacity=\"0.9\"></stop>\n<stop offset=\"0.35\" stop-color=\"#d9622b\" stop-opacity=\"0.45\"></stop>\n<stop offset=\"1\" stop-color=\"#7a2a10\" stop-opacity=\"0\"></stop>\n</radialGradient>\n<radialGradient id=\"k-lamp\">\n<stop offset=\"0\" stop-color=\"#ffe2a3\" stop-opacity=\"1\"></stop>\n<stop offset=\"0.3\" stop-color=\"#f0a24a\" stop-opacity=\"0.55\"></stop>\n<stop offset=\"1\" stop-color=\"#b85a1c\" stop-opacity=\"0\"></stop>\n</radialGradient>\n<radialGradient id=\"k-cityHalo\" cx=\"0.5\" cy=\"1\" r=\"0.7\">\n<stop offset=\"0\" stop-color=\"#3c78c8\" stop-opacity=\"0.45\"></stop>\n<stop offset=\"1\" stop-color=\"#3c78c8\" stop-opacity=\"0\"></stop>\n</radialGradient>\n<linearGradient id=\"k-vignette\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n<stop offset=\"0\" stop-color=\"#000\" stop-opacity=\"0.75\"></stop>\n<stop offset=\"0.45\" stop-color=\"#000\" stop-opacity=\"0.15\"></stop>\n<stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"></stop>\n</linearGradient>\n</defs>\n<rect width=\"1600\" height=\"900\" fill=\"url(#k-sky)\"></rect>\n<g fill=\"#cfc6e8\">\n<circle cx=\"80\" cy=\"60\" r=\"1.2\" opacity=\"0.7\"></circle>\n<circle cx=\"190\" cy=\"140\" r=\"0.9\" opacity=\"0.5\"></circle>\n<circle cx=\"320\" cy=\"48\" r=\"1.4\" opacity=\"0.8\"></circle>\n<circle cx=\"440\" cy=\"110\" r=\"1\" opacity=\"0.5\"></circle>\n<circle cx=\"560\" cy=\"36\" r=\"1.1\" opacity=\"0.6\"></circle>\n<circle cx=\"610\" cy=\"170\" r=\"0.8\" opacity=\"0.4\"></circle>\n<circle cx=\"1440\" cy=\"60\" r=\"1.2\" opacity=\"0.6\"></circle>\n<circle cx=\"1530\" cy=\"150\" r=\"0.9\" opacity=\"0.5\"></circle>\n<circle cx=\"1380\" cy=\"30\" r=\"1\" opacity=\"0.5\"></circle>\n<circle cx=\"260\" cy=\"230\" r=\"0.8\" opacity=\"0.35\"></circle>\n<circle cx=\"700\" cy=\"90\" r=\"1\" opacity=\"0.45\"></circle>\n</g>\n<ellipse cx=\"1060\" cy=\"600\" rx=\"560\" ry=\"150\" fill=\"url(#k-cityHalo)\"></ellipse>\n<g opacity=\"0.95\">\n<path d=\"M770 150 L812 130 L830 140 L848 92 L862 136 L898 118 L914 66 L928 116 L958 108 L984 34 L1000 102 L1040 90 L1060 50 L1076 96 L1120 100 L1140 72 L1154 106 L1200 116 L1230 98 L1246 128 L1290 138 L1336 158 L1306 172 L1262 180 L1240 212 L1205 206 L1180 252 L1150 240 L1120 294 L1096 262 L1062 336 L1040 282 L1010 302 L990 254 L960 264 L934 222 L900 230 L878 194 L838 190 L806 170 Z\" fill=\"url(#k-spawnTop)\" stroke=\"#3a3560\" stroke-width=\"1.2\" stroke-opacity=\"0.6\"></path>\n<path d=\"M812 130 L830 140 L848 92 L862 136 L898 118 L914 66 L928 116 L958 108 L984 34 L1000 102 L1040 90 L1060 50 L1076 96 L1120 100 L1140 72 L1154 106 L1200 116 L1230 98 L1246 128 L1290 138\" fill=\"none\" stroke=\"#8c86c8\" stroke-width=\"1\" stroke-opacity=\"0.35\"></path>\n<g fill=\"#7fe0d0\">\n<circle cx=\"900\" cy=\"160\" r=\"1.6\" opacity=\"0.7\"></circle>\n<circle cx=\"984\" cy=\"120\" r=\"1.4\" opacity=\"0.6\"></circle>\n<circle cx=\"1062\" cy=\"140\" r=\"1.8\" opacity=\"0.8\"></circle>\n<circle cx=\"1140\" cy=\"150\" r=\"1.3\" opacity=\"0.6\"></circle>\n<circle cx=\"1010\" cy=\"200\" r=\"1.2\" opacity=\"0.5\"></circle>\n<circle cx=\"1200\" cy=\"160\" r=\"1.5\" opacity=\"0.6\"></circle>\n<circle cx=\"860\" cy=\"170\" r=\"1.1\" opacity=\"0.5\"></circle>\n</g>\n<path d=\"M1062 336 L1056 420\" stroke=\"#4b4680\" stroke-width=\"0.8\" opacity=\"0.25\"></path>\n</g>\n<g>\n<ellipse class=\"k-smoke\" cx=\"210\" cy=\"520\" rx=\"40\" ry=\"26\" fill=\"#3a2f2c\" opacity=\"0.5\"></ellipse>\n<ellipse class=\"k-smoke\" cx=\"240\" cy=\"470\" rx=\"55\" ry=\"30\" fill=\"#2f2727\" opacity=\"0.4\" style=\"animation-delay: -3s\"></ellipse>\n<ellipse class=\"k-smoke\" cx=\"280\" cy=\"410\" rx=\"70\" ry=\"34\" fill=\"#28222a\" opacity=\"0.35\" style=\"animation-delay: -6s\"></ellipse>\n<path d=\"M150 560 Q200 470 260 430 Q320 380 400 330 Q450 300 520 290\" fill=\"none\" stroke=\"#2c2428\" stroke-width=\"40\" stroke-linecap=\"round\" opacity=\"0.35\"></path>\n<ellipse cx=\"220\" cy=\"588\" rx=\"170\" ry=\"40\" fill=\"url(#k-ember)\" class=\"k-flick\"></ellipse>\n<path d=\"M60 600 L60 584 L80 584 L84 572 L96 590 L120 590 L120 570 L130 560 L138 576 L160 576 L166 562 L172 580 L210 580 L214 566 L230 566 L236 586 L262 586 L268 570 L282 574 L290 590 L330 590 L338 578 L352 594 L380 594 L380 600 Z\" fill=\"#120c0b\"></path>\n</g>\n<rect x=\"0\" y=\"598\" width=\"1600\" height=\"302\" fill=\"url(#k-lake)\"></rect>\n<g fill=\"#0a0c14\">\n<path d=\"M560 600 Q640 586 700 590 Q760 578 820 586 L820 600 Z\"></path>\n<path d=\"M620 600 L620 588 L640 588 L640 576 L652 576 L652 560 L660 560 L660 576 L690 576 L690 584 L720 584 L720 566 Q735 548 750 566 L750 584 L780 584 L780 540 L786 526 L792 540 L792 584 L830 584 L830 570 L860 570 L860 556 Q880 530 900 556 L900 572 L930 572 L930 520 L936 504 L942 520 L942 572 L980 572 L980 560 L1010 560 L1010 576 L1050 576 L1050 548 Q1075 518 1100 548 L1100 578 L1140 578 L1140 532 L1146 514 L1152 532 L1152 578 L1190 578 L1190 564 L1230 564 L1230 584 L1270 584 L1270 572 Q1290 554 1310 572 L1310 588 L1360 588 L1360 578 L1400 578 L1400 592 L1460 592 L1500 600 Z\"></path>\n</g>\n<g class=\"k-flick\">\n<circle cx=\"660\" cy=\"580\" r=\"26\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"735\" cy=\"570\" r=\"34\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"786\" cy=\"548\" r=\"22\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"880\" cy=\"562\" r=\"40\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"936\" cy=\"530\" r=\"20\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1000\" cy=\"572\" r=\"30\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1075\" cy=\"556\" r=\"44\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1146\" cy=\"540\" r=\"22\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1210\" cy=\"574\" r=\"32\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1290\" cy=\"576\" r=\"30\" fill=\"url(#k-gas)\"></circle>\n<circle cx=\"1380\" cy=\"586\" r=\"26\" fill=\"url(#k-gas)\"></circle>\n</g>\n<g fill=\"#cfeaff\">\n<circle cx=\"646\" cy=\"584\" r=\"1.2\"></circle><circle cx=\"700\" cy=\"586\" r=\"1\"></circle><circle cx=\"735\" cy=\"574\" r=\"1.4\"></circle><circle cx=\"760\" cy=\"590\" r=\"1\"></circle>\n<circle cx=\"850\" cy=\"576\" r=\"1.2\"></circle><circle cx=\"880\" cy=\"566\" r=\"1.5\"></circle><circle cx=\"910\" cy=\"580\" r=\"1\"></circle><circle cx=\"960\" cy=\"584\" r=\"1.1\"></circle>\n<circle cx=\"1030\" cy=\"582\" r=\"1.2\"></circle><circle cx=\"1075\" cy=\"560\" r=\"1.6\"></circle><circle cx=\"1120\" cy=\"586\" r=\"1\"></circle><circle cx=\"1170\" cy=\"590\" r=\"1.2\"></circle>\n<circle cx=\"1210\" cy=\"578\" r=\"1.3\"></circle><circle cx=\"1290\" cy=\"580\" r=\"1.2\"></circle><circle cx=\"1340\" cy=\"594\" r=\"1\"></circle><circle cx=\"1380\" cy=\"590\" r=\"1.2\"></circle>\n</g>\n<g stroke=\"#6fb3ff\" stroke-linecap=\"round\" opacity=\"0.35\">\n<path d=\"M735 610 L735 650\" stroke-width=\"3\"></path>\n<path d=\"M880 612 L880 676\" stroke-width=\"4\"></path>\n<path d=\"M1000 610 L1000 640\" stroke-width=\"2.5\"></path>\n<path d=\"M1075 612 L1075 690\" stroke-width=\"5\"></path>\n<path d=\"M1210 610 L1210 650\" stroke-width=\"3\"></path>\n<path d=\"M1290 610 L1290 646\" stroke-width=\"2.5\"></path>\n<path d=\"M786 612 L786 630\" stroke-width=\"2\"></path>\n</g>\n<g class=\"k-mist\"><ellipse cx=\"900\" cy=\"640\" rx=\"520\" ry=\"16\" fill=\"#9ab0c8\" opacity=\"0.09\"></ellipse><ellipse cx=\"1200\" cy=\"664\" rx=\"400\" ry=\"12\" fill=\"#9ab0c8\" opacity=\"0.07\"></ellipse><ellipse cx=\"600\" cy=\"690\" rx=\"360\" ry=\"10\" fill=\"#9ab0c8\" opacity=\"0.06\"></ellipse></g>\n<path d=\"M0 900 L0 812 Q300 796 620 786 Q860 760 1000 738 Q1200 724 1450 738 Q1540 748 1600 762 L1600 900 Z\" fill=\"#090808\"></path>\n<g transform=\"translate(620 -24)\">\n<g stroke=\"#050404\" stroke-linecap=\"round\">\n<path d=\"M150 818 L146 742\" stroke-width=\"3\"></path><path d=\"M190 812 L194 738\" stroke-width=\"3\"></path><path d=\"M236 808 L230 730\" stroke-width=\"3\"></path><path d=\"M282 806 L284 744\" stroke-width=\"3\"></path><path d=\"M330 802 L326 726\" stroke-width=\"3\"></path>\n</g>\n<g fill=\"#050404\"><path d=\"M136 744 Q146 728 156 744 Z\"></path><path d=\"M184 740 Q194 724 204 740 Z\"></path><path d=\"M220 732 Q230 716 240 732 Z\"></path><path d=\"M274 746 Q284 730 294 746 Z\"></path><path d=\"M316 728 Q326 712 336 728 Z\"></path></g>\n</g>\n<g transform=\"translate(1010 -50)\">\n<g stroke=\"#050404\" stroke-linecap=\"round\" fill=\"none\">\n<path d=\"M520 800 Q514 720 528 650 Q536 610 530 560\" stroke-width=\"9\"></path>\n<path d=\"M526 650 Q570 620 600 626\" stroke-width=\"5\"></path><path d=\"M530 600 Q496 576 474 584\" stroke-width=\"4\"></path><path d=\"M600 626 Q620 616 628 600\" stroke-width=\"2.5\"></path><path d=\"M474 584 Q462 574 458 560\" stroke-width=\"2\"></path>\n</g>\n<path d=\"M584 618 Q578 604 586 596 Q592 590 598 594 Q604 590 610 594 Q602 598 600 604 Q604 614 596 620 L598 630 L592 624 L588 630 Z\" fill=\"#050404\"></path>\n<circle cx=\"597\" cy=\"598\" r=\"1.2\" fill=\"#e8b84a\"></circle>\n</g>\n<path d=\"M0 900 L0 852 Q400 834 800 846 Q1200 860 1600 838 L1600 900 Z\" fill=\"#050404\"></path>\n<g fill=\"#040404\" stroke=\"#41587a\" stroke-width=\"1\" stroke-opacity=\"0.55\">\n<g transform=\"translate(1040 736)\">\n<path d=\"M-14 0 Q-16 -50 -9 -70 Q0 -76 10 -70 Q16 -50 16 0 Z\"></path>\n<circle cx=\"4\" cy=\"-79\" r=\"8.5\"></circle>\n<path d=\"M-2 -74 Q4 -62 10 -74 Z\"></path>\n<path d=\"M18 2 L23 -100\" stroke=\"#040404\" stroke-width=\"3.5\" stroke-opacity=\"1\"></path>\n</g>\n<g transform=\"translate(1112 734)\">\n<path d=\"M-13 0 Q-15 -55 -8 -78 Q0 -100 9 -80 Q15 -55 13 0 Z\"></path>\n<path d=\"M10 -52 L16 -38\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n<rect x=\"12\" y=\"-40\" width=\"8\" height=\"10\" rx=\"2\"></rect>\n</g>\n<g transform=\"translate(1190 732) scale(1.08)\">\n<path d=\"M-8 0 L-6 -40 L6 -40 L8 0 L3 0 L0 -30 L-3 0 Z\"></path>\n<path d=\"M-16 -36 Q-17 -66 -11 -76 Q0 -80 11 -76 Q17 -66 16 -36 L20 -20 L-20 -20 Z\"></path>\n<circle cx=\"0\" cy=\"-86\" r=\"8.5\"></circle>\n<path d=\"M-11 -88 Q0 -102 11 -88 L13 -86 L-13 -86 Z\"></path>\n<path d=\"M-6 -82 Q0 -70 6 -82 Z\"></path>\n<path d=\"M14 -40 L26 -6\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n</g>\n<g transform=\"translate(1262 734)\">\n<path d=\"M-8 0 L-6 -40 L6 -40 L8 0 L3 0 L0 -30 L-3 0 Z\"></path>\n<path d=\"M-14 -38 Q-15 -66 -10 -76 Q0 -80 10 -76 Q15 -66 14 -38 Z\"></path>\n<circle cx=\"0\" cy=\"-86\" r=\"8\"></circle>\n<path d=\"M-6 -92 Q-14 -80 -12 -66\" fill=\"none\" stroke=\"#040404\" stroke-width=\"3.5\" stroke-opacity=\"1\"></path>\n<path d=\"M-18 6 L-22 -152\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n<path d=\"M-22 -152 L-25 -166 L-19 -166 Z\"></path>\n<path class=\"k-flag\" d=\"M-21 -146 L-62 -140 L-54 -132 L-66 -124 L-50 -120 L-58 -112 L-21 -118 Z\" fill=\"#3a0e0c\" stroke=\"#5a1a14\" stroke-width=\"1\"></path>\n<circle cx=\"13\" cy=\"-52\" r=\"18\" stroke=\"#7a2a22\" stroke-width=\"2\" stroke-opacity=\"0.9\"></circle>\n<circle cx=\"13\" cy=\"-52\" r=\"4\" stroke=\"#7a2a22\" stroke-opacity=\"0.7\"></circle>\n</g>\n<g transform=\"translate(1330 734)\">\n<path d=\"M-8 0 L-6 -40 L6 -40 L8 0 L3 0 L0 -30 L-3 0 Z\"></path>\n<path d=\"M-14 -38 Q-15 -66 -10 -76 Q0 -80 10 -76 Q15 -66 14 -38 Z\"></path>\n<circle cx=\"0\" cy=\"-86\" r=\"8\"></circle>\n<path d=\"M-9 -88 Q0 -98 9 -88 L10 -84 L-10 -84 Z\"></path>\n<path d=\"M-22 -56 L26 -96\" stroke=\"#040404\" stroke-width=\"4\" stroke-opacity=\"1\"></path>\n<path d=\"M14 -104 Q30 -96 34 -80\" fill=\"none\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n<rect x=\"10\" y=\"-44\" width=\"16\" height=\"14\" rx=\"3\"></rect>\n</g>\n<g transform=\"translate(1404 736)\">\n<ellipse cx=\"0\" cy=\"-36\" rx=\"27\" ry=\"13\"></ellipse>\n<rect x=\"-14\" y=\"-58\" width=\"26\" height=\"14\" rx=\"3\"></rect>\n<path d=\"M-20 -28 L-22 0 M-12 -26 L-12 0 M12 -26 L12 0 M20 -28 L22 0\" stroke=\"#040404\" stroke-width=\"4\" stroke-opacity=\"1\"></path>\n<path d=\"M-22 -42 Q-32 -52 -36 -62 L-48 -56 Q-46 -48 -40 -46 Q-30 -36 -22 -32 Z\"></path>\n<path d=\"M-36 -62 L-34 -80 M-38 -62 L-44 -78\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n<path d=\"M26 -38 Q34 -30 30 -16\" fill=\"none\" stroke=\"#040404\" stroke-width=\"2\" stroke-opacity=\"1\"></path>\n</g>\n<g transform=\"translate(1478 738)\">\n<path d=\"M-8 0 L-6 -40 L6 -40 L8 0 L3 0 L0 -30 L-3 0 Z\"></path>\n<path d=\"M-13 -38 Q-15 -68 -8 -80 Q0 -98 9 -80 Q15 -68 13 -38 Z\"></path>\n<path d=\"M18 -108 Q34 -64 18 -18\" fill=\"none\" stroke=\"#040404\" stroke-width=\"3\" stroke-opacity=\"1\"></path>\n<path d=\"M18 -108 L18 -18\" stroke=\"#6d84a6\" stroke-width=\"0.6\" stroke-opacity=\"0.6\"></path>\n</g>\n</g>\n<g transform=\"translate(1132 696)\" class=\"k-flick\">\n<circle r=\"22\" fill=\"url(#k-lamp)\"></circle>\n<circle r=\"2.4\" fill=\"#ffe9b8\"></circle>\n</g>\n<g fill=\"#d8cfc0\">\n<circle class=\"k-ash\" cx=\"120\" cy=\"0\" r=\"1.6\" style=\"animation-delay: -1s\"></circle>\n<circle class=\"k-ash\" cx=\"260\" cy=\"0\" r=\"1.1\" style=\"animation-delay: -4s; animation-duration: 18s\"></circle>\n<circle class=\"k-ash\" cx=\"380\" cy=\"0\" r=\"2\" style=\"animation-delay: -7s\"></circle>\n<circle class=\"k-ash\" cx=\"520\" cy=\"0\" r=\"1.2\" style=\"animation-delay: -2s; animation-duration: 16s\"></circle>\n<circle class=\"k-ash\" cx=\"640\" cy=\"0\" r=\"1.5\" style=\"animation-delay: -10s\"></circle>\n<circle class=\"k-ash\" cx=\"760\" cy=\"0\" r=\"1\" style=\"animation-delay: -5s; animation-duration: 20s\"></circle>\n<circle class=\"k-ash\" cx=\"880\" cy=\"0\" r=\"1.8\" style=\"animation-delay: -12s\"></circle>\n<circle class=\"k-ash\" cx=\"990\" cy=\"0\" r=\"1.2\" style=\"animation-delay: -3s; animation-duration: 17s\"></circle>\n<circle class=\"k-ash\" cx=\"1110\" cy=\"0\" r=\"1.4\" style=\"animation-delay: -8s\"></circle>\n<circle class=\"k-ash\" cx=\"1230\" cy=\"0\" r=\"1\" style=\"animation-delay: -11s; animation-duration: 19s\"></circle>\n<circle class=\"k-ash\" cx=\"1350\" cy=\"0\" r=\"1.7\" style=\"animation-delay: -6s\"></circle>\n<circle class=\"k-ash\" cx=\"1470\" cy=\"0\" r=\"1.2\" style=\"animation-delay: -13s; animation-duration: 15s\"></circle>\n<circle class=\"k-ash\" cx=\"1580\" cy=\"0\" r=\"1.5\" style=\"animation-delay: -9s\"></circle>\n<circle class=\"k-ash\" cx=\"60\" cy=\"0\" r=\"1\" style=\"animation-delay: -15s; animation-duration: 21s\"></circle>\n<circle class=\"k-ash\" cx=\"450\" cy=\"0\" r=\"1.3\" style=\"animation-delay: -17s; animation-duration: 18s\"></circle>\n<circle class=\"k-ash\" cx=\"1170\" cy=\"0\" r=\"1.1\" style=\"animation-delay: -16s; animation-duration: 22s\"></circle>\n</g>\n<rect width=\"1600\" height=\"900\" fill=\"url(#k-vignette)\"></rect>\n<filter id=\"k-grit\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"1.1\" numOctaves=\"2\" seed=\"7\" result=\"n\"></feTurbulence><feColorMatrix in=\"n\" type=\"matrix\" values=\"0 0 0 0 0.85  0 0 0 0 0.78  0 0 0 0 0.6  0 0 0 0.13 0\"></feColorMatrix></filter>\n<rect width=\"1600\" height=\"900\" filter=\"url(#k-grit)\"></rect>\n</svg>",
 "deck/oponn":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 220\" role=\"img\" aria-label=\"Oponn, the Twins: two jesters back to back, and a coin in the air between them\">\n<defs><linearGradient id=\"dk-dop\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1a1208\"></stop><stop offset=\"0.6\" stop-color=\"#4a3416\"></stop><stop offset=\"1\" stop-color=\"#20160a\"></stop></linearGradient><radialGradient id=\"dk-dopg\"><stop offset=\"0\" stop-color=\"#ffe2a0\" stop-opacity=\"0.6\"></stop><stop offset=\"1\" stop-color=\"#e8c073\" stop-opacity=\"0\"></stop></radialGradient></defs>\n<rect width=\"160\" height=\"220\" rx=\"4\" fill=\"url(#dk-dop)\"></rect>\n<circle cx=\"80\" cy=\"42\" r=\"36\" fill=\"url(#dk-dopg)\" class=\"dk-breathe\"></circle>\n<g transform=\"translate(84 140)\"><path d=\"M0 -40 Q16 -46 26 -34 Q30 -28 30 -22 L38 -14 L31 -11 L33 -6 Q30 -3 31 0 Q28 8 18 10 L4 12 Q-2 6 0 -6 Z\" fill=\"#d9b860\"></path><path d=\"M0 -40 Q-2 -20 0 -6 Q-2 6 4 12 L-4 12 Q-6 -10 -4 -36 Z\" fill=\"#a8863a\"></path><path d=\"M24 -24 Q27 -26 30 -24\" stroke=\"#1a1208\" stroke-width=\"1.6\" fill=\"none\"></path><path d=\"M-6 -36 Q4 -56 22 -44 Q34 -66 52 -60 Q40 -56 34 -40 Q30 -38 26 -36 Q12 -46 -2 -34 Z\" fill=\"#7a1e1a\"></path><path d=\"M-6 -36 Q-16 -62 -32 -58 Q-20 -50 -16 -36 Z\" fill=\"#1a1410\"></path><circle cx=\"52\" cy=\"-60\" r=\"3\" fill=\"#e8c073\"></circle><circle cx=\"-32\" cy=\"-58\" r=\"3\" fill=\"#e8c073\"></circle><path d=\"M-8 12 L32 12 L28 22 L-4 22 Z\" fill=\"#1a1410\"></path><path d=\"M-4 22 L4 30 L12 22 L20 30 L28 22\" fill=\"#7a1e1a\"></path></g>\n<g transform=\"translate(76 140) scale(-1 1)\"><path d=\"M0 -40 Q16 -46 26 -34 Q30 -28 30 -22 L38 -14 L31 -11 L33 -6 Q30 -3 31 0 Q28 8 18 10 L4 12 Q-2 6 0 -6 Z\" fill=\"#b4b4c0\"></path><path d=\"M0 -40 Q-2 -20 0 -6 Q-2 6 4 12 L-4 12 Q-6 -10 -4 -36 Z\" fill=\"#7c7c8a\"></path><path d=\"M24 -24 Q27 -26 30 -24\" stroke=\"#1a1208\" stroke-width=\"1.6\" fill=\"none\"></path><path d=\"M-6 -36 Q4 -56 22 -44 Q34 -66 52 -60 Q40 -56 34 -40 Q30 -38 26 -36 Q12 -46 -2 -34 Z\" fill=\"#1a1410\"></path><path d=\"M-6 -36 Q-16 -62 -32 -58 Q-20 -50 -16 -36 Z\" fill=\"#2a3a5a\"></path><circle cx=\"52\" cy=\"-60\" r=\"3\" fill=\"#e8c073\"></circle><circle cx=\"-32\" cy=\"-58\" r=\"3\" fill=\"#e8c073\"></circle><path d=\"M-8 12 L32 12 L28 22 L-4 22 Z\" fill=\"#2a3a5a\"></path><path d=\"M-4 22 L4 30 L12 22 L20 30 L28 22\" fill=\"#1a1410\"></path></g>\n<path d=\"M0 220 L0 176 L160 176 L160 220 Z\" fill=\"#120c06\"></path>\n<path d=\"M0 176 L160 176\" stroke=\"#e8c073\" stroke-opacity=\"0.25\"></path>\n<g fill=\"#c9a050\"><ellipse cx=\"26\" cy=\"190\" rx=\"6\" ry=\"2\"></ellipse><ellipse cx=\"132\" cy=\"196\" rx=\"6\" ry=\"2\"></ellipse><ellipse cx=\"112\" cy=\"186\" rx=\"5\" ry=\"1.6\" fill=\"#9a9aa6\"></ellipse></g>\n<g class=\"dk-spin\"><circle cx=\"80\" cy=\"42\" r=\"11\" fill=\"#e8c073\" stroke=\"#8a6020\" stroke-width=\"1.5\"></circle><circle cx=\"80\" cy=\"42\" r=\"6.5\" fill=\"none\" stroke=\"#8a6020\" stroke-width=\"1\"></circle></g>\n</svg>",
@@ -3606,7 +3606,7 @@ const ART = {
 "roads/disband":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 330 220\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Noon on a brown hill: the squad stood down in a line before the sergeant, quorls resting in the grass, a raven on a stone, and an empty sky\">\n<rect width=\"330\" height=\"220\" fill=\"#8a9aa8\"></rect>\n<rect width=\"330\" height=\"120\" fill=\"#a8b4be\"></rect>\n<path d=\"M0 220 L0 180 Q100 120 180 130 Q260 140 330 170 L330 220 Z\" fill=\"#6a5034\"></path>\n<g transform=\"translate(70 168) scale(0.5)\"><g fill=\"#d8e0ea\" fill-opacity=\"0.32\" stroke=\"#0e0c10\" stroke-width=\"1.1\"><ellipse cx=\"-16\" cy=\"-14\" rx=\"30\" ry=\"5.5\" transform=\"rotate(-16 -16 -14)\"></ellipse><ellipse cx=\"10\" cy=\"-15\" rx=\"30\" ry=\"5.5\" transform=\"rotate(12 10 -15)\"></ellipse><ellipse cx=\"-20\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(-6 -20 -8)\" fill-opacity=\"0.22\"></ellipse><ellipse cx=\"14\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(4 14 -8)\" fill-opacity=\"0.22\"></ellipse></g><g stroke=\"#0e0c10\" stroke-opacity=\"0.6\" stroke-width=\"0.6\"><path d=\"M-2 -6 L-40 -22\"></path><path d=\"M2 -6 L36 -8\"></path></g><path d=\"M-4 -3 L-62 -0.6 L-68 1 L-62 2.6 L-4 4 Z\" fill=\"#0e0c10\"></path><path d=\"M-10 -2.6 L-10 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-19 -2.6 L-19 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-28 -2.6 L-28 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-37 -2.6 L-37 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-46 -2.6 L-46 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-55 -2.6 L-55 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><ellipse cx=\"2\" cy=\"0.5\" rx=\"9\" ry=\"5.5\" fill=\"#0e0c10\"></ellipse><ellipse cx=\"14\" cy=\"0\" rx=\"5.5\" ry=\"5\" fill=\"#0e0c10\"></ellipse><circle cx=\"16\" cy=\"-1\" r=\"3.4\" fill=\"#2a3a4a\"></circle><circle cx=\"17\" cy=\"-2\" r=\"1\" fill=\"#cfe0f0\" fill-opacity=\"0.7\"></circle><g stroke=\"#0e0c10\" stroke-width=\"1\"><path d=\"M0 5 L-3 11 M4 5 L4 12 M8 4 L10 10\"></path></g><g fill=\"#0e0c10\"><path d=\"M-3 -4 L-1 -14 L5 -14 L6 -4 Z\"></path><circle cx=\"2.4\" cy=\"-17\" r=\"3\"></circle></g></g><g transform=\"translate(268 162) scale(0.46)\"><g fill=\"#d8e0ea\" fill-opacity=\"0.32\" stroke=\"#0e0c10\" stroke-width=\"1.1\"><ellipse cx=\"-16\" cy=\"-14\" rx=\"30\" ry=\"5.5\" transform=\"rotate(-16 -16 -14)\"></ellipse><ellipse cx=\"10\" cy=\"-15\" rx=\"30\" ry=\"5.5\" transform=\"rotate(12 10 -15)\"></ellipse><ellipse cx=\"-20\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(-6 -20 -8)\" fill-opacity=\"0.22\"></ellipse><ellipse cx=\"14\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(4 14 -8)\" fill-opacity=\"0.22\"></ellipse></g><g stroke=\"#0e0c10\" stroke-opacity=\"0.6\" stroke-width=\"0.6\"><path d=\"M-2 -6 L-40 -22\"></path><path d=\"M2 -6 L36 -8\"></path></g><path d=\"M-4 -3 L-62 -0.6 L-68 1 L-62 2.6 L-4 4 Z\" fill=\"#0e0c10\"></path><path d=\"M-10 -2.6 L-10 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-19 -2.6 L-19 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-28 -2.6 L-28 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-37 -2.6 L-37 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-46 -2.6 L-46 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-55 -2.6 L-55 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><ellipse cx=\"2\" cy=\"0.5\" rx=\"9\" ry=\"5.5\" fill=\"#0e0c10\"></ellipse><ellipse cx=\"14\" cy=\"0\" rx=\"5.5\" ry=\"5\" fill=\"#0e0c10\"></ellipse><circle cx=\"16\" cy=\"-1\" r=\"3.4\" fill=\"#2a3a4a\"></circle><circle cx=\"17\" cy=\"-2\" r=\"1\" fill=\"#cfe0f0\" fill-opacity=\"0.7\"></circle><g stroke=\"#0e0c10\" stroke-width=\"1\"><path d=\"M0 5 L-3 11 M4 5 L4 12 M8 4 L10 10\"></path></g><g fill=\"#0e0c10\"><path d=\"M-3 -4 L-1 -14 L5 -14 L6 -4 Z\"></path><circle cx=\"2.4\" cy=\"-17\" r=\"3\"></circle></g></g><g transform=\"translate(118 186) scale(0.6)\"><g fill=\"#d8e0ea\" fill-opacity=\"0.32\" stroke=\"#0e0c10\" stroke-width=\"1.1\"><ellipse cx=\"-16\" cy=\"-14\" rx=\"30\" ry=\"5.5\" transform=\"rotate(-16 -16 -14)\"></ellipse><ellipse cx=\"10\" cy=\"-15\" rx=\"30\" ry=\"5.5\" transform=\"rotate(12 10 -15)\"></ellipse><ellipse cx=\"-20\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(-6 -20 -8)\" fill-opacity=\"0.22\"></ellipse><ellipse cx=\"14\" cy=\"-8\" rx=\"26\" ry=\"4.5\" transform=\"rotate(4 14 -8)\" fill-opacity=\"0.22\"></ellipse></g><g stroke=\"#0e0c10\" stroke-opacity=\"0.6\" stroke-width=\"0.6\"><path d=\"M-2 -6 L-40 -22\"></path><path d=\"M2 -6 L36 -8\"></path></g><path d=\"M-4 -3 L-62 -0.6 L-68 1 L-62 2.6 L-4 4 Z\" fill=\"#0e0c10\"></path><path d=\"M-10 -2.6 L-10 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-19 -2.6 L-19 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-28 -2.6 L-28 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-37 -2.6 L-37 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-46 -2.6 L-46 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><path d=\"M-55 -2.6 L-55 3.2\" stroke=\"#d8e0ea\" stroke-opacity=\"0.25\" stroke-width=\"0.8\"></path><ellipse cx=\"2\" cy=\"0.5\" rx=\"9\" ry=\"5.5\" fill=\"#0e0c10\"></ellipse><ellipse cx=\"14\" cy=\"0\" rx=\"5.5\" ry=\"5\" fill=\"#0e0c10\"></ellipse><circle cx=\"16\" cy=\"-1\" r=\"3.4\" fill=\"#2a3a4a\"></circle><circle cx=\"17\" cy=\"-2\" r=\"1\" fill=\"#cfe0f0\" fill-opacity=\"0.7\"></circle><g stroke=\"#0e0c10\" stroke-width=\"1\"><path d=\"M0 5 L-3 11 M4 5 L4 12 M8 4 L10 10\"></path></g><g fill=\"#0e0c10\"><path d=\"M-3 -4 L-1 -14 L5 -14 L6 -4 Z\"></path><circle cx=\"2.4\" cy=\"-17\" r=\"3\"></circle></g></g>\n<ellipse cx=\"236\" cy=\"150\" rx=\"9\" ry=\"4.6\" fill=\"#5a5048\"></ellipse><g fill=\"#0e0c10\"><ellipse cx=\"236\" cy=\"143\" rx=\"3.2\" ry=\"2.2\"></ellipse><circle cx=\"238.6\" cy=\"140.4\" r=\"1.4\"></circle><path d=\"M239.6 140 L242 140.6 L239.6 141.2 Z\"></path><path d=\"M233 143.6 L229.6 145\" stroke=\"#0e0c10\" stroke-width=\"1\"></path></g>\n<g fill=\"#0e0c10\"><rect x=\"196\" y=\"112\" width=\"5\" height=\"20\"></rect><circle cx=\"198.5\" cy=\"108\" r=\"3.6\"></circle><rect x=\"150\" y=\"120\" width=\"4.4\" height=\"17\"></rect><circle cx=\"152.2\" cy=\"116.6\" r=\"3.1\"></circle><rect x=\"162\" y=\"120\" width=\"4.4\" height=\"17\"></rect><circle cx=\"164.2\" cy=\"116.6\" r=\"3.1\"></circle><rect x=\"174\" y=\"121\" width=\"4.4\" height=\"17\"></rect><circle cx=\"176.2\" cy=\"117.6\" r=\"3.1\"></circle><rect x=\"186\" y=\"122\" width=\"4.4\" height=\"17\"></rect><circle cx=\"188.2\" cy=\"118.6\" r=\"3.1\"></circle></g>\n</svg>",
 "paper/rations":"<div style=\"background: #d6c8a6; color: #2e2418; border-radius: 2px; padding: 34px 34px 38px; box-shadow: 0 18px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 12px; box-sizing: border-box\">\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 26px; letter-spacing: 0.08em; border-bottom: 2px solid #6e5a3a; padding-bottom: 8px\">Rations · the Fourth</div>\n<div style=\"font-family: 'IM Fell English', cursive; font-size: 17px; line-height: 2.05; color: #3a2a1a; display: flex; flex-direction: column\">\n<span>Eighteen days hardtack, five.</span>\n<span>Fourteen if the mule eats.</span>\n<span>Eleven if Kettle does.</span>\n<span data-f=\"c2_wagon\">Mule's Pell.</span>\n<span data-f=\"c2_key=light\">One day lost, west, on the sergeant's order.</span>\n<span data-f=\"c2_desPaid\">Ten silver, to deserters, for the road.</span>\n<span data-f=\"c3_cousins=paid\">Ten silver. Alley.</span>\n<span data-f=\"c5_rise=ok|near\">In line before they stood.</span>\n<span data-f=\"c6_key=cellars\">One vault. Forty and twelve. Not fired.</span>\n</div>\n<div style=\"margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 15px; font-style: italic; color: #6e5a3a\">\n<span>Kept by Brisk, corporal</span>\n<span style=\"font-family: 'IM Fell English SC', Georgia, serif; font-style: normal; font-size: 22px; color: #7a1a1a\">V</span>\n</div>\n</div>",
 "paper/file":"<div style=\"background: #e4dcc8; color: #1e1e22; border-radius: 2px; padding: 34px 34px 38px; box-shadow: 0 18px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; position: relative\">\n<div style=\"display: flex; justify-content: space-between; align-items: baseline\">\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 24px; letter-spacing: 0.14em\">File · not for the rolls</div>\n<svg width=\"54\" height=\"54\" viewBox=\"0 0 60 60\" role=\"img\" aria-label=\"A clawed stamp\"><circle cx=\"30\" cy=\"30\" r=\"27\" fill=\"none\" stroke=\"#7a2222\" stroke-width=\"2.5\" opacity=\"0.8\"></circle><path d=\"M18 44 Q22 24 20 14 M30 46 Q32 26 30 12 M42 44 Q40 24 42 14\" stroke=\"#7a2222\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.8\"></path></svg>\n</div>\n<div style=\"height: 1px; background: #8a8478\"></div>\n<div style=\"font-size: 19px; line-height: 1.55; display: flex; flex-direction: column; gap: 10px\">\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Unit.</span> Fourth squad, marines, Onearm's Host.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Noted.</span> Came up out of the Pale with all five. Somebody has noticed.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Sergeant.</span> Untan. Keeps the pay ledger. Carries a knife nobody has seen drawn.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Corporal.</span> Keeps the rations, and a ledger of them. Counts the squad twice.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Mage.</span> Cadre. Once on the High Mage's staff. Transferred with a letter that said nothing.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Sapper.</span> Falari. One spoon, listed under equipment.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Healer.</span> Keeps a list. Not ours.</p>\n<p style=\"margin: 0\"><span style=\"font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: 0.1em\">Disposition.</span> Watch.</p>\n</div>\n<div style=\"margin-top: auto; font-size: 15px; font-style: italic; color: #5a5a62\">Written in a very neat hand. The boots that carried it were clean.</div>\n</div>",
-"paper/proclamation":"<div style=\"background: #cdbb92; color: #2a1c10; border-radius: 2px; padding: 30px 30px 36px; box-shadow: 0 18px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; text-align: center; border: 6px double #6e4a22\">\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 20px; letter-spacing: 0.4em; color: #6e4a22\">By the Throne</div>\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 58px; line-height: 0.95; letter-spacing: 0.04em\">Proclamation</div>\n<div style=\"display: flex; align-items: center; gap: 12px\"><div style=\"height: 1px; width: 70px; background: #6e4a22\"></div><div style=\"width: 8px; height: 8px; background: #6e4a22; transform: rotate(45deg)\"></div><div style=\"height: 1px; width: 70px; background: #6e4a22\"></div></div>\n<p style=\"margin: 0; font-size: 21px; line-height: 1.5\">Let it be known in every city of Genabackis that the army styled <strong>Onearm's Host</strong>, with every regiment, company and squad under it, is struck from the rolls of the Empire and declared</p>\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 64px; line-height: 1; color: #7a1a1a; letter-spacing: 0.06em\">Outlaw</div>\n<p style=\"margin: 0; font-size: 19px; line-height: 1.5; font-style: italic\">No pay shall be drawn against its name. No quartermaster shall feed it. No soldier of the Empire shall count it among the living.</p>\n<div style=\"font-family: 'IM Fell English', cursive; font-size: 17px; color: #2a3a6a; margin-top: 6px\">and the mule —</div>\n<svg width=\"96\" height=\"96\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"A wax seal\" style=\"margin-top: auto\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#7a1a1a\"></circle><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"#a83a2a\" stroke-width=\"2\"></circle><path d=\"M36 60 L50 32 L64 60 Z\" fill=\"none\" stroke=\"#a83a2a\" stroke-width=\"2.5\"></path><path d=\"M14 64 Q8 74 16 80 M86 64 Q94 72 84 82\" stroke=\"#7a1a1a\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"></path></svg>\n</div>"
+"paper/proclamation":"<div style=\"background: #cdbb92; color: #2a1c10; border-radius: 2px; padding: 30px 30px 36px; box-shadow: 0 18px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; text-align: center; border: 6px double #6e4a22\">\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 20px; letter-spacing: 0.4em; color: #6e4a22\">By the Throne</div>\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 58px; line-height: 0.95; letter-spacing: 0.04em\">Proclamation</div>\n<div style=\"display: flex; align-items: center; gap: 12px\"><div style=\"height: 1px; width: 70px; background: #6e4a22\"></div><div style=\"width: 8px; height: 8px; background: #6e4a22; transform: rotate(45deg)\"></div><div style=\"height: 1px; width: 70px; background: #6e4a22\"></div></div>\n<p style=\"margin: 0; font-size: 21px; line-height: 1.5\">Let it be known in every city of Genabackis that the army styled <strong>Onearm's Host</strong>, with every regiment, company and squad under it, is struck from the rolls of the Empire and declared</p>\n<div style=\"font-family: 'IM Fell English SC', Georgia, serif; font-weight: 700; font-size: 64px; line-height: 1; color: #7a1a1a; letter-spacing: 0.06em\">Outlaw</div>\n<p style=\"margin: 0; font-size: 19px; line-height: 1.5; font-style: italic\">No pay shall be drawn against its name. No quartermaster shall feed it. No soldier of the Empire shall count it among the living.</p>\n<div style=\"font-family: 'IM Fell English', cursive; font-size: 17px; color: #2a3a6a; margin-top: 6px\">and the mule \u2014</div>\n<svg width=\"96\" height=\"96\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"A wax seal\" style=\"margin-top: auto\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#7a1a1a\"></circle><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"#a83a2a\" stroke-width=\"2\"></circle><path d=\"M36 60 L50 32 L64 60 Z\" fill=\"none\" stroke=\"#a83a2a\" stroke-width=\"2.5\"></path><path d=\"M14 64 Q8 74 16 80 M86 64 Q94 72 84 82\" stroke=\"#7a1a1a\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"></path></svg>\n</div>"
 };
 
 
@@ -3693,8 +3693,8 @@ const artViewOpen = () => { const v = $('#artview'); return !!(v && !v.hidden); 
 
  
  
-const ART_MAPS = [['map/pale', 'Pale under the Spawn', 0, 'A sapper’s sketch of the ruins and the Host’s camp.'], ['map/genabackis', 'Genabackis', 8, 'The road from Pale to the city of blue fire.'],
-  ['map/daru', 'Darujhistan', 8, 'The city, pinned where the Fourth has been.'], ['map/gadrobi', 'The Gadrobi Hills', 5, 'The ridge, the barrow, and the Adjunct’s camp.']];
+const ART_MAPS = [['map/pale', 'Pale under the Spawn', 0, 'A sapper\u2019s sketch of the ruins and the Host\u2019s camp.'], ['map/genabackis', 'Genabackis', 8, 'The road from Pale to the city of blue fire.'],
+  ['map/daru', 'Darujhistan', 8, 'The city, pinned where the Fourth has been.'], ['map/gadrobi', 'The Gadrobi Hills', 5, 'The ridge, the barrow, and the Adjunct\u2019s camp.']];
 function artJournalHTML(){
   if (!ARTON() || !S) return '';
   const r = artReach(), maps = ART_MAPS.filter(m => m[2] <= r);
@@ -5595,8 +5595,8 @@ function cardSequence(done, opt = {}){
   const reader = readingReader(), spread = (opt.spread && SPREADS[opt.spread]) || readingSpread(reader), bones = !!spread.bones, tbl = readingTable(opt); DECKBACK_NOW = reader; READ_NOW = spread;
   el.style.setProperty('--tbl', rgba(tbl.dark, .94));
   el.innerHTML = `<canvas id="ccv"></canvas><div class="cf" id="cfText"><div class="cn">${esc(c.name)}</div><div class="cfx">${esc(c.fx || '')}</div><div class="ct">${smartq(esc(ctxt || '').replace(/&quot;/g,'"'))}</div>
-    ${pc ? `<div class="cfold"><span class="fold">✦ Tattersail's Fold: or keep the first card,</span> <b>${esc(pc.name)}</b> <span>${esc(pc.fx || '')}</span></div>` : ''}
-    <div class="row cfrow"><button class="btn primary" id="cfGo">${second ? `Keep ${esc(c.name)}` : self ? 'Put the card away' : bones ? 'Gather the bones' : BK && BK.done ? BK.done() : S.chapter ? "Put the cards away" : "Descend"}</button>${vis ? `<button class="btn vis" id="cfVis">✦ ${BK && BK.look ? BK.look() : 'Look into the card'}</button>` : ''}${second ? `<button class="btn" id="cfKeep">Keep ${esc(pc.name)}</button>` : ''}${canFold ? `<button class="btn trk" id="cfFold">✦ Draw again · Tattersail's Fold</button>` : ''}</div></div>`;
+    ${pc ? `<div class="cfold"><span class="fold">\u2726 Tattersail's Fold: or keep the first card,</span> <b>${esc(pc.name)}</b> <span>${esc(pc.fx || '')}</span></div>` : ''}
+    <div class="row cfrow"><button class="btn primary" id="cfGo">${second ? `Keep ${esc(c.name)}` : self ? 'Put the card away' : bones ? 'Gather the bones' : BK && BK.done ? BK.done() : S.chapter ? "Put the cards away" : "Descend"}</button>${vis ? `<button class="btn vis" id="cfVis">\u2726 ${BK && BK.look ? BK.look() : 'Look into the card'}</button>` : ''}${second ? `<button class="btn" id="cfKeep">Keep ${esc(pc.name)}</button>` : ''}${canFold ? `<button class="btn trk" id="cfFold">\u2726 Draw again · Tattersail's Fold</button>` : ''}</div></div>`;
   const cv = $('#ccv'), ctx = cv.getContext('2d'); const dpr = DPR();
   let img = null, lay = null;
   const sq = !!(BK && BK.square && BK.square());
@@ -7747,7 +7747,7 @@ function offerInstall(){
   const way = installWay(); if (!way || installLater(way)) { slot.innerHTML = ''; return; }
   slot.innerHTML = way === 'prompt'
     ? `<div class="inst" id="instOffer"><div><b>Play it as a desktop app</b><small>Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.</small></div><div class="row"><button class="btn primary" id="bInst">Install</button><button class="btn" id="bInstNo">Not now</button></div></div>`
-    : `<div class="inst" id="instOffer"><div><b>Play it as a Mac app</b><small>In Safari's menu bar: File › Add to Dock. The Dock app keeps its own saves, so copy your sergeant's save code first (Settings › Saves and backups) and load it there.</small></div><div class="row"><button class="btn" id="bInstNo">Got it</button></div></div>`;
+    : `<div class="inst" id="instOffer"><div><b>Play it as a Mac app</b><small>In Safari's menu bar: File \u203A Add to Dock. The Dock app keeps its own saves, so copy your sergeant's save code first (Settings \u203A Saves and backups) and load it there.</small></div><div class="row"><button class="btn" id="bInstNo">Got it</button></div></div>`;
   if ($('#bInst')) $('#bInst').onclick = async () => { AUDIO.play('click'); const ok = await runInstall();
     slot.innerHTML = ok ? `<p class="fine inst-ok">Installed. It opens in its own window from your desktop, taskbar or Start menu; this tab can close.</p>` : ''; };
   $('#bInstNo').onclick = () => { AUDIO.play('click'); installMark(way === 'dock' ? 'dock-seen' : 'later'); slot.innerHTML = ''; };
@@ -7856,7 +7856,7 @@ function showTitle(fresh, want){
     ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name.replace(/\bUnwitnessed\b/, 'Un\u00ADwitnessed')}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
     <div id="bookRows">${bookRows(tb)}</div>
     <div class="field" id="impField" ${impShow(tb) ? '' : 'hidden'}>${impInner(tb)}</div>
-    <div class="field"><label for="nm" id="nmLab">${list.some(e => onShelf(e, tb)) ? 'Or a new sergeant’s name' : 'Your sergeant’s name'}</label><input type="text" id="nm" maxlength="18" value="${taken('Hask') ? '' : 'Hask'}" placeholder="Name your sergeant" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
+    <div class="field"><label for="nm" id="nmLab">${list.some(e => onShelf(e, tb)) ? 'Or a new sergeant\u2019s name' : 'Your sergeant\u2019s name'}</label><input type="text" id="nm" maxlength="18" value="${taken('Hask') ? '' : 'Hask'}" placeholder="Name your sergeant" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
     <div class="field" id="impField2" ${tb === 'bh' || tb === 'rg' || tb === 'dod' || tb === 'tcg' ? '' : 'hidden'}>${impInner2(tb)}</div>
     <div class="field"><label>Difficulty</label><div class="seg dseg">${Object.entries(DIFFS).map(([k, d]) => `<button class="btn ${k === 'soldier' ? 'on' : ''}" data-diff="${k}">${d.name}</button>`).join('')}</div><small class="fine" id="dBlurb">${DIFFS.soldier.blurb} You can change it later in Settings.</small></div>
     ${iosNote}
@@ -7918,7 +7918,7 @@ function showTitle(fresh, want){
     const disarm = () => { if (b.dataset.arm) { delete b.dataset.arm; b.classList.remove('warn'); b.classList.add('primary'); msg(''); } b.textContent = label(); };
     document.querySelectorAll('.bseg [data-book]').forEach(x => x.onclick = () => { AUDIO.play('click'); book = x.dataset.book; document.querySelectorAll('.bseg [data-book]').forEach(y => y.classList.toggle('on', y === x));
       $('#bBlurb').textContent = BOOKS[book].blurb; titleDress(book); const f = $('#impField'); f.hidden = !impShow(book); f.innerHTML = impInner(book); const f2 = $('#impField2'); if (f2) { f2.hidden = book !== 'bh' && book !== 'rg' && book !== 'dod' && book !== 'tcg'; f2.innerHTML = impInner2(book); } bindImp();
-      $('#bookRows').innerHTML = bookRows(book); bindLoads($('#bookRows')); bindDels($('#bookRows'), () => book); $('#nmLab').textContent = list.some(e => onShelf(e, book)) ? 'Or a new sergeant’s name' : 'Your sergeant’s name'; if (book === 'bh') $('#nmLab').textContent = 'The Third’s sergeant (with the Fourteenth)'; if (book === 'rg') $('#nmLab').textContent = 'The Third’s sergeant (lent to the marines)'; if (book === 'dod') $('#nmLab').textContent = 'The Third’s sergeant (with the heavies)'; if (book === 'tcg') $('#nmLab').textContent = 'The Third’s sergeant (with the heavies)'; disarm(); });
+      $('#bookRows').innerHTML = bookRows(book); bindLoads($('#bookRows')); bindDels($('#bookRows'), () => book); $('#nmLab').textContent = list.some(e => onShelf(e, book)) ? 'Or a new sergeant\u2019s name' : 'Your sergeant\u2019s name'; if (book === 'bh') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the Fourteenth)'; if (book === 'rg') $('#nmLab').textContent = 'The Third\u2019s sergeant (lent to the marines)'; if (book === 'dod') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the heavies)'; if (book === 'tcg') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the heavies)'; disarm(); });
     document.querySelectorAll('[data-diff]').forEach(x => x.onclick = () => { AUDIO.play('click'); diff = x.dataset.diff; document.querySelectorAll('[data-diff]').forEach(y => y.classList.toggle('on', y === x)); $('#dBlurb').textContent = `${DIFFS[diff].blurb} You can change it later in Settings.`; });
     nm.oninput = () => disarm();
     nm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); b.click(); } };
@@ -7937,7 +7937,7 @@ function showTitle(fresh, want){
         if (book === 'dod' && typeof b9ImpName === 'function') { const nmv = s2.value && b9ImpName(s2.value, 'l'); if (nmv) n2.value = nmv.slice(0, 18); if ($('#impDesc2')) $('#impDesc2').innerHTML = `${b9ImpDesc(s2.value, 'l')}${s2.value ? '' : ' Only a finished Book Seven whose Letherii stayed in the army (the army road).'}`; return; }
         if (o) n2.value = String(o.name || 'Brann').slice(0, 18); };
       const s3 = $('#impSel3'); if (s3) s3.onchange = () => { if ($('#impDesc3') && typeof b10ImpDesc === 'function') $('#impDesc3').innerHTML = `${b10ImpDesc(s3.value, 'f')}${s3.value ? '' : ' Only a finished Book Eight on the east road.'}`; }; }
-    bindImp(); bindLoads($('#bookRows')); bindDels($('#bookRows'), () => book); if (book === 'bh') $('#nmLab').textContent = 'The Third’s sergeant (with the Fourteenth)'; if (book === 'rg') $('#nmLab').textContent = 'The Third’s sergeant (lent to the marines)'; if (book === 'dod') $('#nmLab').textContent = 'The Third’s sergeant (with the heavies)'; if (book === 'tcg') $('#nmLab').textContent = 'The Third’s sergeant (with the heavies)';
+    bindImp(); bindLoads($('#bookRows')); bindDels($('#bookRows'), () => book); if (book === 'bh') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the Fourteenth)'; if (book === 'rg') $('#nmLab').textContent = 'The Third\u2019s sergeant (lent to the marines)'; if (book === 'dod') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the heavies)'; if (book === 'tcg') $('#nmLab').textContent = 'The Third\u2019s sergeant (with the heavies)';
     $('#bBack').onclick = () => { AUDIO.play('click'); showTitle(); };
     if (fresh && !want) nm.focus();
   } else {
@@ -8169,7 +8169,7 @@ function updWays(){
   const fresh = (a.npcs || []).some(n => (!n.show || n.show()) && n.fresh && n.fresh());
   WAYS.forEach(w => { w.score = score(w) * 2 + told(w) * .5; }); WAYS.sort((p, q) => q.score - p.score); WAYS.forEach((w, i) => { w.lead = i === 0 && score(w) > 0 && !fresh; });
   if (!el) return;
-  el.innerHTML = WAYS.length ? `<span class="wk">Ways on</span>${WAYS.map((w, i) => `<button class="btn mini way${w.lead ? ' lead' : ''}" data-way="${i}">${w.exit ? '➜' : '◆'} ${esc(w.label)}</button>`).join('')}` : '';
+  el.innerHTML = WAYS.length ? `<span class="wk">Ways on</span>${WAYS.map((w, i) => `<button class="btn mini way${w.lead ? ' lead' : ''}" data-way="${i}">${w.exit ? '\u279C' : '\u25C6'} ${esc(w.label)}</button>`).join('')}` : '';
   el.hidden = !WAYS.length;
   el.querySelectorAll('[data-way]').forEach(b => b.onclick = () => { AUDIO.play('click'); goWay(WAYS[+b.dataset.way]); });
 }
@@ -8453,15 +8453,15 @@ function float(u, txt, col, big){ const now = performance.now(), n = B.fx.filter
   B.fx.push({kind:'txt', x:u.x, y:u.y, txt, col, big, t:now + n*140}); }
 function hurt(u, n, crit){ if (u.hp <= 0) return;
   if (u.side === 'p' && !u.ally && DIFF().dmg !== 1) n = Math.max(1, Math.round(n * DIFF().dmg));
-  if (u.soakNext) { const cut = Math.min(u.soakNext, n - 1); u.soakNext = 0; if (cut > 0) { n -= cut; blog(`<em>The blow skids off ${soakWord(u)}</em> (−${cut}).`); } }
-  if (u.ward > 0 && n > 0) { const a = Math.min(u.ward, n); u.ward -= a; n -= a; float(u, 'ward −' + a, '#dfe8f0'); blog(`${u.name}'s ward takes ${a}${u.ward ? `; ${u.ward} of it left` : ' and is gone'}.`); if (!n) { u.flash = performance.now(); AUDIO.play('hurt'); return; } }
+  if (u.soakNext) { const cut = Math.min(u.soakNext, n - 1); u.soakNext = 0; if (cut > 0) { n -= cut; blog(`<em>The blow skids off ${soakWord(u)}</em> (\u2212${cut}).`); } }
+  if (u.ward > 0 && n > 0) { const a = Math.min(u.ward, n); u.ward -= a; n -= a; float(u, 'ward \u2212' + a, '#dfe8f0'); blog(`${u.name}'s ward takes ${a}${u.ward ? `; ${u.ward} of it left` : ' and is gone'}.`); if (!n) { u.flash = performance.now(); AUDIO.play('hurt'); return; } }
   if (u.side === 'p' && !u.ally && u.hp - n <= 0 && S.f && S.f.hoodRepCh !== (S.chapter || 0) && Object.values((S.gear && S.gear[u.id]) || {}).includes('hoodrep')) { S.f.hoodRepCh = S.chapter || 0; n = u.hp - 1; blog(`<em>The little black bottle at ${u.name}'s throat cracks.</em> ${u.name} does not go down. Nobody can explain it. Doctor Brack could, at length.`); float(u, 'repelled', '#9fb3d9'); }
   if (u.side === 'p' && !u.ally && S.card === 'herald' && u.hp - n <= 0 && !B.used.herald) { B.used.herald = true; n = u.hp - 1; blog(`<em>The Herald turns its head.</em> ${u.name} stays standing at 1 health.`); float(u, 'spared', '#8fa38a'); }
   if (u.side === 'p' && !u.ally && u.hp - n <= 0 && boon('hood') && !(S.boons.spared && S.boons.spared[u.id])) { (S.boons.spared ??= {})[u.id] = 1; n = u.hp - 1; blog(`<em>The gate stays shut.</em> ${u.name} stays up at 1 health.`); float(u, 'the gate holds', '#8fa38a'); }
   if (u.stanch && u.stanch.hp > 0 && u.hp - n < 1) { n = Math.max(0, u.hp - 1); float(u, 'held', '#9fe0b8'); blog(`${u.name} should have gone down. ${u.stanch.name} said no.`); if (!n) { u.flash = performance.now(); AUDIO.play('hurt'); return; } }
   if (u.immortal && u.hp - n < 1) { n = Math.max(0, u.hp - 1); float(u, 'holds', '#bfe8ff'); if (!n) { u.flash = performance.now(); AUDIO.play('hurt'); return; } }
   if (u.side === 'e') tally('dealt', Math.min(n, u.hp)); else if (!u.ally) tally('taken', Math.min(n, u.hp));
-  u.hp = Math.max(0, u.hp - n); if (u.hp === 0 && u.side === 'e') { tally('kills'); holdDown(u); } if (u.immortal && u.hp === 1 && u.side === 'e' && !u.knelt) { u.knelt = true; holdDown(u, true); } if (!(u.immortal && u.hp === 1)) float(u, '−' + n + (crit ? '!' : ''), crit ? '#ffcf7a' : '#f08a7c', crit); u.flash = performance.now(); bloodDecal(u.x, u.y, n >= 8);
+  u.hp = Math.max(0, u.hp - n); if (u.hp === 0 && u.side === 'e') { tally('kills'); holdDown(u); } if (u.immortal && u.hp === 1 && u.side === 'e' && !u.knelt) { u.knelt = true; holdDown(u, true); } if (!(u.immortal && u.hp === 1)) float(u, '\u2212' + n + (crit ? '!' : ''), crit ? '#ffcf7a' : '#f08a7c', crit); u.flash = performance.now(); bloodDecal(u.x, u.y, n >= 8);
   if (u.side === 'p' && !u.ally) redFlash(); if (n >= 8 || crit) shakeMap();
   if (u.hp === 0) { u.deadAt = performance.now(); AUDIO.play('death'); sparks(u.x, u.y, 14, u.side === 'p' ? '#d6a24a' : '#9a3a30', .6); blog(u.side === 'p' ? `<em>${u.name} goes down!</em>` : `${u.name} falls.`); } else AUDIO.play('hurt'); }
 function heal(u, n){ const before = u.hp; wardFrom(u, before, n); u.hp = Math.min(u.maxhp, u.hp + n);  if (u.side === 'p' && !u.ally) tally('healed', u.hp - before); if (u.hp > before) float(u, '+'+(u.hp-before), '#9fe0b8'); u.healed = performance.now(); }
@@ -8664,7 +8664,7 @@ const AB = {
     run(u,x,y){ const pt = scatter(u,x,y,1,1); throwArc(u, pt, () => { blast(pt, [[1,6,0],[1,6,0]], '#ff7a3a'); AUDIO.play('burner'); sparks(pt.x, pt.y, 30, '#ff9a3a', .6);
       for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) if (!wall(pt.x+dx, pt.y+dy)) B.fires.push({x:pt.x+dx, y:pt.y+dy, until:B.round+2}); });
       blog(`${u.name} throws a burner. The ${placeWord(B.def)} fills with orange light.`); }},
-  cusser:{name:'Cusser', item:'cusser', boom:true, aoe:2, range:3, desc:()=>'Fired from the crossbow\'s cradle, range 3: nobody throws a cusser by hand twice. 3d8 to the centre and everything next to it, 1d8 one step further. An enemy also loses half its full health at the centre and beside it, a seventh one step further (a leader half that). Scatters on a 1–2.' + (maudKept() ? ' Maud, Chub\'s cusser, stays in the satchel: Kettle is keeping her for the one that matters.' : ''),
+  cusser:{name:'Cusser', item:'cusser', boom:true, aoe:2, range:3, desc:()=>'Fired from the crossbow\'s cradle, range 3: nobody throws a cusser by hand twice. 3d8 to the centre and everything next to it, 1d8 one step further. An enemy also loses half its full health at the centre and beside it, a seventh one step further (a leader half that). Scatters on a 1\u20132.' + (maudKept() ? ' Maud, Chub\'s cusser, stays in the satchel: Kettle is keeping her for the one that matters.' : ''),
     run(u,x,y){ const pt = scatter(u,x,y,2,R(2)+1); throwArc(u, pt, () => { blast(pt, [[3,8,0],[3,8,0],[1,8,0]], '#fff1c2'); AUDIO.play('cusser'); sparks(pt.x, pt.y, 60, '#fff1c2', 1.6); shakeMap(); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }); blog(`${u.name} cradles a cusser on the crossbow and looses it. The ${placeWord(B.def) === 'tunnel' || placeWord(B.def) === 'vault' ? 'ceiling' : 'ground'} thinks about it.`); }},
   smoker:{name:'Smoker', item:'smoker', boom:true, aoe:1, range:4, smoke:true, desc:()=>'Throw, range 4. A 3×3 of smoke for 2 rounds: nobody shoots into it, out of it or through it. Blades still work. A natural 1 scatters it.',
     run(u,x,y){ const pt = scatter(u,x,y,1,1); throwArc(u, pt, () => { AUDIO.play('smoker'); sparks(pt.x, pt.y, 18, '#9a968e', .35);
@@ -8673,7 +8673,7 @@ const AB = {
       blog(`${u.name} breaks a smoker. Grey rolls out across the ${placeWord(B.def)} and sits there like a held breath.`); }},
  
  
-  phantom:{name:'Phantom', strain:2, desc:()=>`Meanas shadow over the eyes of an enemy within 5 for its next ${2 + lvT()} turns: it swings at phantoms, and half the blows that would have landed go into the dark (−50% to hit). Grows with level. Strain 2.`,
+  phantom:{name:'Phantom', strain:2, desc:()=>`Meanas shadow over the eyes of an enemy within 5 for its next ${2 + lvT()} turns: it swings at phantoms, and half the blows that would have landed go into the dark (\u221250% to hit). Grows with level. Strain 2.`,
     tiles:u=>foes().filter(f => cheb(u,f) <= 5 && sees(u,f)),
     run(u,x,y){ const t = unitAt(x,y); AUDIO.play('shadow'); B.fx.push({kind:'bolt', from:{x:u.x,y:u.y}, to:{x:t.x,y:t.y}, col:'#9a86e0', t:performance.now(), dur:400, wob:true});
       t.blindTurns = 2 + lvT(); float(t,'blinded','#9a86e0'); sparks(t.x, t.y, 14, '#6a58b0', .45);
@@ -8844,7 +8844,7 @@ function attack(a, t, o={}){
   const land = o.land != null ? o.land : ranged ? pace(200) : pace(140);
   if (!hit) { blog(dark ? `${a.name} ${verb} ${t.name} and hits a phantom instead: the blow goes into the dark${tagTxt}${math}.` : `${a.name} ${verb} ${t.name} and misses${tagTxt}${math}.`); later(() => { float(t, dark ? 'into the dark' : 'miss', dark ? '#9a86e0' : '#a99a88'); if (!ranged) sparks(t.x, t.y - .2, 4, '#cfc8b8', .5); }, land); return {hit:false}; }
   const dd = o.dmg || a.dmg; let dmg = roll(crit ? dd[0]*2 : dd[0], dd[1], dd[2]) + (t.markedUntil >= B.round ? (t.markDmg || 2) : 0) + (t.rimeUntil >= B.round ? (t.rimeDmg || 2) : 0) + (a.side === 'p' && a.rallyUntil >= B.round ? 2 : 0) + (mine && !a.ally ? (boon('boar') ? 3 : 0) + (boon('tiger') ? 2 : 0) + (boon('tarthenal') ? 2 : 0) + (boon('tears') && a.tearsTurn !== B.turn ? (a.tearsTurn = B.turn, 2) : 0) : 0);
-  if (t.dr && !crit) { const cut = Math.min(t.dr, dmg - 1); if (cut > 0) { dmg -= cut; tagTxt = tagTxt ? tagTxt.replace(/\]<\/span>$/, `, hide −${cut}]</span>`) : ` <span class="stat">[hide −${cut}]</span>`; } }
+  if (t.dr && !crit) { const cut = Math.min(t.dr, dmg - 1); if (cut > 0) { dmg -= cut; tagTxt = tagTxt ? tagTxt.replace(/\]<\/span>$/, `, hide \u2212${cut}]</span>`) : ` <span class="stat">[hide \u2212${cut}]</span>`; } }
   const past = t.soak ? soakPast(a, t, o, ranged, fl) : null;
   if (past && past !== 'flank') { const w = {sorcery:'sorcery', aimed:'aimed', pierce:'pierces'}[past]; tagTxt = tagTxt ? tagTxt.replace(/\]<\/span>$/, `, ${w}]</span>`) : ` <span class="stat">[${w}]</span>`; }
   blog(`${a.name} ${verb} ${t.name}${crit ? ', <em>critical</em>' : ''}: ${dmg} damage${tagTxt}${math}.`);
@@ -9079,7 +9079,7 @@ function battleStyle(){
   if (document.getElementById('bstyle')) return;
   const st = document.createElement('style'); st.id = 'bstyle';
   st.textContent = `.bhud{align-items:center}.bhud .bhead{min-width:0;flex:1 1 auto}
-.bhud .loc{font-size:calc(1.2rem / var(--fs, 1));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* v13.47.1: two lines before it trims (the wide layout showed only "The …") */
+.bhud .loc{font-size:calc(1.2rem / var(--fs, 1));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* v13.47.1: two lines before it trims (the wide layout showed only "The \u2026") */
 .bhud .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin-top:2px}.bhud .sub.open{white-space:normal}
 .objective b{color:#ffe0a0;font-weight:600;white-space:nowrap}
 #order{gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
@@ -9171,7 +9171,7 @@ function updBattleUI(){
   if ($('#objective') && ob) $('#objective').innerHTML = `${ob.text} · <b>${B.round >= ob.rounds && !B.over ? 'last round' : `round ${Math.max(1, Math.min(B.round, ob.rounds))} of ${ob.rounds}`}</b>`;
   const u = B.cur, ub = $('#ubar');
   B.reach = null; B.hl = {atk:new Set(), tgt:new Set(), aoo:new Set(), flank:new Set(), pct:new Map()};
-  if (!u || B.over) { ub.innerHTML = `<div class="bhint">${B.over ? 'The fighting stops.' : 'Rolling initiative…'}</div>`; return; }
+  if (!u || B.over) { ub.innerHTML = `<div class="bhint">${B.over ? 'The fighting stops.' : 'Rolling initiative\u2026'}</div>`; return; }
   if (u.side === 'e' || u.ally) { ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag ${u.ally ? 'ally' : 'foe'}">${u.ally ? 'ally' : 'enemy turn'}</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.stun ? '<span class="stat">dazed</span>' : ''}</div><div class="bhint">${smartq(u.ally ? (u.dog ? 'Sathi\'s dog. He goes where she points, and a little further.' : 'They fight for themselves. It happens to help.') : 'Watch the one ringed in red.')}</div>`; return; }
   const mvLeft = B.mvLeft ?? u.mv;
   if (!B.moved && !B.busy) { B.reach = reachSafe(u.x, u.y, (x,y) => passFriend(x,y,u), mvLeft, (x,y) => leaveCost(u, x, y)); B.reach.forEach((n, k) => { if (n.d && !free(n.x, n.y, u)) B.reach.delete(k); }); }
@@ -9192,15 +9192,15 @@ function updBattleUI(){
       else if (a.smoke) { const cov = B.units.filter(v => v.hp > 0 && cheb(v, B.aim) <= a.aoe); hint = `Tap the marked tile again to ${a.darkness ? 'call it' : 'throw'}. ${cov.length ? `The ${a.darkness ? 'dark' : 'smoke'} covers ${cov.map(v => esc(v.name)).join(', ')}.` : `The ${a.darkness ? 'dark' : 'smoke'} covers empty ground.`} Nobody shoots into it, out of it or through it.`; }
       else { const caught = B.units.filter(v => v.hp > 0 && cheb(v, B.aim) <= a.aoe), mine = caught.filter(v => v.side === 'p'), theirs = caught.length - mine.length;
         hint = `Tap the marked tile again to throw. ${theirs ? `It catches ${theirs === 1 ? 'one enemy' : theirs + ' enemies'}.` : 'No enemy in the blast.'}${mine.length ? ` <span class="warn">And ${mine.map(v => esc(v.name)).join(', ')}.</span>` : ''}`; } } }
-  const wnd = injuryOf(u.id), buffs = [wnd ? `${wnd.name.replace(/^an? /, '')} (${injuryFx(wnd)})` : '', u.veilUntil >= B.round ? 'veiled' : '', u.rallyUntil >= B.round ? 'rallied (+2 hit, +2 damage)' : '', lineCovers(u) ? 'in the line' : '', u.luckyTurn === B.turn ? 'the Lady pulls' : '', u.dazzleUntil >= B.round ? 'dazzled' : '', u.bleed > 0 ? 'bleeding' : '', u.burnTurns > 0 ? `on fire (${u.burnTurns} turn${u.burnTurns > 1 ? 's' : ''})` : '', u.steady ? 'steady (+2)' : '', postedUp(u) ? 'posted up' : '', u.clawMarkUntil >= B.round ? 'marked by the Claw' : '', u.stanch ? 'stanched' : '', u.turned ? 'turned on its own' : '', u.blindTurns > 0 ? `blinded by shadow (−50% to hit, ${u.blindTurns} turn${u.blindTurns > 1 ? 's' : ''})` : '', B.howlUntil >= B.round ? 'shaken by the howl' : ''].filter(Boolean).join(' · ');
+  const wnd = injuryOf(u.id), buffs = [wnd ? `${wnd.name.replace(/^an? /, '')} (${injuryFx(wnd)})` : '', u.veilUntil >= B.round ? 'veiled' : '', u.rallyUntil >= B.round ? 'rallied (+2 hit, +2 damage)' : '', lineCovers(u) ? 'in the line' : '', u.luckyTurn === B.turn ? 'the Lady pulls' : '', u.dazzleUntil >= B.round ? 'dazzled' : '', u.bleed > 0 ? 'bleeding' : '', u.burnTurns > 0 ? `on fire (${u.burnTurns} turn${u.burnTurns > 1 ? 's' : ''})` : '', u.steady ? 'steady (+2)' : '', postedUp(u) ? 'posted up' : '', u.clawMarkUntil >= B.round ? 'marked by the Claw' : '', u.stanch ? 'stanched' : '', u.turned ? 'turned on its own' : '', u.blindTurns > 0 ? `blinded by shadow (\u221250% to hit, ${u.blindTurns} turn${u.blindTurns > 1 ? 's' : ''})` : '', B.howlUntil >= B.round ? 'shaken by the howl' : ''].filter(Boolean).join(' · ');
   const endHot = B.acted || (B.moved && !inReach);
   ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag you">your turn</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.ward ? `<span class="chip ward">ward ${u.ward}</span>` : ''}${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.magic ? `<span class="stat st">strain ${u.strain}/${strMax()}</span>` : ''}<span class="stat">${u.rng > 1 ? `range ${u.rng}` : 'melee'} · move ${mvLeft}/${u.mv}</span>${buffs ? `<span class="stat">${buffs}</span>` : ''}</div>
     <div class="bhint">${smartq(tapWord(hint))}</div>
     <div class="abil">${u.ab.map(k => { const a = AB[k]; const cnt = a.item ? `<small>×${itemLeft(a.item)}</small>` : a.trick && TRICKS[a.trick].use === 'chapter' ? `<small>×${trickLeft(a.trick)}</small>` : ''; const dis = (B.acted && !a.free) || !abOk(u,k);
-      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '✦ ' : ''}${smartq(a.name)}${cnt}</button>`; }).join('')}
+      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '\u2726 ' : ''}${smartq(a.name)}${cnt}</button>`; }).join('')}
       ${!B.acted && abOk(u, 'stabilise') ? `<button class="btn stab ${B.mode === 'stabilise' ? 'on' : ''}" id="ab_stabilise" data-k="stabilise">Stabilise</button>` : ''}
       <button class="btn ${endHot ? 'primary' : ''} ${endArming(u) ? 'arming' : ''}" id="bEnd">End turn</button></div>
-    <p class="hint keys" aria-hidden="true">${(() => { const n = u.ab.length + (!B.acted && abOk(u, 'stabilise') ? 1 : 0); return `${n > 1 ? `<kbd>1</kbd>–<kbd>${n}</kbd>` : '<kbd>1</kbd>'} ${n > 1 ? 'abilities' : 'ability'}`; })()} · <kbd>Space</kbd> end turn · <kbd>Esc</kbd> cancel</p>`;
+    <p class="hint keys" aria-hidden="true">${(() => { const n = u.ab.length + (!B.acted && abOk(u, 'stabilise') ? 1 : 0); return `${n > 1 ? `<kbd>1</kbd>\u2013<kbd>${n}</kbd>` : '<kbd>1</kbd>'} ${n > 1 ? 'abilities' : 'ability'}`; })()} · <kbd>Space</kbd> end turn · <kbd>Esc</kbd> cancel</p>`;
   ub.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     if (!B || B.busy || B.cur !== u) return; const k = b.dataset.k; AUDIO.play('click');
     if (B.mode === k) { B.mode = 'act'; B.aim = null; return updBattleUI(); }
@@ -9372,7 +9372,7 @@ function drawBattle(t){
     if (u.burnTurns > 0) glow(ctx, cx, cy - T*.35, T*.8, '#ff7a3a', .32 + (RM ? 0 : Math.sin(t/70 + cx)*.1));
     if (u.dazzleUntil >= B.round) glow(ctx, cx, cy - T*.5, T*.7, '#6fb7ff', .22 + (RM ? 0 : Math.sin(t/120)*.06));
     if (lineCovers(u)) { ctx.strokeStyle = 'rgba(232,192,115,.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy + T*.06, T*.46, T*.19, 0, 0, 7); ctx.stroke(); }
-    if (u.cantRound === B.round) { ctx.fillStyle = '#f2c46b'; ctx.font = `${Math.round(T*.28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('✋', cx, cy - T*1.05); }
+    if (u.cantRound === B.round) { ctx.fillStyle = '#f2c46b'; ctx.font = `${Math.round(T*.28)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('\u270B', cx, cy - T*1.05); }
     if (u.markedUntil >= B.round) { ctx.strokeStyle = 'rgba(242,196,107,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.ellipse(cx, cy + T*.04, T*.4, T*.16, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     const arrive = u.arrived ? clamp((now - u.arrived) / 450, 0, 1) : 1;
     const bite = B.fx.filter(f => f.kind === 'teeth' && f.x === u.x && f.y === u.y && now >= f.t && now - f.t < f.dur), fx0 = d.x*T + T/2, fy0 = d.y*T + T*.6, held = u.earthUntil >= B.round && !bite.length;
@@ -9484,7 +9484,7 @@ Object.assign(AB, {
     run(u){ AUDIO.play('heal'); const near = party().filter(p => !p.ally && cheb(p, u) <= 4);
       near.forEach(p => { heal(p, roll(1,6,2 + lvB())); if (p.stun) { p.stun = false; float(p, 'awake', '#9fe0b8'); } B.fires = B.fires.filter(f => !(f.x === p.x && f.y === p.y)); putOut(p); sparks(p.x, p.y, 10, '#c8e0a0', .35); });
       blog(`${u.name} sings the Rhivi words for the dead, low, the way Sethand's people sing them. The grass in them carries ${near.length > 1 ? 'the squad' : u.name} a little way.`); }},
-  t_pull:{name:TRICKS.pull.name, trick:'pull', self:true, free:true, desc:()=>'Spin the coin: this turn\'s attack rolls twice and keeps the better. The Lord pushes back: the squad\'s next check is −2. Does not use the action.',
+  t_pull:{name:TRICKS.pull.name, trick:'pull', self:true, free:true, desc:()=>'Spin the coin: this turn\'s attack rolls twice and keeps the better. The Lord pushes back: the squad\'s next check is \u22122. Does not use the action.',
     ok:u=>!B.acted && u.luckyTurn !== B.turn,
     run(u){ u.luckyTurn = B.turn; S.push = 1; AUDIO.play('coin'); float(u, 'the Lady pulls', '#e8c073'); sparks(u.x, u.y, 10, '#e8c073', .4); blog(`${u.name} spins a coin on a thumbnail and pockets it without checking the face.`); }},
   t_bluefire:{name:TRICKS.bluefire.name, trick:'bluefire', boom:true, aoe:1, range:4, desc:()=>TRICKS.bluefire.fx,
@@ -9612,7 +9612,7 @@ const INJURIES = {
   rib:{name:'a cracked rib', word:'that rib', hp:3, sev:4},
   shoulder:{name:'a wrenched shoulder', word:'that shoulder', hit:1, sev:5}};
 const injuryOf = id => { const k = S && S.injury && S.injury[id]; return k && INJURIES[k] ? Object.assign({key:k}, INJURIES[k]) : null; };
-const injuryFx = w => w.hp ? `−${w.hp} max health` : `−${w.hit} to hit`;
+const injuryFx = w => w.hp ? `\u2212${w.hp} max health` : `\u2212${w.hit} to hit`;
 function giveInjury(u, pick){ const keys = Object.keys(INJURIES), k = pick && INJURIES[pick] ? pick : keys[R(keys.length)], old = injuryOf(u.id);
   const keep = old && old.sev >= INJURIES[k].sev ? old.key : k, w = INJURIES[keep];
   (S.injury ??= {})[u.id] = keep; save();
@@ -9984,9 +9984,9 @@ async function foeSpecial(u, gone){
   u.cd = u.cd || {}; const ready = k => hasSk(u, k) && !(u.cd[k] > B.round);
   const adjFree = t => DIRS.map(([dx, dy]) => ({x:t.x + dx, y:t.y + dy})).filter(p => free(p.x, p.y, u));
 
-  if (ready('howl') && B.round >= 1 && !B.used['howl_' + u.kind]) { B.used['howl_' + u.kind] = 1; B.howlUntil = B.round + 1; AUDIO.play('growl'); shakeMap(); blog(`<em>${u.name} howls.</em> Every hand in the squad shakes: −1 to hit through the next round.`); await wait(500); if (gone()) return true; }
+  if (ready('howl') && B.round >= 1 && !B.used['howl_' + u.kind]) { B.used['howl_' + u.kind] = 1; B.howlUntil = B.round + 1; AUDIO.play('growl'); shakeMap(); blog(`<em>${u.name} howls.</em> Every hand in the squad shakes: \u22121 to hit through the next round.`); await wait(500); if (gone()) return true; }
   if (ready('rally') && u.hp < u.maxhp / 2 && !u.rallied) { u.rallied = true; B.foeRallyUntil = B.round + 1; blog(`${u.name} bellows for the household. The guards take heart: +2 to hit through the next round.`); float(u, 'rally', '#f08a7c'); await wait(400); if (gone()) return true; }
-  if (ready('darkness') && u.hp < u.maxhp && !u.darkened) { u.darkened = true; u.darkUntil = B.round + 1; blog(`Kurald Galain closes round ${u.name} like a cloak: −2 to hit it through the next round.`); float(u, 'darkness', '#3a3070'); await wait(400); if (gone()) return true; }
+  if (ready('darkness') && u.hp < u.maxhp && !u.darkened) { u.darkened = true; u.darkUntil = B.round + 1; blog(`Kurald Galain closes round ${u.name} like a cloak: \u22122 to hit it through the next round.`); float(u, 'darkness', '#3a3070'); await wait(400); if (gone()) return true; }
   if (ready('mark')) { const t = sq.filter(p => cheb(u, p) <= 6).sort((a, b) => a.hp - b.hp)[0]; if (t) { u.cd.mark = B.round + 2; t.clawMarkUntil = B.round + 1; blog(`${u.name} looks at ${t.name} and writes something down. <em>Every Claw blade on the field knows the name now: +2 to hit them.</em>`); float(t, 'marked', '#f08a7c'); await wait(400); if (gone()) return true; } }
 
   if (ready('daze')) { const t = sq.filter(p => cheb(u, p) <= 4 && canShoot(u, p))[0]; if (t && R(3) === 0) { u.cd.daze = B.round + 2;
@@ -10074,21 +10074,21 @@ function chapterAgain(){
 const BOONS = {
   'Hood':               {key:'hood',   name:'The gate stays shut',   txt:'The first time each squadmate would go down, they stay up at 1 health.'},
   'Oponn':              {key:'oponn',  name:'The Lady pulls',        txt:'+2 to hit, and each squadmate rolls twice and keeps the better on their first attack each round.'},
-  'Shadowthrone':       {key:'shadow', name:'Shadow wraps the squad', txt:'Enemies are −2 to hit, and nobody in the squad can be flanked.'},
+  'Shadowthrone':       {key:'shadow', name:'Shadow wraps the squad', txt:'Enemies are \u22122 to hit, and nobody in the squad can be flanked.'},
   'Soliel':             {key:'soliel', name:'Temple oil',            txt:'Every squadmate heals 3 at the start of their turn, and bleeding stops.'},
   'Cotillion':          {key:'rope',   name:'The Rope',              txt:'+2 move, and stepping away draws no free swings.'},
   'Fener':              {key:'boar',   name:'The Boar charges',      txt:'+3 damage on every hit.'},
   'Treach':             {key:'tiger',  name:'The Tiger',             txt:'+2 damage, and +2 to hit on any enemy a squadmate is already standing next to.'},
-  'the spirits':        {key:'cold',   name:'The ground goes cold',  txt:'An enemy that starts its turn next to a squadmate moves at half pace and is −1 to hit.'},
-  'the Queen of Dreams':{key:'dream',  name:'Far away',              txt:'Enemies are −2 to hit, and enemy sorcery does half: the Semk fire burns for half, and a daze is only a stagger.'},
+  'the spirits':        {key:'cold',   name:'The ground goes cold',  txt:'An enemy that starts its turn next to a squadmate moves at half pace and is \u22121 to hit.'},
+  'the Queen of Dreams':{key:'dream',  name:'Far away',              txt:'Enemies are \u22122 to hit, and enemy sorcery does half: the Semk fire burns for half, and a daze is only a stagger.'},
   'the grandmother':    {key:'ground', name:'The ground gives back', txt:'No spell sputters this fight, and every squadmate heals 2 at the start of their turn.'},
-  'the Rhivi spirits':  {key:'herd',   name:'The herd goes through', txt:'+2 move, and enemy shots are −3 to hit.'},
+  'the Rhivi spirits':  {key:'herd',   name:'The herd goes through', txt:'+2 move, and enemy shots are \u22123 to hit.'},
   'Togg and Fanderay':  {key:'wolves', name:'The Wolves of Winter',  txt:'+1 armour, and an enemy that starts its turn next to a squadmate takes 1d4 cold.'},
  
   'D\'rek':             {key:'worm',   name:'The Worm of Autumn',    txt:'An enemy that lands a blow on a squadmate in melee takes 3 rot back.'},
   'the Khundryl dead':  {key:'tears',  name:'The dead ride',         txt:'+2 move, and each squadmate\'s first hit in a turn does +2 damage.'},
  
-  'the Errant':         {key:'errant', name:'The coin falls your way', txt:'+2 to hit, and enemies are −1 to hit.'},
+  'the Errant':         {key:'errant', name:'The coin falls your way', txt:'+2 to hit, and enemies are \u22121 to hit.'},
   'the Empty Hold':     {key:'hold',   name:'The open hand',         txt:'+1 armour, and every squadmate heals 2 at the start of their turn.'},
   'the Tarthenal dead': {key:'tarthenal', name:'The old dead stand behind', txt:'+2 damage on every hit, and nobody in the squad can be flanked.'},
   'the Shore':          {key:'shore',  name:'The tide comes in',     txt:'+2 move, and an enemy that starts its turn next to a squadmate takes 1d4.'},
@@ -10117,12 +10117,12 @@ function boonFoeTurnStart(u){
   if (u.mvFull != null) { u.mv = u.mvFull; u.mvFull = null; B.mvLeft = u.mv; }
   if (u.side !== 'e' || u.hp <= 0) return;
   const adj = B.units.some(p => p.side === 'p' && p.hp > 0 && cheb(p, u) === 1); if (!adj) return;
-  if (boon('cold')) { u.coldTurn = B.turn; u.mvFull = u.mv; u.mv = Math.ceil(u.mv / 2); B.mvLeft = u.mv; blog(`<em>The ground goes cold under ${u.name}.</em> Half pace, −1 to hit.`); float(u, 'slowed', '#bfe8ff'); }
+  if (boon('cold')) { u.coldTurn = B.turn; u.mvFull = u.mv; u.mv = Math.ceil(u.mv / 2); B.mvLeft = u.mv; blog(`<em>The ground goes cold under ${u.name}.</em> Half pace, \u22121 to hit.`); float(u, 'slowed', '#bfe8ff'); }
   if (boon('wolves')) { const n = roll(1, 4); blog(`<em>The Wolves' breath.</em> ${u.name} takes ${n} cold.`); sparks(u.x, u.y, 8, '#bfe8ff', .5); hurt(u, n); }
   if (boon('shore') && u.hp > 0) { const n = roll(1, 4); blog(`<em>The tide comes in.</em> ${u.name} takes ${n}.`); sparks(u.x, u.y, 8, '#8ab8c8', .5); hurt(u, n); }
 }
  
-const boonsHTML = () => boonsOn().map(k => BOON_BY_KEY[k]).filter(Boolean).map(b => `<span class="boon" title="${esc(b.txt)}">✦ ${esc(b.god === 'the spirits' ? 'the Wickan spirits' : b.god)}: ${esc(b.name.toLowerCase())}</span>`).join('');
+const boonsHTML = () => boonsOn().map(k => BOON_BY_KEY[k]).filter(Boolean).map(b => `<span class="boon" title="${esc(b.txt)}">\u2726 ${esc(b.god === 'the spirits' ? 'the Wickan spirits' : b.god)}: ${esc(b.name.toLowerCase())}</span>`).join('');
 const boonsLine = () => { const bs = boonsOn().map(k => BOON_BY_KEY[k]).filter(Boolean); return bs.length ? `<em>The gods' boons.</em> ${bs.map(b => `${b.name}: ${b.txt}`).join(' ')}` : ''; };
 
  
@@ -10239,7 +10239,7 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
   const gb = gearBonus(id), plus = (total, b) => b ? `${total - b} <span class="gbon">+${b}</span> = <b>${total}</b>` : `${total}`;
   const bar = (k, v, cls='', b=0) => `<div class="stbar"><span>${k}</span><div class="bar ${cls}"><i style="width:${Math.min(1, v/5)*100}%"></i>${b ? `<i class="gb" style="left:${Math.min(1, v/5)*100}%;width:${Math.min(1, (v + b)/5)*100 - Math.min(1, v/5)*100}%"></i>` : ''}</div><span>${b ? `${v}<span class="gbon">+${b}</span>` : v}</span></div>`;
   G.abWho = id;
-  const abil = kitAb(id).map(k => { const a = AB[k]; let d; try { d = B ? a.desc() : a.desc(); } catch(e) { d = {rally:'Squadmates within 4 heal 5, and 2 more for each level past the first, and get +2 to hit and +2 damage through next round. Once per fight.', bash:'Adjacent enemy: 1d6+3 and it loses its next turn on a hit. Recharges after 2 rounds.', sharper:'Thrown, range 4. 1d10+2 at the centre, 1d6 around it. Scatters on a natural 1.', burner:'Thrown, range 4. 1d6 to a 3×3 and leaves it burning for 2 rounds.', cusser:'Fired from the crossbow\'s cradle, range 3. 3d8 centre and adjacent, 1d8 one step further. Scatters on 1–2.', smoker:'Thrown, range 4. A 3×3 of smoke for 2 rounds: nobody shoots into it, out of it or through it.', veil:'Meanas illusion: enemies take −5 to hit the target for 2 rounds (more where Meanas is strong). Strain 2.', phantom:'Shadow over an enemy\'s eyes for its next 2 turns: half the blows that would land go into the dark (−50% to hit). Strain 2.', mend:'Denul healing, 2d6+3, weaker where Denul falters. Strain 3.', salve:'Heal 8, and 1 more for each level past the first, self or adjacent.'}[k]; }
+  const abil = kitAb(id).map(k => { const a = AB[k]; let d; try { d = B ? a.desc() : a.desc(); } catch(e) { d = {rally:'Squadmates within 4 heal 5, and 2 more for each level past the first, and get +2 to hit and +2 damage through next round. Once per fight.', bash:'Adjacent enemy: 1d6+3 and it loses its next turn on a hit. Recharges after 2 rounds.', sharper:'Thrown, range 4. 1d10+2 at the centre, 1d6 around it. Scatters on a natural 1.', burner:'Thrown, range 4. 1d6 to a 3×3 and leaves it burning for 2 rounds.', cusser:'Fired from the crossbow\'s cradle, range 3. 3d8 centre and adjacent, 1d8 one step further. Scatters on 1\u20132.', smoker:'Thrown, range 4. A 3×3 of smoke for 2 rounds: nobody shoots into it, out of it or through it.', veil:'Meanas illusion: enemies take \u22125 to hit the target for 2 rounds (more where Meanas is strong). Strain 2.', phantom:'Shadow over an enemy\'s eyes for its next 2 turns: half the blows that would land go into the dark (\u221250% to hit). Strain 2.', mend:'Denul healing, 2d6+3, weaker where Denul falters. Strain 3.', salve:'Heal 8, and 1 more for each level past the first, self or adjacent.'}[k]; }
     return `<div>${a.item && ART['munitions/' + a.item] ? zoomArt('munitions/' + a.item, 'ico abico', a.name) : ''}<b>${a.name}${a.item ? ` <span class="stat">×${S.inv[a.item]}</span>` : ''}</b><span>${d}</span></div>`; }).join('');
   const banter = c.banter ? c.banter[loyN <= -1 ? 0 : loyN >= 2 ? 2 : 1] : null;
   const rel = c.rel ? Object.entries(c.rel).filter(([k]) => SQ.includes(k)).map(([k,v]) => `<li><b>${TPL[k].name}.</b> ${v}</li>`).join('') : SQ.slice(1).map(k => `<li><b>${TPL[k].name}.</b> ${loyLabel(S.loy[k])}.</li>`).join('');
@@ -10249,7 +10249,7 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
     <div class="sec"><h4>Field rules</h4><p class="fine">Flanking: +2 to hit when an ally stands next to the target on the far side, melee or ranged. Stepping out of a tile next to an enemy gives that enemy one free swing a turn, wherever you step to. Once you have moved and then acted, your movement for the turn is spent. The squad can move through its own people, but not stop on them. End a turn without acting and you are Steady: +2 to your next attack or save. A ranged squadmate who has not fired yet this fight is Posted up: the first enemy to step into their reach takes a free shot. Gold numbers are what gear adds.</p></div>
     <div class="sec"><h4>Abilities</h4><div class="abl">${abil}</div></div>
     ${talents.length ? `<div class="sec"><h4>Learned</h4><div class="abl">${talents.map(o => `<div><b>${o[1]}</b><span>${o[2]}</span></div>`).join('')}</div></div>` : ''}
-    ${S && tricksOf(id).length ? `<div class="sec trks"><h4>✦ Tricks</h4><div class="abl">${tricksOf(id).map(k => { const T = TRICKS[k], left = T.use === 'chapter' ? ` <small>${trickLeft(k)} of ${trickN(k)} left this chapter</small>` : ' <small>once a fight</small>';
+    ${S && tricksOf(id).length ? `<div class="sec trks"><h4>\u2726 Tricks</h4><div class="abl">${tricksOf(id).map(k => { const T = TRICKS[k], left = T.use === 'chapter' ? ` <small>${trickLeft(k)} of ${trickN(k)} left this chapter</small>` : ' <small>once a fight</small>';
       return `<div><b>${esc(T.name)}${left}</b><span>${esc(T.fx)}</span><i>${esc(T.lore)} Won at ${esc(T.where)}.</i></div>`; }).join('')}</div></div>` : ''}
     <div class="sec"><h4>Arms</h4><p>${c.weapon}.</p><p>${c.armour}.</p>${['weapon', 'armour', 'trinket', 'trinket2'].map(k => (S.gear[id] || {})[k]).filter(g => ITEMS[g]).map(g => `<p class="gearl">${zoomArt('item/' + g, 'ico item', ITEMS[g].name)}<span><b>${ITEMS[g].name}</b> <span class="stat">${esc(itemStatLine(g, id))}</span><br>${ITEMS[g].line}</span></p>`).join('')}${(() => { const n = ['trinket', 'trinket2'].filter(k => !(S.gear[id] || {})[k]).length; return n ? `<p class="fine">${n === 2 ? 'Two trinket places free' : 'One trinket place free'}.</p>` : ''; })()}</div>
     <div class="sec kit"><h4>Kit</h4>${S.kit.length ? `<div class="row allocrow"><button class="btn" id="bAlloc">Allocate gear</button><span class="fine">Re-deals everything the squad carries to whoever it suits best.</span></div>` : ''}${kit}</div>
@@ -10261,7 +10261,7 @@ function openChars(i, tab){ requestAnimationFrame(() => { const c = $('#chars');
     ${loyN !== null ? `<div class="sec"><h4>Standing with ${esc(S.name)}</h4><div class="loymeter">${[-3,-2,-1,0,1,2,3].map(v => `<i class="${v === 0 ? 'mid' : v < 0 ? (loyN <= v ? 'neg' : '') : (loyN >= v ? 'pos' : '')}"></i>`).join('')}</div><div class="pips">${loyLabel(loyN)}</div>${banter ? `<p class="banter">${banter}</p>` : ''}</div>` : ''}
     <div class="sec"><h4>${id === 'sgt' ? 'The squad, as they stand' : 'The others'}</h4><ul>${rel}</ul></div>`;
   m.innerHTML = smartq(`<div class="mbox csheet">
-    <div class="cshead"><button class="btn nav" id="cPrev" aria-label="Previous">‹</button><h2 class="m" style="text-align:center">${(BOOKS[(S && S.book) || 'gotm'] || BOOKS.gotm).squad} · ${charIdx + 1} of ${SQ.length}</h2><button class="btn nav" id="cNext" aria-label="Next">›</button></div>
+    <div class="cshead"><button class="btn nav" id="cPrev" aria-label="Previous">\u2039</button><h2 class="m" style="text-align:center">${(BOOKS[(S && S.book) || 'gotm'] || BOOKS.gotm).squad} · ${charIdx + 1} of ${SQ.length}</h2><button class="btn nav" id="cNext" aria-label="Next">\u203A</button></div>
     <div class="portrait"><canvas id="pcv" width="720" height="540"></canvas><div class="plate"><h3>${esc(NAME(id))}</h3><div class="r">${c.role}</div><div class="ep">${c.epithet}</div></div></div>
     <div class="dots">${SQ.map((p,k) => `<i class="${k === charIdx ? 'on' : ''}"></i>`).join('')}</div>
     <div class="tabs"><button class="tab on" data-t="squad">Squad</button>${menuTabs().map(k => `<button class="tab" data-t="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
@@ -10303,9 +10303,9 @@ function openSettings(){
       ${S && DIFF() === DIFFS.story ? `<div class="opt"><label>Fights</label><div class="seg"><button class="btn ${S.skipFights ? '' : 'on'}" data-sskip="0">Play them</button><button class="btn ${S.skipFights ? 'on' : ''}" data-sskip="1">Skip them</button></div><small>Skip them: every fight ends as it begins, as a win, with its experience, its spoils and the story after it as written. Nobody falls. Story only.</small></div>` : ''}
       ${seg('dice', 'Roll numbers', [[true,'On'],[false,'Off']], 'Print every attack and check roll in the log.')}
       ${PAD.on ? `<div class="opt keyhelp"><label>Controller</label><small><b>Stick or D-pad</b> walk; move the target square in a fight; move between buttons elsewhere<br><b>A</b> press, talk, or strike the target square · <b>B</b> back · <b>X</b> end the turn · <b>Y</b> the squad<br><b>LB / RB</b> the choices, or the abilities in a fight · <b>Start</b> settings · <b>View</b> the journal</small></div>` : ''}
-      ${FINE() ? `<div class="opt keyhelp"><label>Keyboard</label><small><b>Talking</b> <kbd>1</kbd>–<kbd>9</kbd> pick a choice · <kbd>Space</kbd> takes the only one, or hurries the die<br>
-        <b>The map</b> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Space</kbd> or <kbd>E</kbd> talk to whoever is beside you<br>
-        <b>A fight</b> <kbd>1</kbd>–<kbd>9</kbd> abilities · <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move the target square · <kbd>Enter</kbd> act on it · <kbd>Space</kbd> or <kbd>E</kbd> end the turn · <kbd>Esc</kbd> drop an aimed ability<br>
+      ${FINE() ? `<div class="opt keyhelp"><label>Keyboard</label><small><b>Talking</b> <kbd>1</kbd>\u2013<kbd>9</kbd> pick a choice · <kbd>Space</kbd> takes the only one, or hurries the die<br>
+        <b>The map</b> <kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Space</kbd> or <kbd>E</kbd> talk to whoever is beside you<br>
+        <b>A fight</b> <kbd>1</kbd>\u2013<kbd>9</kbd> abilities · <kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> move the target square · <kbd>Enter</kbd> act on it · <kbd>Space</kbd> or <kbd>E</kbd> end the turn · <kbd>Esc</kbd> drop an aimed ability<br>
         <b>Anywhere</b> <kbd>J</kbd> journal · <kbd>P</kbd> pack · <kbd>M</kbd> maps · <kbd>C</kbd> squad · <kbd>F</kbd> full screen · <kbd>Esc</kbd> settings, or close what's open · <kbd>Enter</kbd> the page's main button</small></div>` : ''}
       ${installWay() === 'prompt' ? `<div class="opt"><label>${FINE() ? 'Desktop app' : 'Install'}</label><button class="btn" id="sInst">Install as an app</button><small>${FINE() ? 'Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.' : 'On your home screen, full screen, and it works offline.'}</small></div>`
         : installWay() === 'dock' ? `<div class="opt"><label>Mac app</label><small>In Safari's menu bar: File \u203a Add to Dock. The Dock app keeps its own saves: copy your sergeant's save code first (Settings \u203a Saves and backups) and load it there.</small></div>` : ''}
@@ -10337,7 +10337,7 @@ function openModal(tab){
   const tabs = menuTabs(); routeAnim = null;
   const body = {
     pack:()=>`<div class="kv">${S.book === 'dg' ? `<span>Water</span><span>${chainW()} skin${chainW() === 1 ? '' : 's'}</span>` : S.book === 'mt' ? `<span>Docks</span><span>${S.silver}</span>${typeof b5DebtTotal === 'function' ? `<span>The squad's debts</span><span>${b5DebtTotal()} docks</span>` : ''}` : `<span>Silver</span><span>${S.silver}</span>`}${S.book === 'mt' ? `<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>` : `<span>${zoomArt('munitions/sharper', 'ico', 'Sharpers', true)}</span><span>${S.inv.sharper}</span><span>${zoomArt('munitions/burner', 'ico', 'Burners', true)}</span><span>${S.inv.burner}</span><span>${zoomArt('munitions/cusser', 'ico', 'Cussers', true)}</span><span>${S.inv.cusser}</span>${S.inv.smoker > 0 || S.f.gotSmokers ? `<span>${zoomArt('munitions/smoker', 'ico', 'Smokers', true)}</span><span>${S.inv.smoker}</span>` : ''}<span>${zoomArt('munitions/salve', 'ico', 'Healing salves', true)}</span><span>${S.inv.salve}</span>`}
-      <span>Squad level</span><span>${S.lvl} (${S.xp}/${S.lvl < lvCap() ? LEVELS[S.lvl] : '—'} xp)</span>${S.card ? `<span>${S.book === 'mt' ? 'Tile reading' : 'Deck reading'}</span><span>${CARDS[S.card].name}</span>` : ''}</div>
+      <span>Squad level</span><span>${S.lvl} (${S.xp}/${S.lvl < lvCap() ? LEVELS[S.lvl] : '\u2014'} xp)</span>${S.card ? `<span>${S.book === 'mt' ? 'Tile reading' : 'Deck reading'}</span><span>${CARDS[S.card].name}</span>` : ''}</div>
       ${S.wounds ? `<h4 class="jh">Wounds carried (Bridgeburner)</h4><div class="kv wounds">${SQUAD().map(id => woundOf(id) == null ? '' : `<span>${esc(NAME(id))}</span><span>${woundOf(id)} / ${S.wounds[id + '_max'] || '?'} health ${S.inv.salve > 0 && woundOf(id) < (S.wounds[id + '_max'] || 0) ? `<button class="btn sm" data-salve="${id}">Salve +8</button>` : ''}</span>`).join('')}</div><p class="fine">Wounds close when the squad rests: at the start of a chapter, or where the story lets them sleep.</p>` : ''}
       ${packKitHTML()}
       ${S.card ? `<div class="cardinline" style="margin-top:16px"><canvas id="icard" width="240" height="360"></canvas></div><p class="fine" style="text-align:center">${CARDS[S.card].fx}</p>` : ''}
@@ -10350,7 +10350,7 @@ function openModal(tab){
       <h4 class="jh">Keep your saves safe</h4>
       <p class="fine">Saves live in this browser's storage for this site. <b>Clearing the browser's data (cache, cookies, site data) erases every sergeant on this device.</b> A backup file does not: it holds every sergeant here${roster().list.length ? ` (${roster().list.length === 1 ? 'one' : roster().list.length})` : ''}, with your settings, and loads back in with one tap. Keep one after every chapter or two.</p>
       <p class="fine" id="bkWhen">${backupMark() ? `Last backed up ${agoText(backupMark().at) || 'today'}.` : roster().list.length ? 'Never backed up on this device.' : ''}</p>
-      ${roster().list.length ? `<div class="row" style="margin:8px 0 16px"><button class="btn primary" id="bDown">Save a backup file</button>${canShareBackup() ? `<button class="btn" id="bShare">Send it on (Drive, mail…)</button>` : ''}</div>` : ''}
+      ${roster().list.length ? `<div class="row" style="margin:8px 0 16px"><button class="btn primary" id="bDown">Save a backup file</button>${canShareBackup() ? `<button class="btn" id="bShare">Send it on (Drive, mail\u2026)</button>` : ''}</div>` : ''}
       <label class="fine" for="bkFile">Load a backup file to bring its sergeants back</label>
       <div class="row" style="margin:8px 0 16px"><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden><button class="btn" id="bRestore">Load a backup file</button></div><p class="fine" id="bkMsg" role="status"></p>
       <h4 class="jh">Save codes</h4>
@@ -10531,6 +10531,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.18', ['The game takes less of your device\u2019s memory: its code files now hold only plain characters, so a browser keeps them at one byte a letter instead of two, about 9 MB less. Nothing in the game changes. About a third of the game\u2019s files download once more with this update.'], 'm'],
   ['13.101.17', ['The game is about an eighth smaller to download: the files players get no longer carry the notes written in the code for whoever works on it. Nothing in the game changes. This one update downloads the whole game once more; after it, updates are small again.'], 'm'],
   ['13.101.16', ['On Book Ten\u2019s new-sergeant form, the Bring Book Eight\u2019s Fourth picker now looks and sizes like the other pickers, big enough for a finger, and a phone no longer zooms in when you tap it. The sound sliders in Settings are easier to press on a phone; they look the same.'], 'm'],
   ['13.101.15', ['At the table games on a small phone, the first row of buttons now stays at the foot of the screen while the talk above it scrolls, so the button to press is never below the screen. Where everything already fit, nothing moves.'], 'm'],
@@ -10663,7 +10664,7 @@ const NOTES = [
   ['13.49.0', ['Bridgeburner is harder in Books Seven to Ten: most fights there were being won nine times in ten, and now sit nearer three in four.', 'Eight fights that were too hard are eased: seven on Bridgeburner in Books One, Two, Five and Seven, and one on Soldier in Book Two.', 'Soldier is otherwise unchanged. Old saves are untouched.']],
   ['13.48.0', ['If the browser refuses to save (its storage full or blocked), the game now says so and offers a backup file. Before, it carried on without keeping anything.', 'If something breaks, a panel shows what and where, with a button to copy the details for a report.', 'Old saves are untouched.']],
   ['13.47.2', ['The About page and the app\'s own description now name all ten books.'], 'm'],
-  ['13.47.1', ['On a wide screen the place name now sits under the buttons with the whole width to itself: long names no longer break mid-word, and battle names are no longer cut to "The …".'], 'm'],
+  ['13.47.1', ['On a wide screen the place name now sits under the buttons with the whole width to itself: long names no longer break mid-word, and battle names are no longer cut to "The \u2026".'], 'm'],
   ['13.47.0', ['Settings: a fourth Text size, Larger, for reading on a small phone. At every size the place name and the top buttons now stay their size, so a long name no longer breaks in the middle of a word.']],
   ['13.46.1', ['Fixed: in Book Four, Chapter Two, "Not now" after the night probe at the 9th\'s wagons left no way on to morning. The fire now offers sleep.']],
   ['13.46.0', ['The dialogue pass ends with Book Ten: Mirrel, Haddat, Tangle, Tobet and Ammet speak up where they had gone quiet, every one of the Fourth has a word when they arrive at the end, and every chapter\'s opening, ending and fire talk is tighter. Every squadmate now sounds like themselves across all ten books.']],
@@ -10812,7 +10813,7 @@ const NOTES = [
   ['7.0.1', ['A skill check is now tried once. Coming back to a cart, a figure or a place no longer offers the same check again, so the munitions cart in Aren stops asking (and stops handing out a sharper every time it comes up). The same holds in every book. Replaying a chapter lets you try its checks again. Saves carry on as they were.']],
   ['7.0.0', ['Book Four, House of Chains, is on the shelf. Seven chapters and a finale beside the Fourteenth Army: the march from Aren under the new Adjunct, the Holy Desert, and Raraku. You are a sergeant of the Third squad, 9th Legion, Second Company, with the regulars of the company around you. Start fresh, or bring your Book Two squad on from the Aren Guard or the Wickan roads, with their levels, gear, picks and tricks. Every chapter has its Deck reading, its hard check and its key choice; the fights are harder than Book Three\'s, and in the last chapter there is one fight where whoever falls stays down, on any difficulty. Nothing in Books One to Three has changed; saves carry on as they were.']],
   ['6.15.0', ['The squadmates you can gain now walk in the story as well as the fights. In Book One, Ellis and Vell speak up in the chapters they travel in (Vell most of all, from the roofs to the Fete to the quay), and the stand-down roads at the end no longer forget him. In Book Two, Ramin and Keth have something to say in every chapter, and an old hand of the Fourth who joins in Aren is part of the last of it. In Book Three, Sohra and Dannet have more, and Ellis or Vell, if your Book One save brings them, are part of the squad from Pale to the shore instead of silent. When the narration names the squad around a fire it names them too, and a head-count that left one out is fixed. Vell is no longer called her when he falls. Nothing that happens has changed; saves carry on as they were.']],
-  ['6.14.0', ['A pass over the writing in all three books. The same few moves had taken over: people looking at you as if you were weather, "the way a man looks at…", someone who says nothing or doesn\'t look at you, sentences starting on Nobody, long moments. About two lines in three of those are gone or said plainly, and the refrains (Garrow\'s password, the regiment voice, the reader\'s cold hands after a vision) now come at the moments they were written for. Nothing that happens has changed: the same people, the same choices, the same fights. Saves carry on as they were.']],
+  ['6.14.0', ['A pass over the writing in all three books. The same few moves had taken over: people looking at you as if you were weather, "the way a man looks at\u2026", someone who says nothing or doesn\'t look at you, sentences starting on Nobody, long moments. About two lines in three of those are gone or said plainly, and the refrains (Garrow\'s password, the regiment voice, the reader\'s cold hands after a vision) now come at the moments they were written for. Nothing that happens has changed: the same people, the same choices, the same fights. Saves carry on as they were.']],
   ['6.13.0', ['Book Three has its games at the fires. At Pale, Hedge, Picker and Antsy deal you in at the Bridgeburners\' blanket. On the plain a Black Moranth at the munitions wagons shows you a run of hand-signs; give it back, longer each run, and the crate pays in munitions. West of Capustan, Dannet (or a Grey Sword drill-sergeant) puts the squad in a line: shields up when the arrow reaches the line, then the push on three, for the Alliance\'s trust. In the dead village a White Face throws knives against you, three each, power and wind. And on the last night before the lift, the practice quorl through the gusts at the roost, or the night barge through the currents at the slips: one clean crossing, either road.',
     'The Fete: the man from the doorway does not come onto the terrace until you have looked in at the hall doors, where Whiskeyjack\'s names are; the garden steps say so. Most players never saw the masks.']],
   ['6.12.1', ['The roof run is offered right after the fight on the Gadrobi roofs, where the squad stands, as well as back at the plank. Before this it was only at the plank, and the way on after the fight went straight across: most players never saw it.']],
@@ -10822,12 +10823,12 @@ const NOTES = [
     'Each reader has a deck of their own and a way of laying it: Tuft\'s wooden deck in a row; Marrow\'s temple deck from Nap in Soliel\'s cross of five; Yedda\'s bright gate-market deck paid out like a line; the old Kanese\'s faded cards in a fan; old Benna\'s greasy soldier\'s deck askew, with a copper on the table. Sohra throws the knucklebones into the smoke, twice over, and the card comes up out of it.',
     'After the turn the House\'s light falls on the table: Death\'s frost from the corners, Dark dimming the lamp, Shadow guttering it, Life\'s green, Chains\' slow red pulse, an Unaligned flare. A refused card shows its face for a breath before the dark cracks through it. The reading fades in and out, and has the Deck\'s music while it is out. The risen card tilts under your finger. The House\'s mark sits faint behind the words. On the phone, Back hurries the reading like a tap, and once the words are up it puts the cards away.']],
   ['6.10.0', ['Book Three, Chapter 4: the K\'ell Hunter is what the books say it is. Two blade-arms a turn, with reach; it turns a blow aside each round; its hide takes 5 off every ordinary blow (a critical goes through); a sharper does half to it, and a cusser half again. In the open you hold it until the ropes are on. In the gully, roped, it is still a K\'ell Hunter. Bring cussers, the Wolves\' Rope, and every hand you have; expect to carry someone home.',
-    'A rope man is known. With Vell in the squad, the Grey Swords\' rope-sergeant sees the coil on his shoulder and says so; Vell has +3 on the Wolves\' Rope check; at the gully mouth the first rope is his, and his hook on the Hunter in the open puts a rope on it instead of coming back empty (−4 to hit it, +4 on every blow until his next turn); and the coil after is his, with a word from the old man.',
+    'A rope man is known. With Vell in the squad, the Grey Swords\' rope-sergeant sees the coil on his shoulder and says so; Vell has +3 on the Wolves\' Rope check; at the gully mouth the first rope is his, and his hook on the Hunter in the open puts a rope on it instead of coming back empty (\u22124 to hit it, +4 on every blow until his next turn); and the coil after is his, with a word from the old man.',
     'Old saves: the hunt is harder from the next time it is fought; nothing else changes.']],
   ['6.9.2', ['Every god who answers now has a sigil of its own on its page. Treach no longer wears Fener\'s boar: the Tiger of Summer has a tiger. Book Two\'s gods: Hood, Oponn and Soliel keep theirs; the Wickan spirits are a horse of the clans over the grass, the Queen of Dreams a closed eye under a thin moon, Keth\'s grandmother a dog of the Foolish Dog with two fingers to the ground. Book Three\'s: the Rhivi spirits are the bhederin, Togg and Fanderay two wolves under the one star of the cold.',
     'And in Book Two that page now says the Third\'s road would have ended there, not the Fourth\'s.']],
   ['6.9.1', ['Fixed: in Book Three\'s stake-line fight (Chapter 4), once a starving one had been dragged back alive, the next arrivals could be painted on top of another figure, two or three to a square and shifting between them, and a tap on the figure found nobody. Every unit now keeps its own place on the map for the whole fight. A fight already in that state restarts clean when the game is reopened.']],
-  ['6.9.0', ['The gods\' boons. When the whole squad goes down and a god answers, the fight you rise into is not the one you lost: the god leaves a boon on it, for the fight and its second ground. Hood keeps the gate shut (the first time each squadmate would go down, they stay up at 1). Oponn pulls (+2 to hit, and the first attack each round is rolled twice). Shadowthrone wraps the squad (enemies −2 to hit, no flanking). Soliel\'s temple oil (3 health at the start of each turn, bleeding stops). Cotillion\'s Rope (+2 move, no free swings). Fener\'s charge (+3 damage), or Treach\'s stripe in Book Three (+2 damage, +2 to hit beside a squadmate). The Wickan spirits chill the ground, the Queen of Dreams makes it all far away, Keth\'s grandmother keeps the warren clean, the Rhivi herd hides the squad from shots, and the Wolves of Winter bite whoever stands too close.',
+  ['6.9.0', ['The gods\' boons. When the whole squad goes down and a god answers, the fight you rise into is not the one you lost: the god leaves a boon on it, for the fight and its second ground. Hood keeps the gate shut (the first time each squadmate would go down, they stay up at 1). Oponn pulls (+2 to hit, and the first attack each round is rolled twice). Shadowthrone wraps the squad (enemies \u22122 to hit, no flanking). Soliel\'s temple oil (3 health at the start of each turn, bleeding stops). Cotillion\'s Rope (+2 move, no free swings). Fener\'s charge (+3 damage), or Treach\'s stripe in Book Three (+2 damage, +2 to hit beside a squadmate). The Wickan spirits chill the ground, the Queen of Dreams makes it all far away, Keth\'s grandmother keeps the warren clean, the Rhivi herd hides the squad from shots, and the Wolves of Winter bite whoever stands too close.',
     'If more than one god answers in the same fight, the boons stack. On Story, where the gods always answer, the two newest hold. Each boon is named on the god\'s page, shown as a chip under the map, and written into the fight log.',
     'Old saves: nothing changes until the next time a god answers.']],
   ['6.8.0', ['Sound. Each book now has its own music: Book One keeps its flute, cello and bells; Book Two has a reed, an oud and frame drums, in a Seven Cities scale; Book Three a choir, bells and a war drum, low and cold. The title plays the voice of the book shown. Everything is still made in the game as you play: nothing to download.',
@@ -10846,7 +10847,7 @@ const NOTES = [
   ['6.3.2', ['Book Two, the Sekala: give Tangle\'s cusser for the ford before you meet Captain Mincer, and Mincer now counts fifty-five when you do. He no longer says he still has the last one to find.']],
   ['6.3.0', ['Choose your book. The title now shows all three books as covers, so a new book is one tap away: no more New sergeant first.', 'A cover opens that book\'s page: the sergeants already in it to carry on, and a new sergeant for it, with a Begin Book Two (or One, or Three) button. The book row on that page flips between books in place, and All books goes back.', 'Each cover counts the sergeants you have in that book. On a PC, pointing at a cover shows that book behind the title.']],
   ['6.2.0', ['Every "yes, but" in all three books now has its own price, written for its moment. Fifty-four checks that used to share one stock cost now each take something that fits the scene.', 'A dyer\'s roof gives way under Sathi. The warden at the cistern wants a skin for the families on his stair. Kettle sniffs the red powder too hard. A Khundryl pony kicks Haddat. A bull bhederin puts someone into the well-head. A Barghast tells the clans he watched Malazans bargain with Pannions.', 'The prices vary: health at the start of the next fight, a rattle, a salve or a munition from the pack, water and stragglers on the Chain, a squadmate\'s good opinion, the Alliance\'s trust and dread in Book Three. Silver only where somebody is actually being paid.']],
-  ['6.1.2', ['A "yes, but" no longer charges three silver in places where silver makes no sense. Money only changes hands when the scene is about money: a bribe, a fee, a clerk\'s counting-table.', 'Otherwise the near thing is paid by whoever rolled it. A Might check costs skin: they start the next fight a few health down (more as they level). A Wits or Guile check leaves them rattled: −1 on their next check.', 'At Dryj Spring, going round by the gully has its own price now: the last Tithansi heard the dog.']],
+  ['6.1.2', ['A "yes, but" no longer charges three silver in places where silver makes no sense. Money only changes hands when the scene is about money: a bribe, a fee, a clerk\'s counting-table.', 'Otherwise the near thing is paid by whoever rolled it. A Might check costs skin: they start the next fight a few health down (more as they level). A Wits or Guile check leaves them rattled: \u22121 on their next check.', 'At Dryj Spring, going round by the gully has its own price now: the last Tithansi heard the dog.']],
   ['6.1.1', ['Tracker\'s Mark no longer uses the action. Ellis, Sathi and Sohra mark a target and still shoot the same turn. The mark recharges after two rounds, one from level 6.']],
   ['6.1.0', ['Book Three\'s Fourth are veterans: every Book Three game starts at level 8 and can grow to 15. Levels 9 to 15 add damage, armour, a stronger Measure, longer-reaching spells, and veteran picks at 9, 11, 13 and 15, two of them new: Stout and Edge.', 'A Book One squad brought across keeps what it earned: the gear it wears, its spare kit, its talents and picks, and the tricks its soldiers carry.', 'Every Book Three fight is retuned for the new levels. Books One and Two still stop at level 8.']],
   ['6.0.0', ['Book Three, The Fair Exchange, beside Memories of Ice: seven chapters and a finale, from the Parley to Capustan, the Night Lift and Coral.', 'The Fourth come back, IV patch and all. Sohra, a Rhivi spirit-singer, and Dannet, a Grey Sword with a shield, can join them. The Alliance\'s trust and dread rise and fall with what you do, the warrens are poisoned, and Treach answers for the sergeant.', 'A Deck reading, a trick, new kit with its own artwork and a vision in every chapter. A Book One sergeant who took the outlaw road can bring their squad.']],
@@ -10876,13 +10877,13 @@ const NOTES = [
   ['4.1.0', ['Book Two, Chapter Two: The Odhan. Months of march south and west, the first real thirst, Dryj Spring, and the crossing of the Sekala on a ford the sappers paved under the water.', 'At Dryj Spring, hold the spring with the refugees or ride with the Wickans for water. Each road costs the other.', 'Ramin, a Red Blade of Ehrlitan who lost his horse and his file at the Sekala, can join the squad.', 'The warrens are fouled in Seven Cities this summer: Marrow\'s healing, and the enemy\'s sorcery, can come back thin. Marrow keeps count on her knotted string. Wickan spirit-craft is never touched.', 'A new trick from Captain Mincer: Mincer\'s Drop.', 'Hackle has his own line on the battle bar.']],
   ['4.0.0', ['Book Two: Deadhouse Gates. Pick it on the new-sergeant form. It is its own campaign with a new squad of the Seventh Army, and it plays without Book One.', 'Chapter One, Hissar Burns: the night Hissar rises, a promise in the water-sellers\' quarter, the south gate, Coltaine\'s camp, and the first battle of the march, at Bat\'rol in the Vin\'til Basin.', 'The new squad: Haddat, a Hissari auxiliary with a shield; Sathi, a Wickan outrider of the Weasel Clan, and her cattle-dog Hackle, who fights beside her and smells an ambush coming; Tangle, a sapper whose munitions will never be resupplied; and Marrow, a healer whose warren has gone strange.', 'The Chain: the squad now counts its water and the refugees it walks with. A rest costs a skin of water, and a squad with none fights parched. Choices trade one for the other.', 'A finished Book One sergeant can be brought along. What the Fourth did after the Fete matters late in Book Two.', 'Book One is unchanged.']],
   ['3.19.1', ['Brisk\'s scale gorget is a collar round her neck now, curved, the scales hanging row over row on a riveted leather rim, instead of a flat band of bricks across her throat.']],
-  ['3.19.0', ['Throwing a smoker no longer stalls the fight for a few seconds: the turn comes straight back.', 'Smoke is one grey cloud per smoker now, see-through, with its edge marked, like A Courtesy of Darkness.', 'Line of sight is traced tile by tile. Walls, pillars and standing stones block a shot; smoke anywhere on the line blocks it too. Throws, the hook, Veil, Phantom, Mend, Stanch and the other aimed tricks need sight of their target. The Quorl drop comes from the sky and doesn\'t.', 'New ground: tables, crates and fallen stones (block a step, not a shot; a target right behind one gets +2 armour against shots), and pits (block a step, not a shot). On the roofs the drop between roofs counts as a pit, and on the quays so does the lake.', 'Forced toward a pit, a roof\'s edge or the water by the hook, Shield Drive or an enemy\'s shove: a save to catch the lip and go down prone (no move next turn, −2 armour against blades), or over. An enemy that goes over is out of the fight. A squadmate climbs back up, hurt.', 'Where: crates in the alley by the Worry Gate, the stable yard and on the quay; tables on the upper terrace; the robbers\' shaft at the dig; an open barrow on the ridge; tanning pits and drying frames in the tanners\' yard.']],
+  ['3.19.0', ['Throwing a smoker no longer stalls the fight for a few seconds: the turn comes straight back.', 'Smoke is one grey cloud per smoker now, see-through, with its edge marked, like A Courtesy of Darkness.', 'Line of sight is traced tile by tile. Walls, pillars and standing stones block a shot; smoke anywhere on the line blocks it too. Throws, the hook, Veil, Phantom, Mend, Stanch and the other aimed tricks need sight of their target. The Quorl drop comes from the sky and doesn\'t.', 'New ground: tables, crates and fallen stones (block a step, not a shot; a target right behind one gets +2 armour against shots), and pits (block a step, not a shot). On the roofs the drop between roofs counts as a pit, and on the quays so does the lake.', 'Forced toward a pit, a roof\'s edge or the water by the hook, Shield Drive or an enemy\'s shove: a save to catch the lip and go down prone (no move next turn, \u22122 armour against blades), or over. An enemy that goes over is out of the fight. A squadmate climbs back up, hurt.', 'Where: crates in the alley by the Worry Gate, the stable yard and on the quay; tables on the upper terrace; the robbers\' shaft at the dig; an open barrow on the ridge; tanning pits and drying frames in the tanners\' yard.']],
   ['3.18.3', ['A Courtesy of Darkness is one cloud now, not nine, and you can see through it: the figures under it stay visible, and a slow dotted edge shows exactly which tiles it covers.']],
   ['3.18.2', ['Vell is in the rest at the end of Chapter 5 with the rest of the squad, with a scene of his own on the barrow-stones.', 'Vell can use knives, Guild blades and cloaks: the grey cloak\'s knife, the Daru duelling knife, both Guild blades, Toc\'s spare cloak and the scout\'s cloak.', 'More of Vell along the road: Tuft\'s Deck in the hills, the streets and the alchemist at the Fete, the toughs at the Worry Gate on the way out, his unfinished business on the sheet, and the chapter recaps.']],
   ['3.18.1', ['Fire on the ground now bites whoever goes through it. Stepping into a burning tile, or being dragged or driven through one, costs 1d4 and a save: the better of Might and Guile against 12. Fail it and you catch fire: 1d4 at the start of each of your next two turns. Rally, Denul Wash and the Rhivi song put it out. Enemies burn the same way, so a burner between you and them is a wall now.', 'The banner on the painted crate lid (Rumjugs and Sweetlard) sits lower, so the whole of it is inside the arch.']],
   ['3.18.0', ['There is a stall in the queue at the Worry Gate. Doctor Ottavio Brack, Purveyor of Wonders, Remedies and the Occasional Lesser Miracle, has been waiting nine days for the gate-clerk to find a column for miracles, and has opened for business in the meantime.', 'His wares are mostly nonsense: a two-headed coin, a shard of Moon\'s Spawn with a certificate, a map to a tyrant\'s hoard. Mostly. Ohl tasted the Hood\'s Repellent and will not say it doesn\'t work.', 'You can haggle with him, and Kettle has opinions about his Moranth powders.']],
   ['3.17.2', ['Shield Drive can follow through: after the drive, the tile the enemy left glows, and tapping it steps the sergeant in behind his shield, one tile, with no free swings. Tap anywhere else to hold your ground.']],
-  ['3.17.1', ['When Vell\'s hook drags an enemy, every squadmate it is dragged out of reach of gets a free swing at it.', 'The sergeant has a new ability, Shield Drive: drive an adjacent enemy straight back (two tiles from level 4), and every squadmate it is driven away from gets a free swing. Into a wall or a body it takes extra damage instead.', 'The house guard\'s halberd now has reach: it strikes an enemy two tiles away, as Simtal\'s guards did. It takes both hands, so the shield goes on the back: −1 armour.']],
+  ['3.17.1', ['When Vell\'s hook drags an enemy, every squadmate it is dragged out of reach of gets a free swing at it.', 'The sergeant has a new ability, Shield Drive: drive an adjacent enemy straight back (two tiles from level 4), and every squadmate it is driven away from gets a free swing. Into a wall or a body it takes extra damage instead.', 'The house guard\'s halberd now has reach: it strikes an enemy two tiles away, as Simtal\'s guards did. It takes both hands, so the shield goes on the back: \u22121 armour.']],
   ['3.17.0', ['Vell can join the Fourth. Stand between him and the Tiste Andii on the Chapter 4 roofs, then ask him to come with you. He fights with a grappling hook: a ranged throw that hauls an enemy to the tile beside him.', 'The Fourth has room for one recruit at a time. If Ellis is with you when Vell asks, she can go east to find Toc and leave the place to him. If she went into the rift after Toc, Vell can come down a rope into the vault under the crossing in Chapter 6 and offer himself then.', 'Every skill, spell, talent and trick now grows with level: longer reach, longer Veils and darks, harder for bosses to shrug off, more uses of the chapter tricks from level 5, and a higher strain limit at levels 4 and 7. Munitions stay as the Moranth made them.', 'At level 4 each soldier gains +1 to the Measure their role leans on (Wits for the sergeant, Kettle and Ohl; Might for Brisk; Guile for Tuft, Ellis and Vell), and at level 8 +1 to a second one. The character sheets show it.', 'Choices that showed only a dash now say what they do.']],
   ['3.16.1', ['Levels count for more. Every level still gives +4 health and +1 to hit; now levels 3, 5 and 7 add +1 damage on every blow, and levels 4 and 8 add +1 armour. The character sheets show it.', 'Rally grows with the squad: it heals 5, plus 2 for every level past the first, reaches 4 tiles, wakes the dazed, stops bleeding, and gives +2 to hit and +2 damage through the next round.', 'Denul Wash is worth casting: 2d4+2 plus the squad\'s level past the first, to everyone within 3 of Ohl, for strain 3. Mend, salves, the Rhivi Spirit-Song, Shield Bash and Argument with Hood grow with level too.', 'Bridgeburner is still hard, but no longer close to hopeless.']],
   ['3.16.0', ['The whole story has been checked against the novels, Gardens of the Moon and the books after it, and set right wherever it strayed.', 'A few names have changed: the clerk at the Worry Gate is Pennick, Brisk\'s brother is Tavrin, and the card once called Chains is now the Wain.', 'The maps of Genabackis, Darujhistan, Pale and the Gadrobi Hills now follow the lie of the land in the books.', 'Tuft remembers what she has seen in the Deck\'s visions, and the visions now follow the books.', 'The painted set is finished: every card Tuft deals, a painting at the end of every chapter, and one picture at each chapter\'s opening.', 'A Courtesy of Darkness and Omtose Rime come from the oldest magic, and now work even beside otataral, as the books say they should.', 'What\'s new shows everything since you last played. The journal keeps notes to the end of the book, and its glossary grows as you meet things.', 'Deeds now count your tricks, the gods\' answers and the visions you have seen.', 'Bigger buttons, clearer small text, curly apostrophes, gentler motion when you ask for it, and updates that download once.']],
@@ -10894,9 +10895,9 @@ const NOTES = [
              'Every piece of gear and every munition has its picture on the squad sheets and in the pack, and each squadmate\'s keepsake sits beside what they carry.',
              'The journal has Maps (tap one to see it full screen), the Papers the Fourth has seen, and Faces on the road: everyone met so far, canon and not.',
              'Pictures that would give away what is still ahead wait until the story gets there.',
-             'Prefer the old drawings? Settings › Artwork › Classic brings them back.']],
+             'Prefer the old drawings? Settings \u203A Artwork \u203A Classic brings them back.']],
   ['3.14.2', ['On a phone held upright, the story text now starts under the picture instead of sliding up over it, so you see the whole painting while you read. Scroll the text inside its own panel.']],
-  ['3.14.1', ['✦ Through the Deck. When Tuft reads the Deck for you and a card turns, a new button appears beside "Put the cards away": Look into the card. It shows a short vision through the eyes of someone from the book, happening somewhere else that same night: Paran at Hood\'s Gate, Crone over the pillar of fire, Quick Ben in Shadowkeep, Paran inside the sword, Rake on the belfry, Lorn\'s last walk. In Chapter Four the card Tuft turns decides whose eyes you see through, out of four.',
+  ['3.14.1', ['\u2726 Through the Deck. When Tuft reads the Deck for you and a card turns, a new button appears beside "Put the cards away": Look into the card. It shows a short vision through the eyes of someone from the book, happening somewhere else that same night: Paran at Hood\'s Gate, Crone over the pillar of fire, Quick Ben in Shadowkeep, Paran inside the sword, Rake on the belfry, Lorn\'s last walk. In Chapter Four the card Tuft turns decides whose eyes you see through, out of four.',
              'Already past Tuft\'s reading this chapter? Open the journal: a new Visions list holds every vision for the chapters you have reached, seen or not, ready to watch.',
              'After the Fete, Paran no longer carries his own sword. He gave it away, he says. He carries the Adjunct\'s.']],
   ['3.13.7', ['Tuft\'s Phantom is a blinding shadow now: an enemy within 5 has Meanas over its eyes for its next two turns, and half the blows that would have landed go into the dark. Strain 2.', 'Mockra Whisper (an enemy turns on its own side) costs strain 3, so the bigger trick costs more.']],
@@ -10926,7 +10927,7 @@ const NOTES = [
   ['3.11.0', ['Skill checks that matter. Tap a check and pick who handles it: each squadmate shows their odds and what is helping or hurting them (their stat, loyalty, a rattle, Oponn, and what the Fourth did earlier on the road). The likeliest is lit. Every check also shows its odds before you commit.',
              'The story follows whoever rolled. If Tuft lies to the gate-clerk, Tuft does the lying; if Brisk bellows across the roofs, it is Brisk he hears.',
              'Six ways a roll can land: a natural 20, clean work (+xp), success, "yes, but" (you missed by a hair: it happens, at a price), failure, and a natural 1 (rattled for the next check). Failures change something now, later on the road.',
-             '✦ Tricks. Ten hard checks, one or two a chapter, each teach whoever makes them a trick from the world: Tattersail\'s Fold, The Line, Rhivi Spirit-Song, the Lady\'s Pull, Blue Fire, Claw Hand-Cant, the Rope\'s Way, Otataral Dust, A Courtesy of Darkness and Omtose Rime. Some work once a fight, some have charges that come back each chapter. They are on the squad sheet and in the battle bar, marked ✦.',
+             '\u2726 Tricks. Ten hard checks, one or two a chapter, each teach whoever makes them a trick from the world: Tattersail\'s Fold, The Line, Rhivi Spirit-Song, the Lady\'s Pull, Blue Fire, Claw Hand-Cant, the Rope\'s Way, Otataral Dust, A Courtesy of Darkness and Omtose Rime. Some work once a fight, some have charges that come back each chapter. They are on the squad sheet and in the battle bar, marked \u2726.',
              'More hard checks in Chapters 5 to 7, and the two checks that used to be the only way forward (the barrow edge and the green door\'s ledger) now have three ways in.',
              'Play a chapter again as soon as you have finished it, not just at the end of the book: from the chapter\'s end page, or the Deeds tab. The replay is a new save that starts with the squad, kit and tricks as they stood, and this save is kept.']],
   ['3.10.1', ['No more scrollbars where nothing needs scrolling. The title screen was always a little taller than the window; now it fits exactly.',
@@ -11092,7 +11093,7 @@ function moveCarry(){ const c = moveCfg(), n = roster().list.length;
   if (S) save();
   try { moveWin = window.open(c.to + '#carry', '_blank'); } catch(e) { moveWin = null; }
   if (!moveWin) { moveFallback('The browser would not open the new address from here.'); return; }
-  moveSay('Opening the new address and handing your sergeants over…');
+  moveSay('Opening the new address and handing your sergeants over\u2026');
   moveDone = false; moveArm(12000); }
 function moveArm(ms){ clearTimeout(moveTimer); moveTimer = setTimeout(() => { if (!moveDone) moveFallback('The two addresses could not reach each other.'); }, ms); }
 function moveLineHTML(){ const c = moveCfg(), n = roster().list.length, m = moveMark(), host = moveHost();
@@ -11113,7 +11114,7 @@ function moveMount(){ if (typeof document === 'undefined') return; const old = d
 if (typeof window !== 'undefined') {
   window.addEventListener('message', ev => { const d = ev.data, c = moveCfg(); if (!d || typeof d !== 'object' || !d.ftrMove) return;
     if (moveIsOld()) { if (ev.origin !== moveOrigin(c.to) || !moveWin || ev.source !== moveWin) return;
-      if (d.ftrMove === 'wait') { if (!moveDone) { moveSay('The new address is checking it is up to date, then your sergeants go across…'); moveArm(75000); } }
+      if (d.ftrMove === 'wait') { if (!moveDone) { moveSay('The new address is checking it is up to date, then your sergeants go across\u2026'); moveArm(75000); } }
       else if (d.ftrMove === 'ready') { try { moveWin.postMessage({ftrMove:'carry', text:backupText()}, moveOrigin(c.to)); } catch(e) { moveFallback('The hand-over failed.'); } }
       else if (d.ftrMove === 'carried') { moveDone = true; clearTimeout(moveTimer); try { localStorage.setItem(MOVEDKEY, JSON.stringify({at:Date.now(), n:d.n | 0})); } catch(e) {}
         moveMount(); }
@@ -11364,7 +11365,7 @@ function playCups(opt){
       : g.phase === 'pick' ? [0, 1, 2].map(s => `<button class="btn" data-cup="${s}" data-bot="1">${['Left', 'Middle', 'Right'][s]} cup</button>`).join('') + (g.round === 3 ? `<button class="btn ${g.hint ? 'primary' : ''}" id="cpPalm" data-bot="1">"The coin's in your sleeve, Kruppe."</button>` : '')
       : g.phase === 'reveal' ? (g.round < 3 && S.silver >= CUPS_STAKE[g.round] ? `<button class="btn primary" id="cpNext" data-bot="1">Next round (${CUPS_STAKE[g.round]} silver)</button>` : '') + `<button class="btn ${g.round < 3 && S.silver >= CUPS_STAKE[g.round] ? '' : 'primary'}" id="cpDone" data-bot="1">${g.round < 3 ? 'Enough' : 'Thank him and go'}</button>`
       : '';
-    mgPanel(`<div class="cpbar"><span>Round ${Math.max(1, g.round)} of 3</span><span>Stake ${st} silver</span><span>${g.net >= 0 ? '+' : '−'}${Math.abs(g.net)} tonight · ${S.silver} silver</span></div>
+    mgPanel(`<div class="cpbar"><span>Round ${Math.max(1, g.round)} of 3</span><span>Stake ${st} silver</span><span>${g.net >= 0 ? '+' : '\u2212'}${Math.abs(g.net)} tonight · ${S.silver} silver</span></div>
       ${g.talk}${g.hintHtml || ''}<div class="row mgbtns">${btns}</div>
       <p class="hint keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick a cup${g.round === 3 ? ' · <kbd>P</kbd> call the palm' : ''} · <kbd>Space</kbd> go on · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-cup]').forEach(b => b.onclick = () => choose(+b.dataset.cup));
@@ -11383,14 +11384,14 @@ function playCups(opt){
     T(() => {
       if (won) { AUDIO.play('coin'); say('Kruppe', pick(['"Kruppe is undone! Kruppe is ruined! Kruppe is, as it happens, delighted."', '"Such eyes. Kruppe knew it the moment the Sergeant came through the door. Eyes like a debt collector."', '"Found! Kruppe salutes the Sergeant, and the coin, which betrayed him."']) + ` <span class="dim">(+${st})</span>`); }
       else { if (g.cheat) { g.coin = [0, 1, 2].find(c => c !== slotCup); g.cheat = false; }
-        T(() => { g.liftTo = [1, 1, 1]; }, 500); say('Kruppe', pick(['"Alas! The coin is fickle, like Kruppe\'s third wife."', '"Oh, so close. So very close. Kruppe weeps for the Sergeant. There: a tear."', '"The cups are cruel, Sergeant. Kruppe only works for them."']) + ` <span class="dim">(−${st})</span>`); }
+        T(() => { g.liftTo = [1, 1, 1]; }, 500); say('Kruppe', pick(['"Alas! The coin is fickle, like Kruppe\'s third wife."', '"Oh, so close. So very close. Kruppe weeps for the Sergeant. There: a tear."', '"The cups are cruel, Sergeant. Kruppe only works for them."']) + ` <span class="dim">(\u2212${st})</span>`); }
       draw(); }, 550); };
   const callPalm = () => { if (g.phase !== 'pick' || g.round !== 3) return; g.phase = 'reveal'; const st = CUPS_STAKE[2];
     if (g.cheat) { g.caught = true; g.net += st*2; S.silver += st*2; AUDIO.play('coin'); mgDeed('cupsCaught'); S.f.c3_kruppeRumour = 1;
-      say('Kruppe', `Kruppe goes perfectly still, the coin hand most of all. Then he beams, and turns his left wrist, and the coin drops out of his cuff onto the table and rings there. "Oh, *well* seen. Kruppe has not been caught since— well. Since. Kruppe pays double." <span class="dim">(+${st*2})</span><br><br>He leans in, and lowers his voice, and it is suddenly not a fat man's voice at all. "And a thing overheard, gratis. The roofs of this city are busy at night, Sergeant. The Guild's watchers carry shuttered lanterns and sweep the roofs on a count of eight, and they never, ever look straight down. Kruppe tells you this for no reason. Kruppe never goes up on roofs."`);
+      say('Kruppe', `Kruppe goes perfectly still, the coin hand most of all. Then he beams, and turns his left wrist, and the coin drops out of his cuff onto the table and rings there. "Oh, *well* seen. Kruppe has not been caught since\u2014 well. Since. Kruppe pays double." <span class="dim">(+${st*2})</span><br><br>He leans in, and lowers his voice, and it is suddenly not a fat man's voice at all. "And a thing overheard, gratis. The roofs of this city are busy at night, Sergeant. The Guild's watchers carry shuttered lanterns and sweep the roofs on a count of eight, and they never, ever look straight down. Kruppe tells you this for no reason. Kruppe never goes up on roofs."`);
       g.liftTo = [1, 1, 1]; g.coin = -1; }
     else { g.net -= st; S.silver -= st; AUDIO.play('click'); g.liftTo = [0, 0, 0]; g.liftTo[g.coin] = 1;
-      say('Kruppe', `"Kruppe is *wounded!*" He lays a hand on his heart, then lifts a cup with the other, and the coin is under it, where it always was. "Cut to the very— the very quick. An honest round, and the Sergeant thinks Kruppe a sharper. Well. Kruppe forgives. Kruppe keeps the four silver, but he forgives." <span class="dim">(−${st})</span>`); }
+      say('Kruppe', `"Kruppe is *wounded!*" He lays a hand on his heart, then lifts a cup with the other, and the coin is under it, where it always was. "Cut to the very\u2014 the very quick. An honest round, and the Sergeant thinks Kruppe a sharper. Well. Kruppe forgives. Kruppe keeps the four silver, but he forgives." <span class="dim">(\u2212${st})</span>`); }
     save(); draw(); };
 
   MG.cv.onpointerdown = e => { if (g.phase !== 'pick') return; const r = MG.cv.getBoundingClientRect(), x = e.clientX - r.left; let best = 0, bd = 1e9; [0, 1, 2].forEach(s => { const d = Math.abs(slotX(s) - x); if (d < bd) { bd = d; best = s; } }); if (bd < cupW()) choose(best); };
@@ -11466,7 +11467,7 @@ function playCharges(opt){
       <div class="row mgbtns">${g.phase === 'play' ? `<button class="btn primary" id="chCheck" data-bot="1" ${g.set.size ? '' : 'disabled'}>Show Hedge</button><button class="btn" id="chClear" ${g.set.size ? '' : 'disabled'}>Clear the run</button>`
         : g.phase === 'next' ? `<button class="btn primary" id="chNext" data-bot="1">${g.v + 1 < VAULTS.length ? 'Next run' : 'Up the ladder'}</button>` : ''}</div>
       <p class="fine">Tap a floor tile to lay a cusser there; tap it again to lift it. Every <b class="jc">junction</b> in a blast; the <b>ladder</b> and the <b class="ac">arch stones</b> out of every blast; no two cussers touching, not even at the corners.</p>
-      <p class="hint keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move · <kbd>Space</kbd> lay or lift · <kbd>Enter</kbd> show Hedge · <kbd>C</kbd> clear · <kbd>Esc</kbd> let Hedge do it</p>`);
+      <p class="hint keys"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> move · <kbd>Space</kbd> lay or lift · <kbd>Enter</kbd> show Hedge · <kbd>C</kbd> clear · <kbd>Esc</kbd> let Hedge do it</p>`);
     if ($('#chCheck')) $('#chCheck').onclick = check_; if ($('#chClear')) $('#chClear').onclick = () => { AUDIO.play('click'); g.set.clear(); draw(); };
     if ($('#chNext')) $('#chNext').onclick = next;
   };
@@ -11540,7 +11541,7 @@ function playRoofRun(opt){
     ${g.talk}
     <div class="row mgbtns">${g.over ? `<button class="btn primary" id="rrDone" data-bot="1">Onto Kalam's roof</button>` : `<button class="btn" id="rrWait" data-bot="1">Hold your breath (wait a count)</button>`}</div>
     <p class="fine">Tap a slate next to the sergeant to step (diagonals too; planks cross the gaps). Every step is a count. End a count in lantern light and you're seen.${rumour ? ' <b class="jc">Kruppe\'s count:</b> the dashed squares are where the lanterns swing next.' : ''}</p>
-    <p class="hint keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> step · <kbd>Space</kbd> wait a count · <kbd>Esc</kbd> walk across openly</p>`),
+    <p class="hint keys"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> step · <kbd>Space</kbd> wait a count · <kbd>Esc</kbd> walk across openly</p>`),
     bind = () => { if ($('#rrWait')) $('#rrWait').onclick = () => step(0, 0); if ($('#rrDone')) $('#rrDone').onclick = () => { AUDIO.play('click'); mgClose({done:true, seen:g.seen}); }; };
   const redraw = () => { draw(); bind(); };
   const step = (dx, dy) => { if (g.over) return; const nx = g.pos.x + dx, ny = g.pos.y + dy;
@@ -11604,10 +11605,10 @@ function playMasks(opt){
   const say = (who, line) => { g.talk = mgSay(who, line); draw(); };
   const draw = () => { const used = new Set(g.as.filter(Boolean));
     mgPanel(`${g.talk}
-      <div class="mkcards">${guests.map((m, i) => `<button class="mkcard ${i === g.sel && !g.done ? 'on' : ''} ${g.done ? (g.as[i] === m.name ? 'ok' : 'bad') : ''}" data-g="${i}" data-bot="1"><span class="mkn">${i + 1}</span><span class="mkt">${m.tells.map(esc).join(' ')}</span><b>${g.done ? (g.as[i] === m.name ? `✓ ${esc(m.name)}` : `✗ ${g.as[i] ? esc(g.as[i]) : 'no name'}: it's ${esc(m.name)}`) : g.as[i] ? esc(g.as[i]) : '<i>who?</i>'}</b></button>`).join('')}</div>
+      <div class="mkcards">${guests.map((m, i) => `<button class="mkcard ${i === g.sel && !g.done ? 'on' : ''} ${g.done ? (g.as[i] === m.name ? 'ok' : 'bad') : ''}" data-g="${i}" data-bot="1"><span class="mkn">${i + 1}</span><span class="mkt">${m.tells.map(esc).join(' ')}</span><b>${g.done ? (g.as[i] === m.name ? `\u2713 ${esc(m.name)}` : `\u2717 ${g.as[i] ? esc(g.as[i]) : 'no name'}: it's ${esc(m.name)}`) : g.as[i] ? esc(g.as[i]) : '<i>who?</i>'}</b></button>`).join('')}</div>
       ${g.done ? '' : `<div class="mkchips">${MASK_NAMES.map((n, i) => `<button class="btn mini ${used.has(n) ? 'used' : ''}" data-n="${i}" data-bot="1"><kbd class="mkk">${'abcdefg'[i]}</kbd>${esc(n)}</button>`).join('')}</div>`}
       <div class="row mgbtns">${g.done ? `<button class="btn primary" id="mkDone" data-bot="1">Back to the terrace</button>` : `<button class="btn primary" id="mkHand" data-bot="1" ${g.as.some(Boolean) ? '' : 'disabled'}>Hand Fiddler the list</button>`}</div>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>5</kbd> pick a guest · <kbd>A</kbd>–<kbd>G</kbd> give a name · <kbd>Enter</kbd> hand in the list · <kbd>Esc</kbd> not now</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>5</kbd> pick a guest · <kbd>A</kbd>\u2013<kbd>G</kbd> give a name · <kbd>Enter</kbd> hand in the list · <kbd>Esc</kbd> not now</p>`);
     document.querySelectorAll('#mgPanel [data-g]').forEach(b => b.onclick = () => { if (g.done) return; const i = +b.dataset.g; if (g.sel === i && g.as[i]) g.as[i] = null; g.sel = i; AUDIO.play('click'); draw(); });
     document.querySelectorAll('#mgPanel [data-n]').forEach(b => b.onclick = () => name(+b.dataset.n));
     if ($('#mkHand')) $('#mkHand').onclick = hand; if ($('#mkDone')) $('#mkDone').onclick = () => { AUDIO.play('click'); mgClose({done:true, right:g.right}); };
@@ -12119,7 +12120,7 @@ The cudgel comes before she has finished straightening. The knife follows it. Th
 
 He looks, now, like something that has died and come back. She supposes that's fair.
 
-She tries to tell him something. She isn't sure what. That she was right. That she wasn't. That the Empress… no. He doesn't help her finish, and she is grateful for that.
+She tries to tell him something. She isn't sure what. That she was right. That she wasn't. That the Empress\u2026 no. He doesn't help her finish, and she is grateful for that.
 
 The last thing she feels is the easing: a small, tired thing, like taking off her boots at the end of a long road.`},
     {sp:'The Deck of Dragons', bg:'alley', fig:'paran', txt:
@@ -12248,7 +12249,7 @@ function visionsHTML(){
   const ids = visIds().filter(k => VISIONS[k].ch <= ch); if (!ids.length) return '';
   const can = (view === 'explore' || view === 'scene') && !VIS && !document.body.classList.contains('vision');
   return `<h4 class="jh">Visions</h4><p class="fine">What the ${visTiles() ? 'tiles' : 'Deck'} can show ${esc(visMid())} when ${visReader().he ? 'he looks' : 'she looks'} into the ${visTiles() ? 'tile' : 'card'}: a glimpse through someone else's eyes. Look into the ${visTiles() ? 'tile' : 'card'} when ${visReader().he ? 'he reads' : 'she reads'} for you, or watch them here.${can ? '' : ' (Watch from the map, or a conversation.)'}</p><ul class="jl vlist">${ids.map(k => { const V = VISIONS[k], s = seen.includes(k);
-    return `<li><span class="vnm"><em>Chapter ${V.ch}</em> · ${esc(V.who)} · ${esc(V.where)}${s ? '' : ' <b class="vnew">unseen</b>'}</span>${can ? ` <button class="btn sm vis" data-vision="${k}">✦ ${s ? 'Watch again' : 'Watch'}</button>` : ''}</li>`; }).join('')}</ul>`;
+    return `<li><span class="vnm"><em>Chapter ${V.ch}</em> · ${esc(V.who)} · ${esc(V.where)}${s ? '' : ' <b class="vnew">unseen</b>'}</span>${can ? ` <button class="btn sm vis" data-vision="${k}">\u2726 ${s ? 'Watch again' : 'Watch'}</button>` : ''}</li>`; }).join('')}</ul>`;
 }
 function bindVisions(m){ m.querySelectorAll('[data-vision]').forEach(b => b.onclick = () => { AUDIO.play('click'); m.hidden = true; playVision(b.dataset.vision, null); }); }
 
@@ -12349,7 +12350,7 @@ function showChapterEnd(){
     if (S.f.cadreTrust) extra.push('Tattersail knows what the Fourth is for.'); if (S.f.clawFavour) extra.push('The Claw remembers a favour. That is not the same as owing one.');
     if (S.f.c1_refusedKnife) extra.push('You turned down a Claw\'s knife. Brisk noticed.');
   }
-  Object.entries(S.tricks || {}).filter(([k, t]) => t.ch === n && TRICKS[k]).forEach(([k, t]) => extra.push(`✦ ${esc(NAME(t.who))} learned a trick at ${TRICKS[k].where}: ${TRICKS[k].name}.`));
+  Object.entries(S.tricks || {}).filter(([k, t]) => t.ch === n && TRICKS[k]).forEach(([k, t]) => extra.push(`\u2726 ${esc(NAME(t.who))} learned a trick at ${TRICKS[k].where}: ${TRICKS[k].name}.`));
   const CH = CHAPTERS[n], safe = (f, d) => { try { const v = f(); return v == null ? d : v; } catch(e) { return d; } };
   if (n > 0 && CH && CH.extras) extra.push(...safe(() => CH.extras(), []).filter(Boolean));
   const next = CHAPTERS[n + 1], epi = n === 7;
@@ -12434,16 +12435,16 @@ function showFinale(i = 0){
     const f = pg.k === 'gone' ? pg.g : (finCall(F.fate, id, key) || {title: sgt ? 'The sergeant' : TPL[id].role, txt: sgt ? TPL.sgt.quest : TPL[id].quest});
     const where = dead ? [S.dead[id].where, CHAPTERS[S.dead[id].ch] ? `Chapter ${CHAPTERS[S.dead[id].ch].number}` : ''].filter(Boolean).join(' · ') : '';
     body = `<div class="fin-k">${sgt ? 'The sergeant' : pg.k === 'gone' ? (dead ? L.fallen : (pg.g && pg.g.label) || L.away) : L.squad}</div>
-      <div class="fin-card"><div class="fin-por ${pg.k === 'gone' ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${pg.k === 'gone' ? `<span class="fin-mark ${dead ? '' : 'away'}">${dead ? '†' : 'gone'}</span>` : ''}</div>
+      <div class="fin-card"><div class="fin-por ${pg.k === 'gone' ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${pg.k === 'gone' ? `<span class="fin-mark ${dead ? '' : 'away'}">${dead ? '\u2020' : 'gone'}</span>` : ''}</div>
         <div class="fin-who"><h2>${esc(NAME(id))}</h2><div class="r">${sgt ? L.sgtRole : TPL[id].role}</div>${sgt ? '' : pg.k === 'gone' ? (where ? `<div class="pips">${esc(where)}</div>` : '') : `<div class="pips">${loyLabel(S.loy[id] || 0)}</div>`}</div></div>
       <h3 class="fin-h">${f.title || ''}</h3><div class="narr fin-txt">${fmt(f.txt || '')}</div>`;
     finAnim = t => { const cv = $('#fpc'); if (!cv) { finAnim = null; return; } drawPortrait(cv.getContext('2d'), id, 400, 520, t); }; }
   else { const coda = finCall(F.coda, key) || [];
-    const road = (L.prologue ? [`<li><span>Prologue</span><b>${((CHEND[0] || {})[S.chapters[0]] || ['—'])[0]}</b></li>`] : []).concat([1,2,3,4,5,6,7].map(n => `<li><span>Chapter ${n} · ${CHAPTERS[n] ? CHAPTERS[n].title : '—'}</span><b>${((CHEND[n] || {})[S.chapters[n]] || ['—'])[0]}</b></li>`)).join('');
+    const road = (L.prologue ? [`<li><span>Prologue</span><b>${((CHEND[0] || {})[S.chapters[0]] || ['\u2014'])[0]}</b></li>`] : []).concat([1,2,3,4,5,6,7].map(n => `<li><span>Chapter ${n} · ${CHAPTERS[n] ? CHAPTERS[n].title : '\u2014'}</span><b>${((CHEND[n] || {})[S.chapters[n]] || ['\u2014'])[0]}</b></li>`)).join('');
     const dead = Object.keys(S.dead || {});
     body = `<div class="fin-k">The end</div>${coda.length ? `<div class="narr">${coda.map(p => fmt(p)).join('')}</div>` : ''}
       <div class="fin-sum"><h3>${L.road}</h3><ol class="fin-road">${road}</ol>
-        <h3>The dead</h3>${dead.length ? `<ul class="fin-dead">${dead.map(id => `<li><b>${esc(NAME(id))}</b>${S.dead[id].where ? ` — ${esc(S.dead[id].where)}` : ''}</li>`).join('')}</ul>` : `<p class="fine">${L.noDead}</p>`}
+        <h3>The dead</h3>${dead.length ? `<ul class="fin-dead">${dead.map(id => `<li><b>${esc(NAME(id))}</b>${S.dead[id].where ? ` \u2014 ${esc(S.dead[id].where)}` : ''}</li>`).join('')}</ul>` : `<p class="fine">${L.noDead}</p>`}
         <div class="kv">${(lst => lst ? `<span>${lst[0]}</span><span>${lst[1]}</span>` : '')(finCall(L.list))}<span>Squad level</span><span>${S.lvl} (${S.xp} xp)</span>${S.diff && S.diff !== 'soldier' ? `<span>Played as</span><span>${DIFF().name}</span>` : ''}</div>
         <h3>The count</h3>${statsHTML(S)}<p class="fine">Every chapter can be played again from the Deeds page (Squad, then Deeds).</p></div>
       ${ARTON() && L.paper ? `<div class="jpapers fin-paper"><div class="paper p-proclamation">${ART['paper/proclamation']}</div></div>` : ''}<div class="fin-endline">${L.endline}</div>
@@ -12768,7 +12769,7 @@ function bookDeedsHTML(b, all){
   else if (b === 'dg') { const fin = mine.filter(({s}) => bookDone(s)), col = fin.map(({s}) => (s.chain && s.chain.column) || 0), stayed = mine.reduce((a, {s}) => a + Object.values((s.f && s.f.b2_split) || {}).filter(v => v === 'stay').length, 0);
     const lowest = mine.length ? Math.min(...mine.map(({s}) => (s.chain && s.chain.water != null) ? s.chain.water : 8)) : null;
     const rows2 = [['Most of the column brought into Aren', fin.length ? Math.max(...col) : 'Not yet'], ['Stayed with Coltaine at the split', stayed ? `${stayed} squadmate${stayed === 1 ? '' : 's'}, across every sergeant` : 'None yet'],
-      ['Water, at its lowest now', lowest == null ? '–' : `${lowest} skin${lowest === 1 ? '' : 's'}`], ['Came with the Fourth\'s road', mine.filter(({s}) => s.imported).length || 'None yet']];
+      ['Water, at its lowest now', lowest == null ? '\u2013' : `${lowest} skin${lowest === 1 ? '' : 's'}`], ['Came with the Fourth\'s road', mine.filter(({s}) => s.imported).length || 'None yet']];
     const herd = Math.max(0, ...mine.map(({s}) => (s.f && s.f.b2_herd) || 0)), meas = Math.max(0, ...mine.map(({s}) => ((s.f && s.f.b2_measures) || []).length));
     const fires = [['The Water-Seller\'s Measure', meas ? `${meas} of 3 measured${d('b2MeasurePar') ? `, ${d('b2MeasurePar')} in as few pours as the water-sellers` : ''}` : 'Not yet'],
       ['Hackle\'s herd', d('b2Herd') ? `${herd} of 7 brought in${d('b2HerdAll') ? ', all seven at least once' : ''}` : 'Not yet'],
@@ -13147,7 +13148,7 @@ const pWho = k => { const w = S.f[k]; return typeof w === 'string' && TPL[w] && 
 const pYou = id => !id || id === 'sgt' ? 'you' : NAME(id);
 const pYour = id => !id || id === 'sgt' ? 'your' : NAME(id) + '\'s';
  
-const pClawNear = {t:()=>{ const w = ROLL().who; return w && w !== 'sgt' ? `He goes. But he goes looking at ${NAME(w)}, and says “${NAME(w)}” on his way past, pleasantly, as if he'd always known it. He was never told it.` : `He goes. But first he says “Another time” to you, specifically, and it sounds like an appointment.`; },
+const pClawNear = {t:()=>{ const w = ROLL().who; return w && w !== 'sgt' ? `He goes. But he goes looking at ${NAME(w)}, and says \u201C${NAME(w)}\u201D on his way past, pleasantly, as if he'd always known it. He was never told it.` : `He goes. But first he says \u201CAnother time\u201D to you, specifically, and it sounds like an appointment.`; },
   fx:()=>{ S.f.p_clawNamed = ROLL().who || 'sgt'; }};
 
 
@@ -13156,7 +13157,7 @@ function tatRest(){
   const c = [{t:`"We'll bring it back."`, go:'tat_end'}];
   if (!S.f.askedJ) c.push({t:'Ask what\'s actually in the journal.', check:['wits',12], fx:()=>S.f.askedJ=1,
     near:{t:'She answers. Then she reties the oilcloth on a bundle of her own, slowly, three turns and a tuck, so you can watch how it\'s done. She will know if Varrow\'s has been opened.', fx:()=>{ S.f.p_tatKnots = 1; }},
-    clean:{t:'“Look at the dates,” she adds, almost to herself. “Not the words. The dates.”', fx:()=>{ S.f.p_tatDates = 1; }},
+    clean:{t:'\u201CLook at the dates,\u201D she adds, almost to herself. \u201CNot the words. The dates.\u201D', fx:()=>{ S.f.p_tatDates = 1; }},
     go:'tat_wits_ok', fail:'tat_wits_fail'});
 
   c.push({t:'Watch her hands as she folds a bad card back into the spread.', check:['wits',15], trick:'fold', req:()=>!S.f.p_foldTried, fx:()=>{ S.f.p_foldTried = 1; },
@@ -13302,11 +13303,11 @@ They haven't seen you yet.`,
     ch:[
 
       {t:'Call Moreau by name, and give them Garrow\'s word.', req:()=>S.f.knowDeserters, fx:()=>{S.f.garrowWord=1;}, check:['guile',14], edges:()=>[['Garrow\'s word', 4]],
-        near:{t:()=>S.f.p_moreauPaid ? `They go. The last of them stops at the edge of the light with his hand out, and Garrow's word turns out to be worth ${['','one','two','three'][S.f.p_moreauPaid]} silver to a man with a long way to run.` : `They go. The last of them stops where the lamplight gives out, with his hand out, finds nothing worth taking, and spits on ${pYour(ROLL().who)} boots instead. It stays with ${pYou(ROLL().who)}: −1 on the next check.`,
+        near:{t:()=>S.f.p_moreauPaid ? `They go. The last of them stops at the edge of the light with his hand out, and Garrow's word turns out to be worth ${['','one','two','three'][S.f.p_moreauPaid]} silver to a man with a long way to run.` : `They go. The last of them stops where the lamplight gives out, with his hand out, finds nothing worth taking, and spits on ${pYour(ROLL().who)} boots instead. It stays with ${pYou(ROLL().who)}: \u22121 on the next check.`,
           fx:()=>{ const p = Math.min(3, S.silver); S.silver -= p; S.f.p_moreauPaid = p; if (!p) S.rattled[ROLL().who] = 1; }},
         go:'desert_flee', fail:'p_desert_named'},
       {t:'Talk them down.', check:['guile',14], edges:id => [id === 'kettle' && ['her satchel does half the talking', 1]],
-        near:{t:()=>`Two of them go. The crossbow stayed on ${pYou(ROLL().who)} for the whole of the talking, and it is still there afterwards, behind the eyes: −1 on the next check.`, fx:()=>{ S.rattled[ROLL().who] = 1; }},
+        near:{t:()=>`Two of them go. The crossbow stayed on ${pYou(ROLL().who)} for the whole of the talking, and it is still there afterwards, behind the eyes: \u22121 on the next check.`, fx:()=>{ S.rattled[ROLL().who] = 1; }},
         go:'desert_half', fail:'desert_fight'},
       {t:'Hit them before they know you\'re here.', go:()=>startBattle('deserters',{surprise:'p'})},
       {t:'Kettle rolls a sharper in first.', tag:'uses 1 sharper', req:()=>S.inv.sharper>0,
@@ -13367,7 +13368,7 @@ The dark between you and Varrow moves, the way water moves when something under 
         {t:'"Form up. Shields front."', go:()=>startBattle('stone',{surprise:'p'})}]}),
   journal:()=>({sp:'Collapsed junction', scene:'tunnel', fx:()=>{S.f.gotSatchel=1;}, txt:
 `Varrow's satchel is heavy with oilcloth-wrapped pages. The top sheet is dated the night of the assault.${S.f.p_tatKnots ? ` The oilcloth is tied three turns and a tuck. Tattersail will know.` : ''}`,
-    ch:[{t:'Read it by lantern light.', check:['wits',13], edges:()=>[S.f.knowStakes && ['Tattersail told you what to look for', 1], S.f.p_tatDates && ['“Look at the dates”', 1]],
+    ch:[{t:'Read it by lantern light.', check:['wits',13], edges:()=>[S.f.knowStakes && ['Tattersail told you what to look for', 1], S.f.p_tatDates && ['\u201CLook at the dates\u201D', 1]],
           near:{t:'The top page tears along its fold as it comes free of the oilcloth. It reads. It doesn\'t go back in whole.', fx:()=>{ S.f.p_pageTorn = 1; }},
           fumble:{t:()=>`The lantern tips. A corner of the top sheet browns and curls before ${SQUAD().includes('ohl') ? 'Ohl slaps it out with his bare hand' : 'someone slaps it out'}.`, fx:()=>{ S.f.p_scorched = 1; }},
           go:'journal_read', fail:'journal_blur'},
@@ -13478,7 +13479,7 @@ const c1Five = () => by({brisk:`"Five, sir." Brisk, before you can open your mou
   _:`"Five, sir," says {who}. "Same five that went down. You can stop counting."`});
  
 const c1Puppet = () => ({t:'Look at the puppet.', check:['wits',12], edges:id => [id === 'ohl' && ['a Denul healer knows that smell', 1]],
-  near:{t:()=>`It's facing ${pYou(ROLL().who)} now, and ${ROLL().who === 'sgt' ? 'you can\'t' : pYou(ROLL().who) + ' can\'t'} stop looking back at it: −1 on the next check.`, fx:()=>{ S.rattled[ROLL().who] = 1; }},
+  near:{t:()=>`It's facing ${pYou(ROLL().who)} now, and ${ROLL().who === 'sgt' ? 'you can\'t' : pYou(ROLL().who) + ' can\'t'} stop looking back at it: \u22121 on the next check.`, fx:()=>{ S.rattled[ROLL().who] = 1; }},
   go:'c1_hairlock', fail:'c1_hairlock_miss'});
  
 const c1LineTrick = where => ({t:`Lock shields rim to rim across the ${where} before it hits.`, check:['might',16], trick:'line', req:()=>!S.f.c1_lineTried, fx:()=>{ S.f.c1_lineTried = 1; },
@@ -13497,8 +13498,8 @@ const c1Downs = id => { const lh = S.f.lastHold && S.f.lastHold.id === id ? S.f.
   return {n, hounds:h, others:Math.max(0, n - h)}; };
 const c1DownLine = (id, claw) => { const d = c1Downs(id); if (!d.n) return '';
   const ks = SQUAD().includes('kettle'), bk = SQUAD().includes('brisk');
-  const hl = d.hounds > 1 ? `Both of them went down tonight, once each, in the ash in front of the Fourth: all the way down, long enough for ${ks ? 'Kettle to start saying "Is it—"' : 'somebody to start hoping'}. Both of them got up. Hounds do. But they went home knowing the ${claw ? 'cadre tent' : 'cadre row'} has teeth in it, and Gear is not the only one of them walking carefully.` :
-    d.hounds ? `One of them went down in front of the ${claw ? 'tent mouth' : 'shields'}, all the way down, long enough for ${ks ? 'Kettle to say "Is it—"' : 'somebody to say "Is it—"'}${bk ? ' and for Brisk to say "No."' : '.'} It got up without any hurry at all, and went home with the other, and on its way it looked at the Fourth the way it had looked at the tent.${claw ? ' The grey cloaks\' people saw it go down. One of them, for the first time tonight, looked at the squad instead of the crate.' : ''}` : '';
+  const hl = d.hounds > 1 ? `Both of them went down tonight, once each, in the ash in front of the Fourth: all the way down, long enough for ${ks ? 'Kettle to start saying "Is it\u2014"' : 'somebody to start hoping'}. Both of them got up. Hounds do. But they went home knowing the ${claw ? 'cadre tent' : 'cadre row'} has teeth in it, and Gear is not the only one of them walking carefully.` :
+    d.hounds ? `One of them went down in front of the ${claw ? 'tent mouth' : 'shields'}, all the way down, long enough for ${ks ? 'Kettle to say "Is it\u2014"' : 'somebody to say "Is it\u2014"'}${bk ? ' and for Brisk to say "No."' : '.'} It got up without any hurry at all, and went home with the other, and on its way it looked at the Fourth the way it had looked at the tent.${claw ? ' The grey cloaks\' people saw it go down. One of them, for the first time tonight, looked at the squad instead of the crate.' : ''}` : '';
   const ol = d.others ? `${hl ? ' ' : ''}The smaller shadows that came through behind them did not go home. The Fourth put ${['', 'one', 'two', 'three', 'four'][d.others] || d.others} of them back into the ground, and the ground kept ${d.others === 1 ? 'it' : 'them'}.` : '';
   return '\n\n' + hl + ol; };
 const c1Hounds = () => startBattle(S.f.c1_key === 'claw' ? 'hounds_claw' : 'hounds_line', {surprise:'e'});
@@ -13600,7 +13601,7 @@ const CH1 = {
       stage2:{title:'The tent lines', warrenText:'Warrens quiet · the Host asleep on both sides',
         text:()=>`The ones at the tailboard are down. The rest were never at the tailboard: two of them already have a Moranth crate between them and are going into the tent lines with it, quick and careful, and the big one, who let go of Pell when the fighting started, goes after them walking backwards with a sapper's maul in both hands.
 
-The tents are full of the Host, asleep. Not one of them gets up.${SQUAD().includes('kettle') ? ` "Sharpers," Kettle says, watching how the two of them carry it. "Look at them. Like it might—" "Kettle." "Yes, Sergeant."` : ''}`,
+The tents are full of the Host, asleep. Not one of them gets up.${SQUAD().includes('kettle') ? ` "Sharpers," Kettle says, watching how the two of them carry it. "Look at them. Like it might\u2014" "Kettle." "Yes, Sergeant."` : ''}`,
         map:[".##..##.",".##..##.",".##..##.","........",".##..##.",".##..##.","........",".##..##.","........","........"],
         party:[[3,8],[4,8],[2,9],[5,9],[3,9],[4,9]],
         foes:[['bigdeserter',3,4],['deserter',0,1],['deserter',7,2],['xbow',4,0]]} } },
@@ -13705,13 +13706,13 @@ ${S.ending === 'claw' ? `Quick Ben, mildly: "A grey cloak walked out of the nort
       ch:[{t:'Watch the mage, and where he isn\'t looking.', check:['wits',12], req:()=>!S.f.c1_qb, fx:()=>S.f.c1_qb=1,
             edges:()=>[S.f.c1_plant && ['Tattersail told you about Tuft\'s badge', 2]],
 
-            near:{t:()=>ROLL().who === 'tuft' ? 'He asks her. But he saw her see him first, and it sits on her: −1 on her next check.' : 'He asks her. But Tuft saw who pointed him at her, and it sits on her: −1 on her next check.',
+            near:{t:()=>ROLL().who === 'tuft' ? 'He asks her. But he saw her see him first, and it sits on her: \u22121 on her next check.' : 'He asks her. But Tuft saw who pointed him at her, and it sits on her: \u22121 on her next check.',
               fx:()=>{ if (SQUAD().includes('tuft')) S.rattled.tuft = 1; }},
             go:'c1_qb_tuft', fail:'c1_qb_miss'},
           {t:'Get Kalam talking about the new captain.', check:['guile',13], req:()=>!S.f.c1_kal, fx:()=>S.f.c1_kal=1,
             edges:()=>[S.f.c1_paran && ['you\'ve met the captain', 1], S.f.wjRegard < 0 && ['you boasted at their fire', -1], S.f.c1_qbCaught && ['Quick Ben caught you staring', -1]],
             near:{t:'Kalam answers. Then he looks at whoever asked a beat too long, the way he looks at rooftops, and goes on looking.', fx:()=>{ S.f.c1_kalamWary = ROLL().who || 'sgt'; }},
-            clean:{t:'Kalam adds, to the dark beyond the fire: “Somebody\'ll try for him before the week\'s out. Not us.” It is the most he has said to anyone in the Fourth.'},
+            clean:{t:'Kalam adds, to the dark beyond the fire: \u201CSomebody\'ll try for him before the week\'s out. Not us.\u201D It is the most he has said to anyone in the Fourth.'},
             go:'c1_kalam_ok', fail:'c1_kalam_no'},
           {t:'Tuft has the Deck out. She\'s looking at you.', req:()=>!S.f.c1_drawn, go:'c1_deck'},
           {t:'"Understood, sir."', go:'c1_wj_end'}]}),
@@ -13799,7 +13800,7 @@ He says it stiffly, like a man reading aloud from something he wrote out earlier
       ch:[{t:'Salute. Properly, the whole thing.', go:'c1_paran_salute'},
 
           {t:'Give him the count, and hold his eyes while you do it.', check:['might',11], near:false,
-            edges:()=>[S.f.c1_wj && S.f.wjRegard > 0 && ['Whiskeyjack\'s “All five”', 1]],
+            edges:()=>[S.f.c1_wj && S.f.wjRegard > 0 && ['Whiskeyjack\'s \u201CAll five\u201D', 1]],
             go:'c1_paran_count', fail:'c1_paran_count_fail'},
           {t:'Ohl holds out a cup of tea.', go:'c1_paran_tea'}]}),
     c1_paran_salute:()=>({sp:'Captain Paran', txt:
@@ -14502,7 +14503,7 @@ const c2Count = () => SQUAD().includes('ellis') ? 'Fifteen days, six' : 'Eightee
 const c2OutCh = () => [
   {t:'Through Sethand: you have come to bury her, not to take anything.', check:['guile',13], fx:()=>{ S.f.c2_outTalkTried=1; },
     edges:id=>[S.f.c2_barrowCold && ['the Rhivi can see the barrow on Kettle', -1], preUsed('barrow') && ['the grass carried the barrow-fire to them', -1], S.f.c2_songWrong && ['they heard the horse-song', -1], id === 'tuft' && ['Tuft knew the dead woman', 1], id === 'kettle' && [S.f.c2_barrowCold ? 'they are pointing at Kettle' : 'they are pointing at Kettle\'s satchel', -2]],
-    near:{t:()=>!['sharper','burner'].includes(S.f.c2_outToll) ? `The man in front keeps an arrow on ${NAME(ROLL().who)} all the way through the line. ${NAME(ROLL().who)} comes out of it rattled: −1 on the next check.` : `The man in front will not lower his bow until Kettle has put a ${S.f.c2_outToll} in his hand.`,
+    near:{t:()=>!['sharper','burner'].includes(S.f.c2_outToll) ? `The man in front keeps an arrow on ${NAME(ROLL().who)} all the way through the line. ${NAME(ROLL().who)} comes out of it rattled: \u22121 on the next check.` : `The man in front will not lower his bow until Kettle has put a ${S.f.c2_outToll} in his hand.`,
       fx:()=>{ if (S.inv.sharper > 0) { S.inv.sharper--; S.f.c2_outToll = 'sharper'; } else if (S.inv.burner > 0) { S.inv.burner--; S.f.c2_outToll = 'burner'; } else { S.f.c2_outToll = 'arrow'; (S.rattled ??= {})[ROLL().who] = 1; } }},
     clean:{fx:()=>{ const w = ROLL().who; if (w !== 'sgt' && SQUAD().includes(w)) loy(w, 1); }},
     go:'c2_out_talk', fail:'c2_out_fight'},
@@ -14923,7 +14924,7 @@ Sethand is off his horse. You have not seen him off his horse in four days. He i
 
 "It came up through the ground," he says, without looking round. "Here. And there, and there." The free hand goes west, and east, and south. "The grass carries a sound like that. Not to me. To every fire between here and the hills, and before dark every one of them will know that there is a wagon on the plain whose Malazans put fire into a grave."
 
-${SQUAD().includes('kettle') ? `Kettle, behind you, still smelling of it: "It's not *fire*. A burner's fire. A sharper's more of a—" Brisk puts a hand on her shoulder. "—I'm saying it for the ledger."
+${SQUAD().includes('kettle') ? `Kettle, behind you, still smelling of it: "It's not *fire*. A burner's fire. A sharper's more of a\u2014" Brisk puts a hand on her shoulder. "\u2014I'm saying it for the ledger."
 
 ` : ''}"The dead in there are not ours. They are older than the Rhivi; they will not mind fire; they have seen worse than you." He stands and wipes the hand down his leg. "It is the clans who will mind. They will say *the Malazans with the wagon*. And then they will say *Sethand's Malazans*, because I am the one who brought you, and I will be hearing it at the clan-mother's fires until I am old, which I already am. I am telling you so you will know what they will call you. What I call you, I have not decided."
 
@@ -15195,7 +15196,7 @@ Brisk, not loudly: "${c2Count()}." It's the count. From Brisk, that's a hand on 
           {t:'Ellis has counted them. Hit them first.', req:()=>SQUAD().includes('ellis'), go:()=>startBattle('c2_deserters', {surprise:'p'})},
           {t:'Talk them off the hill.', check:['guile',15],
             edges:id=>[c2Moreau() && ['Moreau remembers Garrow\'s word', 3], id === 'ohl' && ['Ohl stitched the Second under Dujek', 2], id === 'kettle' && ['a Moranth crate on the wagon', 1], id === 'ellis' && ['deserters know a Claw voice', 1]],
-            near:{t:()=>S.f.c2_desTook === 'salve' ? 'They go, and a jar of salve goes with them off the tailboard, and nobody is quick enough to say no.' : S.f.c2_desTook === 'silver' ? 'They go, and some of the Fourth\'s silver goes with them, because somebody had to put something in a thin man\'s hand.' : `They go. The crossbow stays on ${NAME(ROLL().who)} all the way into the grass, and it's still there afterwards, behind the eyes: −1 on the next check.`,
+            near:{t:()=>S.f.c2_desTook === 'salve' ? 'They go, and a jar of salve goes with them off the tailboard, and nobody is quick enough to say no.' : S.f.c2_desTook === 'silver' ? 'They go, and some of the Fourth\'s silver goes with them, because somebody had to put something in a thin man\'s hand.' : `They go. The crossbow stays on ${NAME(ROLL().who)} all the way into the grass, and it's still there afterwards, behind the eyes: \u22121 on the next check.`,
               fx:()=>{ if (S.inv.salve > 0) { S.inv.salve--; S.f.c2_desTook = 'salve'; } else if (S.silver > 0) { S.silver -= Math.min(3, S.silver); S.f.c2_desTook = 'silver'; } else { S.f.c2_desTook = 'nothing'; (S.rattled ??= {})[ROLL().who] = 1; } }},
             go:'c2_des_talk', fail:'c2_des_fail'},
           {t:'"Ten silver, and the road to the city. Take it and go."', tag:'10 silver', req:()=>S.silver >= 10, fx:()=>{ S.silver -= 10; AUDIO.play('coin'); loy('brisk',-1); loy('ohl',1); }, go:'c2_des_paid'}]}),
@@ -15388,7 +15389,7 @@ Then the west catches fire.
 
 It comes up out of the horizon in a column, white going to gold going to a colour that isn't, and it doesn't flicker. Fire flickers. This stands. Two hours' hard ride, Sethand will say, when he can say anything; for now he is on his feet with his hand on his knife and his mouth open.
 
-"That's her." Tuft's voice is nothing. "Sergeant, that's Tattersail. That's Thyr, that's her warren, she's *burning* it, she's burning all of it at once, there's nothing left after that, there's nothing you can do after that—"
+"That's her." Tuft's voice is nothing. "Sergeant, that's Tattersail. That's Thyr, that's her warren, she's *burning* it, she's burning all of it at once, there's nothing left after that, there's nothing you can do after that\u2014"
 
 Sethand, hoarse: "A mage. Dying. Two mages. One of them is very large."
 
@@ -16183,10 +16184,10 @@ ${SQUAD().includes('kettle') ? `Kettle is already at the counter. She has picked
           {t:`A Genuine Shard of Moon's Spawn, ${pr(3)} silver`, ware:'spawnshard', req:()=>!has('spawnshard') && S.silver >= pr(3), fx:()=>{ S.silver -= pr(3); S.f.c3_brackVisit=1; tally('brackBought'); gain('spawnshard'); }, go:'c3_brack_shard'},
           {t:`A Map to the Hoard of the Tyrant, ${pr(2)} silver`, ware:'tyrantmap', req:()=>!has('tyrantmap') && S.silver >= pr(2), fx:()=>{ S.silver -= pr(2); S.f.c3_brackVisit=1; tally('brackBought'); gain('tyrantmap'); }, go:'c3_brack_map'},
           {t:'Haggle.', check:['guile', 13], req:()=>!S.f.c3_brackHaggled, fx:()=>{ S.f.c3_brackHaggled=1; },
-            near:{t:()=>ROLL().paid ? 'Yes, but the discount comes with a condition: two silver on the counter first, "to seal the friendship", which he pockets without counting: −2 silver.' : `Yes, but he makes you listen to the whole history of the Hoard of the Tyrant before he'll say "two off", and ${NAME(ROLL().who || 'sgt')} comes away from it dazed: −1 on the next check.`, fx:()=>{ const r = ROLL(); if (S.silver >= 2) { S.silver -= 2; r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'sgt'] = 1; } }},
+            near:{t:()=>ROLL().paid ? 'Yes, but the discount comes with a condition: two silver on the counter first, "to seal the friendship", which he pockets without counting: \u22122 silver.' : `Yes, but he makes you listen to the whole history of the Hoard of the Tyrant before he'll say "two off", and ${NAME(ROLL().who || 'sgt')} comes away from it dazed: \u22121 on the next check.`, fx:()=>{ const r = ROLL(); if (S.silver >= 2) { S.silver -= 2; r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'sgt'] = 1; } }},
             go:'c3_brack_haggle_ok', fail:'c3_brack_haggle_bad'},
           {t:'Let Kettle look at his "Moranth" powders.', check:['wits', 12, 'kettle'], req:()=>SQUAD().includes('kettle') && !S.f.c3_brackKettleTried, fx:()=>{ S.f.c3_brackKettleTried=1; },
-            near:{t:()=>`Yes, but ${NAME(ROLL().who || 'kettle')} sniffs the red one a little too hard to be sure, and is sure, and is still sneezing pepper an hour later: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'kettle'] = 1; }},
+            near:{t:()=>`Yes, but ${NAME(ROLL().who || 'kettle')} sniffs the red one a little too hard to be sure, and is sure, and is still sneezing pepper an hour later: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'kettle'] = 1; }},
             go:'c3_brack_kettle_ok', fail:'c3_brack_kettle_bad'},
           {t:'Ask about the deck of cards in the window.', req:()=>!S.f.c3_brackDeck, fx:()=>{ S.f.c3_brackDeck=1; }, go:'c3_brack_deck'},
           {t:'"Good luck with the Council, Doctor."'}]}; },
@@ -16265,7 +16266,7 @@ It's pepper. She is sure. She is sure for some time, at volume, bent double in t
 
 ${SQUAD().includes('tuft') ? `Tuft goes to it like a needle to north. She counts the fan without touching it, and her mouth goes thin.
 
-"There's a card missing," she says. "Two. And this one—" she points, not quite touching, at a card in the middle, a man in a coat of many colours holding up a bottle, "—there's no such card."
+"There's a card missing," she says. "Two. And this one\u2014" she points, not quite touching, at a card in the middle, a man in a coat of many colours holding up a bottle, "\u2014there's no such card."
 
 "There is *now*," says Doctor Brack, with dignity. "I painted it. *The Merchant.* High House of Commerce. Unaligned."
 
@@ -16719,7 +16720,7 @@ He beams. His eyes are small and brown and extremely friendly, and they have, in
     c3_kruppe_hills:()=>({sp:'Kruppe', txt:
 `"Of course you are! Of course. Kruppe never doubted it for a moment; the hills produce such *tall* road-menders, such *armoured* ones." He pats Brisk's forearm, briefly, in passing, and Brisk looks at the place where he patted as if a bird had landed on it. "And their accents! The hills are so various."
 
-"Kruppe is Kruppe. That is the whole of it and the sum of it, and many in this city would tell you it is too much of it. Come to the Phoenix tonight, weary labourers. Kruppe will be at his table. Kruppe is always at his table. There will be wine that is not very good, and company that is better, and a young friend of Kruppe's who has never seen a Mala— a *road-mender*, and would so like to hear of the Pale."
+"Kruppe is Kruppe. That is the whole of it and the sum of it, and many in this city would tell you it is too much of it. Come to the Phoenix tonight, weary labourers. Kruppe will be at his table. Kruppe is always at his table. There will be wine that is not very good, and company that is better, and a young friend of Kruppe's who has never seen a Mala\u2014 a *road-mender*, and would so like to hear of the Pale."
 
 A small bow, astonishingly graceful for the shape attempting it.
 
@@ -16753,7 +16754,7 @@ ${SQUAD().includes('kettle') ? `Kettle is at the bar, trying to get the barkeep 
 
 Kruppe's table is in the corner, under the one good lamp. Kruppe is at it, spread, a plate of something in front of him that he is not so much eating as conducting. Round the table: a boy of maybe seventeen, thin and quick, with dark hair in his eyes and a coin walking across the backs of his knuckles as if it had somewhere to be. A slender man in a silk shirt the colour of a bruise, with a thin moustache and rings, who looks at your boots and winces for them. And a big man, a *very* big man, slumped with a jug, whose face was handsome once and whose shoulders were a soldier's once, and who has made a careful, dogged, years-long project of ruining both.
 
-"Ah!" Kruppe spreads his hands. "The road-menders! Kruppe said they would come, and they have come, and Kruppe is never, ever wrong, and it is a burden he carries with such grace. Sit, sit. Crokus, a stool for the armoured lady. Murillio, do stop looking at their boots; they are *hill* boots, they are meant to look like that. Coll—" a small pause, delicately placed, "—Coll, do not buy them anything *yet*."
+"Ah!" Kruppe spreads his hands. "The road-menders! Kruppe said they would come, and they have come, and Kruppe is never, ever wrong, and it is a burden he carries with such grace. Sit, sit. Crokus, a stool for the armoured lady. Murillio, do stop looking at their boots; they are *hill* boots, they are meant to look like that. Coll\u2014" a small pause, delicately placed, "\u2014Coll, do not buy them anything *yet*."
 
 The big man raises his jug an inch off the table, which might be a toast.
 
@@ -16794,7 +16795,7 @@ ${S.f.c1_key === 'line' ? `You tell him a little. The tent lines. The Hounds. Th
 
 "Most of us."
 
-"I'd have—" He stops. He looks at the coin on his knuckles, standing on its edge. "I don't know what I'd have done." Honest; it surprises him. "Uncle Mammot says the Empire's a thing that happens to other cities. I think he's wrong. I think it's a thing that happens to the people in them."
+"I'd have\u2014" He stops. He looks at the coin on his knuckles, standing on its edge. "I don't know what I'd have done." Honest; it surprises him. "Uncle Mammot says the Empire's a thing that happens to other cities. I think he's wrong. I think it's a thing that happens to the people in them."
 
 Kruppe, not looking over: "The boy is young, and thinks. It will pass. Kruppe has prayed for it."
 
@@ -16826,7 +16827,7 @@ ${by({
   sgt:`Your palm is still warm where it lay. You close your hand on nothing, and keep it closed a while.`,
   _:`{who} looks at the hand that caught it, and closes it, and keeps it closed.`})}`,
       ch:[{t:'Back to the table.', go:'c3_inn'}]}),
-    c3_pull_fail:()=>({sp:'Crokus', scene:'inn', fx:()=>{ S.push = 1; S.f.c3_coinMissed = ROLL().who || 'sgt'; note('The Lord pushes: the squad\'s next check is −2.', 'bad'); }, txt:
+    c3_pull_fail:()=>({sp:'Crokus', scene:'inn', fx:()=>{ S.push = 1; S.f.c3_coinMissed = ROLL().who || 'sgt'; note('The Lord pushes: the squad\'s next check is \u22122.', 'bad'); }, txt:
 `The boy stands the coin on its edge between the cups and flicks it, and it spins, humming on the wood, longer than a coin has any right to.
 
 ${by({
@@ -17220,7 +17221,7 @@ He goes. The young one doesn't go with him. He goes the other way, up the street
 
 He is not a sergeant. He's never been called one in his life. You watch it land on him like a medal.
 
-"No," he says. "No, that's— go on up. Eleven times, was it?"
+"No," he says. "No, that's\u2014 go on up. Eleven times, was it?"
 
 "Eleven."
 
@@ -17503,7 +17504,7 @@ In the grey that's left, you see them. Not at once.
 
 On the rooftops. Across the Daru District, along the ridge of the tanneries, on the domes of the Gadrobi temples, on a chimney-stack three streets away: figures. Crouched. Still. Dozens. More than dozens. They are all facing the same way, like crows on a fence before rain, and none of them is facing you, and none of them is moving, and then, as the first real light comes up over the hills, they are all moving at once, and then they're gone. Over the ridges, into the gutters, down the far sides of the roofs, as if the dawn had been a signal.
 
-${SQUAD().includes('ellis') ? `Ellis is on her feet. You didn't hear her get up. "That's not the Claw," she says. "The Claw doesn't come in *numbers*. That's something that lives here."` : `Tuft is on her feet. "Sergeant," she says. "Did you see—" and then stops, because you did.`}
+${SQUAD().includes('ellis') ? `Ellis is on her feet. You didn't hear her get up. "That's not the Claw," she says. "The Claw doesn't come in *numbers*. That's something that lives here."` : `Tuft is on her feet. "Sergeant," she says. "Did you see\u2014" and then stops, because you did.`}
 
 Behind you, from the ladder-head, where you didn't hear him come up${SQUAD().includes('ellis') ? ' either' : ''}, Kalam's low unhurried voice:
 
@@ -17656,7 +17657,7 @@ Ocelot sent more than four. A crossbow on the gallery steps. Two more in soot-bl
       foes:[['guildbow',6,1],['guildveteran',3,1],['guildknife',2,2],['guildknife',5,2]], xp:200, after:'c4_after_clan',
       waves:[{round:2, foes:[['guildknife',3,0]], text:'Another comes over the Daru ridge, late, and running.'}],
 
-      preText:()=>`It goes off on the Daru ridge, away from the edge, and cracks a gas flue on the way: fire comes up out of the chimney-stack behind them, blue at the root and yellow at the top, and the ridge is lit like a stage. So are the planks. Their crossbow can see every one of them now.${SQUAD().includes('kettle') ? ` "It's a *sharper*," Kettle says. "Sharpers don't—" The gas finds it. Fiddler said it would.` : ' The gas finds it. Fiddler said it would.'}`,
+      preText:()=>`It goes off on the Daru ridge, away from the edge, and cracks a gas flue on the way: fire comes up out of the chimney-stack behind them, blue at the root and yellow at the top, and the ridge is lit like a stage. So are the planks. Their crossbow can see every one of them now.${SQUAD().includes('kettle') ? ` "It's a *sharper*," Kettle says. "Sharpers don't\u2014" The gas finds it. Fiddler said it would.` : ' The gas finds it. Fiddler said it would.'}`,
       preFx:B=>{ [[2,0],[3,0],[4,0],[3,1],[4,1]].forEach(([x, y]) => preFire(x, y, 2, 'the burning flue')); const bow = foes().find(f => f.id === 'guildbow'); if (bow) bow.atk += 2; } } },
 
   foes:{ guildknife:{name:'Guild assassin', sig:'a', hp:14, ac:15, atk:6, dmg:[1,8,2], rng:1, mv:6, init:5, verb:'cuts at'},
@@ -17712,7 +17713,7 @@ ${S.f.c3_wjTold ? `"And Sergeant. The Guild has a grey-haired dye-seller's name 
 
 "You'll tell me what you saw. In order. Nothing added." ${S.f.c3_wjTold ? `Very slightly, the corner of his mouth moves. "You've done it before."` : S.f.wjRegard < 0 ? `"You can do that, I'm told. I'd like to find out."` : `"That's all a squad two roofs over is for. Eyes, and a mouth afterwards."`}
 
-"And if you're up there and you think, *I could help* — that's the moment you're most use to me by not moving. Remember that. It'll feel like cowardice. It isn't. It's the job."
+"And if you're up there and you think, *I could help* \u2014 that's the moment you're most use to me by not moving. Remember that. It'll feel like cowardice. It isn't. It's the job."
 
 ${SQUAD().includes('brisk') ? `Brisk, behind you, very quietly: "Watching's a shield-wall that doesn't get to lift the shield." Fiddler nods, once, as if she'd said a true thing he'd been trying to put into words for years.` : ''}`,
       ch:[{t:'"Sir."', go:'c4_start_kalam'}]}),
@@ -18003,7 +18004,7 @@ The tall shape does not break stride. It goes over the gap after the boy, in one
 
 The roof is very quiet.
 
-"Hood's breath," says Kettle at last. "Sergeant, that was—"
+"Hood's breath," says Kettle at last. "Sergeant, that was\u2014"
 
 "I know what it was."
 
@@ -18082,7 +18083,7 @@ The one in front says something in Daru, low and fast, and the others spread out
 
 ${SQUAD().includes('kettle') && S.inv.cusser > 0 ? `Kettle's hand has gone into her satchel. It comes out with a cusser in it, round and clay-grey, the Moranth seal black on the top. She looks at it. She looks at the roof under her feet. She looks at the house under the roof. And she puts it back.` : ''}`,
       ch:[C4H.shout('Shout it across the planks: "Malazan, you idiots! We\'re not who you\'re looking for!"'),
-          {t:'"Kettle. The cusser—"', req:()=>SQUAD().includes('kettle') && S.inv.cusser > 0 && !S.f.c4_kettleNo, fx:()=>{S.f.c4_kettleNo=1;}, go:'c4_kettle_no'},
+          {t:'"Kettle. The cusser\u2014"', req:()=>SQUAD().includes('kettle') && S.inv.cusser > 0 && !S.f.c4_kettleNo, fx:()=>{S.f.c4_kettleNo=1;}, go:'c4_kettle_no'},
           {t:'"Brisk. Front."', go:()=>startBattle('guild_roofs',{})},
           {t:'Kettle skims a sharper along the ridge, away from the edge.', tag:'uses 1 sharper', req:()=>S.inv.sharper>0, fx:()=>{S.inv.sharper--;}, go:()=>startBattle('guild_roofs',{pre:true})}]}),
     c4_kettle_no:()=>({sp:'Kettle', txt:
@@ -18257,7 +18258,7 @@ Then the hand goes loose at his side again, as if it had never moved.
 "I didn't show you that," Kalam says. Low. To the empty roof in front of him. Then: "Back."
 
 ${by({
-  ellis:`Ellis is white to the lips. "That's not the scouts' cant," she breathes. "That's the *hands*. The ones who go in. Six years, and they never—" She shuts her mouth. She flexes the two good fingers, once.`,
+  ellis:`Ellis is white to the lips. "That's not the scouts' cant," she breathes. "That's the *hands*. The ones who go in. Six years, and they never\u2014" She shuts her mouth. She flexes the two good fingers, once.`,
   kettle:`Kettle is glowing. "He *corrected* me," she whispers. "Did you see? He couldn't stand it." A breath. "That's love, in the assassin trade."`,
   tuft:`Tuft has closed her hand, as if she were carrying the shapes in it. "He did it to see if I'd remember," she says. "I'm going to remember."`,
   _:''})}`,
@@ -18355,7 +18356,7 @@ Two roofs behind him, coming over the ridge without hurry, tall, silver-haired: 
 
 He's on his knees. He doesn't know he's on his knees. The knife is still in his hand and he's holding it out to you, blade first, as if you'd asked for it. There's blood running down the back of his legs from the cut. He's young enough that it's still a surprise to him that he has so much of it.
 
-"Vell. I'm Vell. I'm a journeyman, I carry *rope*, I carry rope for Ocelot's people, I've never—" His eyes go past you, over his own shoulder, and come back. "Please. I'm not anybody. It doesn't *need* me."
+"Vell. I'm Vell. I'm a journeyman, I carry *rope*, I carry rope for Ocelot's people, I've never\u2014" His eyes go past you, over his own shoulder, and come back. "Please. I'm not anybody. It doesn't *need* me."
 
 Behind him, the tall shape comes over the last ridge and down onto the roof next to yours. It doesn't run. It steps across the gap between the roofs as if it were a crack in a floor. It does not look at you. It's looking at the boy. It has a sword in one hand, long and very slightly curved, and the blade is dark, not dark with blood, dark with *dark*, and it's held low and easy, the way a woman holds a broom.
 
@@ -18366,19 +18367,19 @@ One roof. Then none.
 You have perhaps a breath. ${SQUAD().includes('brisk') ? `Brisk is already on her feet behind you, shield up. She's looking at you, not at it.` : ''} ${SQUAD().includes('tuft') ? `Tuft hasn't moved at all.` : ''}${SQUAD().includes('ellis') ? ` Ellis has an arrow on the string, and the point is on the tall shape, not the boy. She is waiting for your word, as the Claw taught her to wait, and you can see her hoping it won't be the Claw's word.` : ''}`,
       ch:[{t:'Stand between them.', fx:()=>{ S.f.c4_key='shield'; S.f.c4_vell=1; S.f.c4_guildKnows=1; }, go:'c4_shield'},
           {t:'Step out of the way.', fx:()=>{ S.f.c4_key='aside'; S.f.c4_seen=1; S.f.c4_tuftDark=1; }, go:'c4_aside'},
-          {t:'"Tuft—"', req:()=>SQUAD().includes('tuft') && !S.f.c4_askTuft, fx:()=>{S.f.c4_askTuft=1;}, go:'c4_vell_tuft'},
-          {t:'"Brisk—"', req:()=>SQUAD().includes('brisk') && !S.f.c4_askBrisk, fx:()=>{S.f.c4_askBrisk=1;}, go:'c4_vell_brisk'}]}),
+          {t:'"Tuft\u2014"', req:()=>SQUAD().includes('tuft') && !S.f.c4_askTuft, fx:()=>{S.f.c4_askTuft=1;}, go:'c4_vell_tuft'},
+          {t:'"Brisk\u2014"', req:()=>SQUAD().includes('brisk') && !S.f.c4_askBrisk, fx:()=>{S.f.c4_askBrisk=1;}, go:'c4_vell_brisk'}]}),
     c4_vell_tuft:()=>({sp:'Tuft', scene:'roof_andii', txt:
 `She doesn't turn her head. She's looking at the tall shape, and her lips are parted, and her breath is smoking in air that was not cold a moment ago.
 
-"Tiste Andii," she says. "From the Spawn. It's one of *his*." She doesn't say whose. "Sergeant, it's — I can see the warren on it. It's wearing it. Like a cloak. Like skin. There's no bottom to it. Meanas is a pond and that's the *sea*."
+"Tiste Andii," she says. "From the Spawn. It's one of *his*." She doesn't say whose. "Sergeant, it's \u2014 I can see the warren on it. It's wearing it. Like a cloak. Like skin. There's no bottom to it. Meanas is a pond and that's the *sea*."
 
 A breath.
 
 "If you stand in front of it, it'll go through us to get him. It won't want to. It won't mind." Her voice is perfectly steady and she's crying, a little, without noticing. "If you step aside, it'll look at us. I want you to know that. I want you to know I *want* it to look at us, and that's why you shouldn't listen to me."`,
       ch:[{t:'Stand between them.', fx:()=>{ S.f.c4_key='shield'; S.f.c4_vell=1; S.f.c4_guildKnows=1; }, go:'c4_shield'},
           {t:'Step out of the way.', fx:()=>{ S.f.c4_key='aside'; S.f.c4_seen=1; S.f.c4_tuftDark=1; }, go:'c4_aside'},
-          {t:'"Brisk—"', req:()=>SQUAD().includes('brisk') && !S.f.c4_askBrisk, fx:()=>{S.f.c4_askBrisk=1;}, go:'c4_vell_brisk'}]}),
+          {t:'"Brisk\u2014"', req:()=>SQUAD().includes('brisk') && !S.f.c4_askBrisk, fx:()=>{S.f.c4_askBrisk=1;}, go:'c4_vell_brisk'}]}),
     c4_vell_brisk:()=>({sp:'Brisk', scene:'roof_andii', txt:
 `"I don't know what it is." Flat. Her shield's up and her spear's out and her eyes haven't left it. "I know what he is. He's a boy on his knees on our roof."
 
@@ -18387,7 +18388,7 @@ A breath.
 "I'll stand where you put me, Sergeant. Same as always." A beat. "But you should know where I'd put me."`,
       ch:[{t:'Stand between them.', fx:()=>{ S.f.c4_key='shield'; S.f.c4_vell=1; S.f.c4_guildKnows=1; }, go:'c4_shield'},
           {t:'Step out of the way.', fx:()=>{ S.f.c4_key='aside'; S.f.c4_seen=1; S.f.c4_tuftDark=1; }, go:'c4_aside'},
-          {t:'"Tuft—"', req:()=>SQUAD().includes('tuft') && !S.f.c4_askTuft, fx:()=>{S.f.c4_askTuft=1;}, go:'c4_vell_tuft'}]}),
+          {t:'"Tuft\u2014"', req:()=>SQUAD().includes('tuft') && !S.f.c4_askTuft, fx:()=>{S.f.c4_askTuft=1;}, go:'c4_vell_tuft'}]}),
 
  
     c4_shield:()=>({sp:'Two roofs over', scene:'roof_andii', txt:
@@ -18442,7 +18443,7 @@ He looks at the cloth, and at the hook, and at you.
 
 ${SQUAD().includes('ohl') ? `Ohl is already down beside him with his hands on the cuts, and the Denul light is coming up under his palms, faint and green and stubborn, like a candle in a draught.` : `The cut on his back is already being bound with a strip of somebody's shirt.`}
 
-"Why?" Vell says. "I'm nobody. I'm *Guild*. The Guild's been saying it's you, killing us, every night, and you—" He can't finish.
+"Why?" Vell says. "I'm nobody. I'm *Guild*. The Guild's been saying it's you, killing us, every night, and you\u2014" He can't finish.
 
 You don't have an answer that fits in a sentence. You find you don't need one. He looks at your face, and whatever he finds there, it'll do.
 
@@ -18620,7 +18621,7 @@ They're coming down to the plank.`,
     c4_plank_down:()=>({sp:'The plank west', scene:'roof_night', fx:()=>{ S.f.c4_plankDown=1; }, txt:
 `${by({
   brisk:`${S.f.c4_key === 'shield' ? 'Brisk leaves Vell to the chimney-stack and' : 'Brisk'} goes to the plank end and gets her shoulder under it, the way she'd get it under a cart in a ditch. The tar at the joint holds. Brisk holds longer.`,
-  kettle:`Kettle is on her knees at the plank end before you've finished saying it, feeling under the lead with both hands. "Pinned," she says. "Here. And — *here*." She does something with a knife-blade under the gutter, and puts her whole weight on the end of the plank, and it gives.`,
+  kettle:`Kettle is on her knees at the plank end before you've finished saying it, feeling under the lead with both hands. "Pinned," she says. "Here. And \u2014 *here*." She does something with a knife-blade under the gutter, and puts her whole weight on the end of the plank, and it gives.`,
   ellis:`Ellis doesn't heave at it. She kneels at the end and finds, with her good hand, the iron pin the Guild drives under the lead so a plank won't walk, and works it out. "Two years," she says through her teeth. "Same pin."`,
   sgt:`You get your shoulder under the plank end and heave. The tar at the joint holds. You hold longer.`,
   _:`{who} gets a shoulder under the plank end and heaves. The tar at the joint holds. {who} holds longer.`})}
@@ -18690,7 +18691,7 @@ ${SQUAD().includes('brisk') ? `Brisk has her shield up. Her eyes are on the old 
 
 He doesn't reach for the blade. It's on the cobbles by his foot. He could.
 
-"There," he says. "Now it's asked." He coughs, and doesn't like what comes up, and wipes his mouth on his sleeve. "Go home, Malazan. Tell your one-armed— tell whoever it is you tell. The Guild's not buying. Not from you. Not from anyone who stands where you stood."${preUsed('reprisal') ? `
+"There," he says. "Now it's asked." He coughs, and doesn't like what comes up, and wipes his mouth on his sleeve. "Go home, Malazan. Tell your one-armed\u2014 tell whoever it is you tell. The Guild's not buying. Not from you. Not from anyone who stands where you stood."${preUsed('reprisal') ? `
 
 He looks past you, up the lane, at the eaves down across it and the brick-dust still hanging in the dark, and the black star on the cobbles where the sharper went off. "We came with knives," he says. "To ask. You answered with the Moranth." He nods, slowly, the way a man nods at a price. "Ocelot will hear it the way I heard it." Up toward the Daru District the Watch rattles are closer now, two and two, going from lane to lane, asking which of them has Moranth clay in it.
 
@@ -18764,7 +18765,7 @@ ${SQUAD().includes('ohl') ? `"Let me look at the hand," Ohl says. "Later," says 
 
 Then she turns to the boy. "Vell. The sergeant counts twice. Stand where the count's easy." And she goes east along the street, not fast, a scout's walk, and at the corner she lifts the gloved hand over her shoulder once, and is gone.
 
-Vell stands under the lamp with his mouth open. "Did she just—"
+Vell stands under the lamp with his mouth open. "Did she just\u2014"
 
 "She did," you say. "Down to the crossing. Ohl will want to redo your stitches."`,
       ch:[{t:'Down to the crossing.', go:'c4_corner'}]}),
@@ -19254,7 +19255,7 @@ ${S.inv.cusser > 0 ? `Kettle puts her face down against the satchel flap, just f
 
 ` : SQUAD().includes('vell') ? `Vell finds you at the ladder as the squad goes up, with the line on his shoulder and Ohl's new stitches pulling at his cheek when he talks.
 
-"The hills," he says. "I've never been out of the city. Not once. There's nothing to tie a line *to* out there, is there. It's all just—" He makes a flat gesture. "Ground." He goes up the ladder ahead of you. "I'll manage. I'll tie it to Brisk."
+"The hills," he says. "I've never been out of the city. Not once. There's nothing to tie a line *to* out there, is there. It's all just\u2014" He makes a flat gesture. "Ground." He goes up the ladder ahead of you. "I'll manage. I'll tie it to Brisk."
 
 ` : ''}${S.f.c4_ellisToc ? `It isn't said, at the ladder, but everybody counts the gap where a scout used to go first. East is where she went.
 
@@ -19408,7 +19409,7 @@ ${SQUAD().includes('ellis') ? `Ellis is beside you. You didn't hear her come. "T
 
 Tuft is sitting with her back against a barrow-stone on the lip of the ridge, where she can't see the vale and it can't see her. She has the Deck in her lap. She hasn't taken a card. Her face is grey, and there's sweat on her upper lip, though the air has gone cold.
 
-"It's down there," she says, before you ask. "Whatever the Adjunct carries. I can feel it from here. It's like — Sergeant, it's like standing at the edge of a well at night and knowing the well goes all the way through the world and out the other side. Meanas doesn't *fade* near it. It *stops*. There's a hole." She swallows. "I want one card before we go down. One. So I'll know I can still see *something*."`,
+"It's down there," she says, before you ask. "Whatever the Adjunct carries. I can feel it from here. It's like \u2014 Sergeant, it's like standing at the edge of a well at night and knowing the well goes all the way through the world and out the other side. Meanas doesn't *fade* near it. It *stops*. There's a hole." She swallows. "I want one card before we go down. One. So I'll know I can still see *something*."`,
       ch:[{t:'Let her draw.', fx:()=>{ S.f.c5_drawn=1; S.card = dealCard(['herald','herald','obelisk','hounds','knight','oponn']); S.f.c5_drawnCard = S.card; }, go:()=>cardSequence(()=>talk('c5_card'))},
           {t:'"No readings. Not this close to her."', fx:()=>{ S.f.c5_noCard=1; loy('tuft',-1); if (SQUAD().includes('brisk')) loy('brisk',1); }, go:'c5_card_no'},
           {t:'Not yet.', go:()=>startExplore()}]} : {sp:'The east edge', txt:
@@ -19525,7 +19526,7 @@ And the cold.
 
 It comes off the long barrow the way cold comes off a cellar door in summer. Not wind. The grass round the ring of stones is white at the tips. Frost, at dusk, with the day's warmth still in the ground.
 
-${SQUAD().includes('tuft') ? `Tuft has her knees drawn up and her arms round them and her forehead on her arms. She's shivering, and it isn't the frost. "She's closer," she says into her knees. "I can't — Sergeant, I can't find the warren. I reach for it and my hand goes through where it should be. Like reaching for a stair in the dark that isn't there."` : ''}
+${SQUAD().includes('tuft') ? `Tuft has her knees drawn up and her arms round them and her forehead on her arms. She's shivering, and it isn't the frost. "She's closer," she says into her knees. "I can't \u2014 Sergeant, I can't find the warren. I reach for it and my hand goes through where it should be. Like reaching for a stair in the dark that isn't there."` : ''}
 
 ${SQUAD().includes('ohl') ? `Ohl has his hand flat on the grass of the small barrow in front of him. He takes it away, and looks at it, and wipes it on his robe, slowly, the way he wipes his hands after the dead.` : ''}`,
       ch:[{t:'Watch.', go:()=>startExplore()}]}),
@@ -19547,7 +19548,7 @@ It's a plain sword. A plain hilt, wrapped in plain leather. And you can *feel* i
 
 ${SQUAD().includes('tuft') ? `Tuft has come after you, on her elbows, and she shouldn't have, and she's grey. Grey in the face, grey round the mouth, as if she'd been bled. Her lips are moving. You put your head down next to hers to hear.
 
-"There's a hole in the world, Sergeant," she whispers, "and she's carrying it." Her breath is coming short. "Otataral. The sword's made of it. Or dusted with it, or — it doesn't matter. Anything that's magic goes *into* it and doesn't come out. I can feel it from here, like a tooth. Meanas has gone thin as a hair. I can't feel *me*." Her hand has closed on your sleeve. "It's like being deaf. It's like waking up deaf. Please can we go back."` : `Brisk, beside you, has put her hand flat on the grass the way Ohl did, and taken it away again.`}
+"There's a hole in the world, Sergeant," she whispers, "and she's carrying it." Her breath is coming short. "Otataral. The sword's made of it. Or dusted with it, or \u2014 it doesn't matter. Anything that's magic goes *into* it and doesn't come out. I can feel it from here, like a tooth. Meanas has gone thin as a hair. I can't feel *me*." Her hand has closed on your sleeve. "It's like being deaf. It's like waking up deaf. Please can we go back."` : `Brisk, beside you, has put her hand flat on the grass the way Ohl did, and taken it away again.`}
 
 The Adjunct turns her head. Not toward you. Toward the long barrow, as if it had said something. She listens. Then she looks back at the dig, and her hand shifts on the hilt, very slightly, and settles.`,
       ch:[{t:'"Back. Now."', go:'c5_lorn_back'}]}),
@@ -19620,7 +19621,7 @@ Under you. Under the squad. Under the barrow in front of your face, the grass is
 `${by({
   brisk:`Brisk doesn't shout. She takes the nearest two by the collar and the belt and walks them backwards off the barrow like drunks at closing, and sets her shield down rim-first on the open grass below the row, and says, "*Here.*" And everyone, suddenly, is there.`,
   sgt:`You don't shout either. You take them off the barrows by the collar, one, two, three, and put them on the open grass below the row with a shove between the shoulders, and by the time your own shield is up there's a line either side of it.`,
-  kettle:`It's Kettle, of all people. "*Off!* Off off off off—" and she's right, and she's fast, and she's got a sleeve in each fist and drags them down onto the open grass below the row, and the line forms round her because she's the one making the noise.`,
+  kettle:`It's Kettle, of all people. "*Off!* Off off off off\u2014" and she's right, and she's fast, and she's got a sleeve in each fist and drags them down onto the open grass below the row, and the line forms round her because she's the one making the noise.`,
   ohl:`Ohl moves like an old man who has been on a great many hillsides when the ground went wrong. He doesn't run. He walks off the barrow, and turns, and plants his feet on the open grass below it, and looks at each of you in turn until you're standing beside him. It's the fastest line the Fourth has ever made.`,
   _:`{who} has them off the barrows and onto the open grass below the row, shields locked, before you've finished the word.`})}
 
@@ -19632,7 +19633,7 @@ ${nearMiss() ? `Nearly all of the Fourth, anyway. Up on the nearest barrow, wher
 `${by({
   brisk:`Brisk gets them off. All of them, by the collar and the belt, in the time it takes to say it. Then the barrow she's standing on to do it turns over under her like a blanket, and she goes down to one knee in the heaving turf, shield and all, and the line forms on the grass below a heartbeat late, round the place where she isn't.`,
   sgt:`You get them moving. The ground under you moves faster. The barrow you're standing on turns over like a blanket with someone sitting up under it, and you go down on one knee in the turf, and by the time you've got your feet the squad is on the grass below looking for its sergeant instead of its line.`,
-  kettle:`"*Off!* Off off—" and Kettle's foot goes into the barrow to the knee, as if the turf had opened its mouth, and she's stuck, and swearing, and everyone near her is hauling on her instead of standing anywhere useful.`,
+  kettle:`"*Off!* Off off\u2014" and Kettle's foot goes into the barrow to the knee, as if the turf had opened its mouth, and she's stuck, and swearing, and everyone near her is hauling on her instead of standing anywhere useful.`,
   _:`{who} gets them moving, and the barrow underfoot turns over like a blanket, and {who} goes down in the heaving turf, and by the time the Fourth is a line again, the line is late.`})}
 
 Late is enough. All along the row, before anybody's feet are set, something stands up.`,
@@ -19642,7 +19643,7 @@ Late is enough. All along the row, before anybody's feet are set, something stan
 
 And out of the fourth barrow, the long one at the end of the row, something that was never a man. It unfolds out of the earth like a cart being tipped. Stone, grey and slick with rime, and ice between the stones where joints would be, and cold coming off it in a wave you feel in your teeth. It has no face. It turns toward you anyway. It was set here to guard something, and the guarding has gone on without anyone to tell it to stop, and now it has been woken, and there's nobody left to guard against but you.
 
-${SQUAD().includes('tuft') ? `"Jaghut," Tuft says. She's on her feet, and she's grey, and she's got a thread of shadow round one hand, thin as a hair. "A ward. A made thing. It's Omtose Phellack, Sergeant; it's *ice*, it's what they were—" The shadow flickers. "She's too close. I've got almost nothing."` : ''}
+${SQUAD().includes('tuft') ? `"Jaghut," Tuft says. She's on her feet, and she's grey, and she's got a thread of shadow round one hand, thin as a hair. "A ward. A made thing. It's Omtose Phellack, Sergeant; it's *ice*, it's what they were\u2014" The shadow flickers. "She's too close. I've got almost nothing."` : ''}
 
 ${SQUAD().includes('kettle') ? `Kettle has her hand in the satchel. She's looking at you. She's got a look on her face you've seen before, once, on a recruit at Nathilog, the morning he was told the leave had come through.` : ''}${SQUAD().includes('vell') ? `
 
@@ -19697,7 +19698,7 @@ Tuft, grey to the lips, is looking at the ${S.f.c5_cusserUsed ? 'crater' : 'scor
 
 She looks at the hole.
 
-"It wasn't this one either," she says. "Was it? Wights and a rock. It didn't *matter*. I could've done it with sharpers and my crossbow and Brisk's shield." A long breath. "And I don't care. Sergeant. I don't *care*. You should've seen it go. You should've *felt* it. It went up like — it went up like the whole world had been holding its breath since Nathilog and let it go."
+"It wasn't this one either," she says. "Was it? Wights and a rock. It didn't *matter*. I could've done it with sharpers and my crossbow and Brisk's shield." A long breath. "And I don't care. Sergeant. I don't *care*. You should've seen it go. You should've *felt* it. It went up like \u2014 it went up like the whole world had been holding its breath since Nathilog and let it go."
 
 She laughs. It comes out wet. "That's awful," she says. "Isn't it. That's an awful thing to feel."
 
@@ -19766,7 +19767,7 @@ He turns round to you with her hand still in one of his. "Sergeant," he says. "Y
 
 He lowers his voice.
 
-"The captain's going to want a word. Let him have it. He's —" Toc stops, and chooses, and you watch him choose. "He's not the man you saw at the Pale, Sergeant. He went into the ground on the plain with a Hound and came out somewhere else, and he's been somewhere since that he won't talk about, and before *that*, at Pale, there was a knife." He touches his own chest, low, on the left. "He'll tell you. He tells everyone. Flat, like that. It's the flat that gets you."
+"The captain's going to want a word. Let him have it. He's \u2014" Toc stops, and chooses, and you watch him choose. "He's not the man you saw at the Pale, Sergeant. He went into the ground on the plain with a Hound and came out somewhere else, and he's been somewhere since that he won't talk about, and before *that*, at Pale, there was a knife." He touches his own chest, low, on the left. "He'll tell you. He tells everyone. Flat, like that. It's the flat that gets you."
 
 "And he's the Adjunct's," Toc says. "Still. Whatever else. Whatever she's doing out here. So am I." The eye goes, for a heartbeat, to the long barrow, to the dig, to the thing in it. "I'd like that to be less true than it is."
 
@@ -19861,7 +19862,7 @@ Not a sound. A change in the air. The frost on the grass round the ring goes out
 ${S.f.c5_spotted ? `The Fourth isn't going to sleep tonight. You knew it on the ridge. You know it harder now.` : `The Fourth goes on with its packs and leaves that where it is.`}`,
       ch:[{t:'Up the north slope, to the man in the grass.', req:()=>!S.f.c5_collTried, fx:()=>{ S.f.c5_collTried=1; }, check:['wits',16],
             edges:id => [id === 'ohl' && ['Denul, back now that she has gone', 1], S.inv.salve > 0 && ['a salve in the satchel', 1], id === 'tuft' && ['she has never closed a wound', -1]],
-            near:{t:()=> S.f.c5_collSalve ? 'Yes, but it takes the squad\'s salve to do it.' : `Yes, but ${NAME(ROLL().who || 'sgt')} comes back down the slope with someone else's blood to the elbows, rattled: −1 on the next check.`,
+            near:{t:()=> S.f.c5_collSalve ? 'Yes, but it takes the squad\'s salve to do it.' : `Yes, but ${NAME(ROLL().who || 'sgt')} comes back down the slope with someone else's blood to the elbows, rattled: \u22121 on the next check.`,
               fx:()=>{ if (S.inv.salve > 0) { S.inv.salve--; S.f.c5_collSalve=1; } else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
             go:'c5_coll_ok', fail:'c5_coll_cold'},
           {t:'East, to Paran\'s fire.', go:()=>startExplore('barrow_night')}]}),
@@ -19871,7 +19872,7 @@ ${S.f.c5_spotted ? `The Fourth isn't going to sleep tonight. You knew it on the 
 ${by({
   ohl:`Ohl is on his knees beside him before you've caught up. Denul has come back to him with the Adjunct gone, thin, like water into a well that's been dry a month; you can see it in the starlight, or you think you can, a paleness in his palms. He puts them on the wound and leans, and argues, in Ehrlii, low and furious, with somebody who isn't there. You've heard him argue with Hood before. You've never heard him *win*.`,
   sgt:`You get your hands on the wound, both of them, and lean, the way the surgeons taught everyone at Nathilog who'd stand still long enough to be taught. It's like pressing on a wineskin with a hole in it. You lean harder. You keep leaning.`,
-  kettle:`Kettle packs it. She packs it the way she'd pack a charge, fast and tight and talking the whole time, to the wound, not to him: "Stay *in* there, stay in, you big ugly — there. There. Don't you dare."`,
+  kettle:`Kettle packs it. She packs it the way she'd pack a charge, fast and tight and talking the whole time, to the wound, not to him: "Stay *in* there, stay in, you big ugly \u2014 there. There. Don't you dare."`,
   ellis:`Ellis packs the wound with the exactness of someone who was taught where the knife goes, and so knows exactly where it went. She doesn't waste a word or a movement. You hold the cloth; she tells you where with her eyes.`,
   tuft:`Tuft has never closed a wound in her life. She does what she's watched Ohl do: hands flat, all her weight on them, and she doesn't let go, and she doesn't let go, and she doesn't let go.`,
   _:`{who} gets both hands on the wound and leans, and keeps leaning.`})}
@@ -19929,7 +19930,7 @@ ${SQUAD().includes('tuft') ? `Behind you, very quietly, Tuft: "Sergeant. Don't l
           {t:'"Kettle. Put a sharper at their feet."', tag:'uses 1 sharper', req:()=>SQUAD().includes('kettle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; }, go:()=>startBattle('c5_dig',{pre:'Kettle\'s sharper skips across the turned earth and goes off at the robbers\' feet, on the spoil-heap at the lip of the dig.'})},
           {t:'Tell them what\'s in the hill.', check:['guile',16],
             edges:id => [S.f.c5_croneRake && ['Crone told you what is in the hill', 1], S.f.c5_sethDust && ['Sethand told you who put it there', 1], id === 'tuft' && ['she can feel it turn over', 1]],
-            near:{t:()=> S.f.c5_digPaid ? 'Yes, but the big man wants something for his trouble: five silver.' : `Yes, but ${NAME(ROLL().who || 'sgt')} had to stand at the lip of that hole to say it, and comes away rattled: −1 on the next check.`,
+            near:{t:()=> S.f.c5_digPaid ? 'Yes, but the big man wants something for his trouble: five silver.' : `Yes, but ${NAME(ROLL().who || 'sgt')} had to stand at the lip of that hole to say it, and comes away rattled: \u22121 on the next check.`,
               fx:()=>{ if (S.silver >= 5) { S.silver -= 5; S.f.c5_digPaid=1; AUDIO.play('coin'); } else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
             go:'c5_dig_told', fail:'c5_dig_laugh'},
           {t:'Stand aside. It\'s their neck.', go:'c5_dig_let'},
@@ -20106,7 +20107,7 @@ It lifts one wooden hand, on its string, and the air over the fold *tears*.`,
     c5_rent_open:()=>({sp:'The rent', scene:'hills_rent', txt:
 `There's no sound. That comes after. First there's the tear itself: a line of grey light down the hillside above the fire, from the puppet's feet to the bottom of the fold, as if someone had taken a knife to the dark and slit it like cloth. And the edges of the slit curl back. And behind them is *grey*. Not light. Not dark. Grey, going away forever, full of a wind that smells like a struck match and a slaughterhouse and a sea.
 
-${SQUAD().includes('tuft') ? `Tuft makes a sound you've never heard her make. "Chaos," she gets out. "That's not a warren, that's the space *between*, that's — Sergeant, it's *pulling*—"` : ''}
+${SQUAD().includes('tuft') ? `Tuft makes a sound you've never heard her make. "Chaos," she gets out. "That's not a warren, that's the space *between*, that's \u2014 Sergeant, it's *pulling*\u2014"` : ''}
 
 It pulls. The fire goes flat toward it, all at once, like grass before a wind. Your cloak goes toward it. The loose stones round the fire go skittering toward it across the turf and over the edge of the grey and don't land.
 
@@ -20144,7 +20145,7 @@ Three paces.` :
 
 She's standing at the edge of the fold, with the grey pulling at her cloak and her hair and the shadow coming off her hands like steam off a horse, and she's looking into the rent the way she looked at the Tiste Andii on the roof. Not frightened. Leaning.
 
-"Sergeant." Her voice is very clear over the wind. "It's open. Meanas is *howling* through it, I can — there's so much of it, it's like standing in a river." She takes a step toward it. "I can feel where he went. Toc. I can feel the shape of the hole he made going in, like a hand in a glove. It's not far. It's *not far*."
+"Sergeant." Her voice is very clear over the wind. "It's open. Meanas is *howling* through it, I can \u2014 there's so much of it, it's like standing in a river." She takes a step toward it. "I can feel where he went. Toc. I can feel the shape of the hole he made going in, like a hand in a glove. It's not far. It's *not far*."
 
 "Just to the threshold, Sergeant. Just to the edge, just to *look*, and I'll come back. I'll come straight back."
 
@@ -20154,7 +20155,7 @@ ${SQUAD().includes('ohl') ? `Ohl has his hand on your arm. He isn't holding it. 
 ${SQUAD().includes('brisk') ? `Brisk is standing with her shield, between Tuft and the rent, not quite in the way. Waiting for the word.` : ''}${SQUAD().includes('vell') ? `
 Vell has the hook in his fist and the line paid out, and nowhere to throw it. He tries anyway, once, at the edge of the grey. The hook goes in and comes back with nothing on it, cold as a well-chain, and he looks at it the way he'd look at a gutter that came away in his hand.` : ''}`,
       ch:[{t:'"Let her go."', req:()=>SQUAD().includes('ellis'), fx:()=>{ S.f.c5_key='through'; }, go:'c5_through_ellis'},
-          {t:'"Ellis — no!"', req:()=>SQUAD().includes('ellis') && SQUAD().includes('brisk') && S.loy.brisk >= 2, fx:()=>{ S.f.c5_key='hold'; }, go:'c5_hold_brisk'},
+          {t:'"Ellis \u2014 no!"', req:()=>SQUAD().includes('ellis') && SQUAD().includes('brisk') && S.loy.brisk >= 2, fx:()=>{ S.f.c5_key='hold'; }, go:'c5_hold_brisk'},
           {t:'Get your arms round her before she reaches it.', req:()=>SQUAD().includes('ellis') && !(SQUAD().includes('brisk') && S.loy.brisk >= 2), fx:()=>{ S.f.c5_key='hold'; }, check:['might',13,'sgt'],
             edges:() => [wears('sgt', 'otatglove') && ['the Adjunct\'s glove: the pull slides off it', 1], C5H.red() === 'sgt' && ['red dust in your seams', 1], (S.loy.ellis || 0) >= 2 && ['Ellis half-turns at your voice', 1], (S.loy.ellis || 0) <= -2 && ['Ellis stopped listening to you a while ago', -1]],
             near:{t:'Yes, but she comes out of her cloak to get free, and the grey takes the cloak.', fx:()=>{ S.f.c5_cloakGone=1; }},
@@ -20191,7 +20192,7 @@ On the crest, the puppet laughs, and lifts both wooden hands on their strings, a
 
 Brisk hits her from the side, shield-first, the way she'd hit a man coming over a wall, and they go down together in the flattened grass two paces from the grey. Ellis fights. She fights the way Claw are taught to fight, with everything, elbows and knees and the heel of her hand, and none of it matters, because Brisk has her by the belt and the collar and has put her whole weight down on her like a sack of grain on a mouse, and is not moving, and is not going to move.
 
-"He's my *captain*." Into the turf. "He's my captain, let me *go*, he's my—"
+"He's my *captain*." Into the turf. "He's my captain, let me *go*, he's my\u2014"
 
 "I know," says Brisk.
 
@@ -20278,7 +20279,7 @@ The rent curls in at the edges. The first one, Toc's, folds itself shut like a b
 
 ${SQUAD().includes('brisk') ? `Brisk lets out a breath. She doesn't say *good*. She puts her shield on her arm and comes and stands beside Tuft, close, on the side toward where the rent was, and Tuft lets her. That's all.` : ''}
 
-"He's in there," Tuft says, to the grass. Quietly. Conversationally. "I could feel him. He was *right there*. I could have—" She stops. "No. You're right. I'd have gone further. You knew I'd have gone further." She wipes her face with the heel of her hand, hard. "I hate that you knew."
+"He's in there," Tuft says, to the grass. Quietly. Conversationally. "I could feel him. He was *right there*. I could have\u2014" She stops. "No. You're right. I'd have gone further. You knew I'd have gone further." She wipes her face with the heel of her hand, hard. "I hate that you knew."
 
 On the crest the puppet laughs, and lifts both wooden hands on their strings, and the hillside *tears* again: lower, wider, a long grey mouth across the slope. And things are coming out of it.`,
       ch:[{t:'"Hold the hillside!"', go:()=>startBattle('the_rent',{})}]}),
@@ -20379,7 +20380,7 @@ The second Hound is on Paran. He's down under it, with his sword in it to the hi
 
 The rest of the pack is gone. Not over the hill. Just gone.
 
-The tall man stands over Paran. He looks at the sword in Paran's hand, the ordinary-looking sword, as a gambler looks at a coin still in the air. Then he speaks to him, low and unhurried, like a man remarking on the weather. You're too far off for most of it. You catch the end: "*…when your luck turns, Captain, break it.*"
+The tall man stands over Paran. He looks at the sword in Paran's hand, the ordinary-looking sword, as a gambler looks at a coin still in the air. Then he speaks to him, low and unhurried, like a man remarking on the weather. You're too far off for most of it. You catch the end: "*\u2026when your luck turns, Captain, break it.*"
 
 Then he looks up, across the fold, at the fire, and at you. The black sword goes over his shoulder, and the sound of chains goes with it, dwindling, and he walks back into the dark he came out of, and the dark closes.
 
@@ -20448,7 +20449,7 @@ His hands are still black to the wrist. You saw him wash them in the spring, twi
 
 He's quiet for a moment.
 
-"Tell Whiskeyjack I'm coming," he says. "Tell him —" And stops, and you watch him look at whatever he was going to say, and put it down. "No. I'll tell him."
+"Tell Whiskeyjack I'm coming," he says. "Tell him \u2014" And stops, and you watch him look at whatever he was going to say, and put it down. "No. I'll tell him."
 
 He turns the horse; not west, yet, but up the slope toward the next hill, where the strings are lying in the grass. "I'm going to look at what's left of him before I go. Someone who knew him should." A pause. "Then the man the Adjunct rode down, on the north slope. ${S.f.c5_collTended ? `Your people were up there with him in the night; I watched them go. He'll be alive, then, and he'll need a horse more than I need a spare one.` : S.f.c5_collRefused ? `One of yours came down off that slope last night with a split lip. Dying men don't punch. He'll need a horse more than I need a spare one.` : `If he's alive he'll need a horse more than I need a spare one.`}" Another pause. "I'll pass you on the road. But when you get there, tell Whiskeyjack about Toc. I'd rather he heard it from someone who saw."
 
@@ -20466,7 +20467,7 @@ She doesn't look at you when you come up. She hasn't looked at you since the fir
 
 Then she does. A long level look, ${S.f.c4_planks ? `the look she gave the planks on the Gadrobi roofs` : `the look she gives ground before she'll put her weight on it`}, weighing what would hold.
 
-"He'd have told me not to go, and I wouldn't have listened to him either — so don't expect thanks, Sergeant, but don't think I don't know."
+"He'd have told me not to go, and I wouldn't have listened to him either \u2014 so don't expect thanks, Sergeant, but don't think I don't know."
 
 That's all. One sentence. She pulls the glove tight at the wrist, and takes Brisk's blanket off her shoulders and folds it, exactly, into a square, and walks back to the squad, and hands it to Brisk${S.f.c5_cloakGone ? `.
 
@@ -20584,7 +20585,7 @@ The grey lock at her temple is still there in daylight. It's the colour of ash. 
 
 "Yes, Sergeant," she says, before you can speak, ${S.f.c5_closeBrisk ? `in exactly the voice Brisk said she'd use` : `in the voice she's used since the hillside`}. Then she hears herself, and stops, and puts her face in her hands for a moment, and takes it out.
 
-"I'm sorry," she says. "I'm not angry. I'm *not*." A breath. "Near the Adjunct there was nothing. A hole in the world, and I was in it, and I couldn't feel me. And then the rent, and it was *everything*, all of Meanas, all at once, like a river, and I could feel where Toc went." She turns a card over, face down. "You stopped me stepping into the river. I know you did right. I just — I'd never felt that much of anything before. And I'll never know what was on the other side of it."
+"I'm sorry," she says. "I'm not angry. I'm *not*." A breath. "Near the Adjunct there was nothing. A hole in the world, and I was in it, and I couldn't feel me. And then the rent, and it was *everything*, all of Meanas, all at once, like a river, and I could feel where Toc went." She turns a card over, face down. "You stopped me stepping into the river. I know you did right. I just \u2014 I'd never felt that much of anything before. And I'll never know what was on the other side of it."
 
 "Shadow was, I think." Very quietly. "The Hounds came from there. Out of the grey. I heard them coming." She puts the Deck away. "I'd have been standing right in their road."` : `She's sitting a little apart, with the Deck in her lap, not drawing.
 
@@ -21065,7 +21066,7 @@ ${SQUAD().includes('vell') ? `Vell looks at the planks, and the drop under them,
       ch:[{t:'"Off the planks."', fx:()=>{ S.f.c6_bonfireFought=1; }, go:()=>startBattle('c6_bonfire',{})},
           {t:'Tell them what is under the planks. Most of it.', check:['guile',16],
            edges:id => [id === 'ellis' && ['she has her mother\'s Gadrobi', 2], id === 'kettle' && ['a sapper on gas, with numbers', 1], S.f.c6_vFid && ['Simtal\'s blue on your arm', 1]],
-           near:{t:()=>`Yes, but "most of it" was a little more than most: the man in the apron heard the word *Moranth* in there somewhere, and ${NAME(ROLL().who || 'sgt')} lies awake the whole of the hour wondering who he'll tell: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+           near:{t:()=>`Yes, but "most of it" was a little more than most: the man in the apron heard the word *Moranth* in there somewhere, and ${NAME(ROLL().who || 'sgt')} lies awake the whole of the hour wondering who he'll tell: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
            go:'c6_bonfire_ok', fail:'c6_bonfire_bad'}]}),
     c6_bonfire_ok:()=>({sp:'The crossing', scene:'fete_crossing', fx:()=>{ S.f.c6_bonfireTalked=1; }, txt:
 `${by({
@@ -21212,11 +21213,11 @@ Hedge unbuckles something from his own satchel and holds it out: a spare strap, 
 
 You don't mean to hear. The pipes pick that moment to go quiet.
 
-"—she'll be there," Paran is saying. "She has to be. Whatever she carried into this city, it's for tonight."
+"\u2014she'll be there," Paran is saying. "She has to be. Whatever she carried into this city, it's for tonight."
 
 "Then tonight's the night." Kalam, very low. "The Guild takes any contract with enough gold on it. I'm going to put a great deal of gold on it, where they'll find it, and let them come to the Fete hungry."
 
-"She was my—" Paran stops.
+"She was my\u2014" Paran stops.
 
 "I know what she was." He waits. "That's why it isn't you doing it."
 
@@ -21252,7 +21253,7 @@ You remember a cadre mage in the cold outside a tent at the Pale, looking at the
 
 Now you know.
 
-${S.f.c2_key === 'light' ? `Tuft's hand has gone to her collar. "I put it on for her," she says. Her voice is perfectly level. "For Tattersail. On the plain, after." She doesn't take the hand away. "I've been wearing a window since the plain. I've been wearing it *for her*."` : `Tuft's hand has gone to the strap of her pack. "I haven't worn it," she says. Her voice is perfectly level. "Fourteen months. Not since the staff. Not once. I carried it because throwing it away felt like—" She stops. "I didn't know what it felt like. Now I do."`}
+${S.f.c2_key === 'light' ? `Tuft's hand has gone to her collar. "I put it on for her," she says. Her voice is perfectly level. "For Tattersail. On the plain, after." She doesn't take the hand away. "I've been wearing a window since the plain. I've been wearing it *for her*."` : `Tuft's hand has gone to the strap of her pack. "I haven't worn it," she says. Her voice is perfectly level. "Fourteen months. Not since the staff. Not once. I carried it because throwing it away felt like\u2014" She stops. "I didn't know what it felt like. Now I do."`}
 
 ${SQUAD().includes('brisk') ? `"Take it off," says Brisk, from the back. "Throw it in the lake."` : `"Throw it in the lake," says Kettle.`}
 
@@ -21352,9 +21353,9 @@ ${SQUAD().includes('ohl') ? `Ohl, beside you, has watched a wound close that he'
     c6_crokus:()=>({sp: S.f.c3_innCrokus ? 'Crokus' : 'A boy with a rope', fx:()=>{ S.f.c6_crokus=1; }, txt:
 `He comes through the crowd at a run that isn't quite a run, a boy who has been told not to, with a coil of rope over his shoulder and a hook wrapped in rag, and a mask pushed up on his forehead that he's forgotten is there. He sees your armbands and stops so hard he nearly falls over.
 
-${S.f.c3_innCrokus ? `Then he sees your faces. "You!" A grin, enormous, and then it falls off. "The road-menders. From the Phoenix. You're— you're *guards*? At *Simtal's*?"` : `"Guards," he says. "Simtal's. Of course. Of *course*." He looks at the rope on his shoulder as if an enemy had put it there.`}
+${S.f.c3_innCrokus ? `Then he sees your faces. "You!" A grin, enormous, and then it falls off. "The road-menders. From the Phoenix. You're\u2014 you're *guards*? At *Simtal's*?"` : `"Guards," he says. "Simtal's. Of course. Of *course*." He looks at the rope on his shoulder as if an enemy had put it there.`}
 
-"This isn't— I'm not—" He gives up. "Look. If you see somebody go over the east wall tonight, a little after the tenth bell, it's nobody. It's a boy who's been invited in every way except the one on the list." Something happens to his face at *invited*. "There's a girl."
+"This isn't\u2014 I'm not\u2014" He gives up. "Look. If you see somebody go over the east wall tonight, a little after the tenth bell, it's nobody. It's a boy who's been invited in every way except the one on the list." Something happens to his face at *invited*. "There's a girl."
 
 ${S.f.c4_crokusNo ? `You could tell him you've seen him before, on the Gadrobi roofs, with a bag that clinked and something tall and silver-haired behind him and ${S.f.c2_ellisJoined ? 'an arrow' : 'a quarrel'} on its back that never flew. You tell him. He goes white under the mask-paint. "That was *you*?" he whispers. "Somebody said *no*. On the roof. I heard it. I thought it was the wind." He looks at you, and at the armband, and back. "Thanks," he says. "I think. I don't know what for yet."` : ''}
 
@@ -21474,7 +21475,7 @@ He doesn't reach for it. He steps in close instead, so that his body is between 
 ${SQUAD().includes('ellis') ? `Ellis, at the end of the line, has gone still in the particular way that means she's counting exits.` : SQUAD().includes('vell') ? `Vell, at the end of the line, is looking up at the eaves, counting the ways off.` : SQUAD().includes('kettle') ? `Kettle, behind you, very softly: "Kruppe *said*."` : ''}`,
       ch:[{t:'Tell him the truth: a drunk at the Phoenix, for the price of a round.', check:['guile',13], fx:()=>{ S.f.c6_signetTried=1; },
            edges:id => [S.f.c6_coll && ['Coll is across the street', 2], id === 'kettle' && ['the truth, told the way Kettle tells lies', -1]],
-           near:{t:()=> S.f.c6_signetFee ? 'He believes it. He also holds out his palm, pleasantly, and waits until the price of a round is in it. Three silver.' : `He believes it. He also takes a long look at ${NAME(ROLL().who)}'s face, and lets it be seen that he is keeping it. Rattled: −1 on the next check.`,
+           near:{t:()=> S.f.c6_signetFee ? 'He believes it. He also holds out his palm, pleasantly, and waits until the price of a round is in it. Three silver.' : `He believes it. He also takes a long look at ${NAME(ROLL().who)}'s face, and lets it be seen that he is keeping it. Rattled: \u22121 on the next check.`,
              fx:()=>{ if (S.silver >= 3) { S.silver -= 3; S.f.c6_signetFee=1; } else { S.rattled ??= {}; S.rattled[ROLL().who] = 1; } }},
            clean:{t:'The captain looks at the ring a breath longer, and then at nothing. Whatever he saw at this gate, he has decided not to have seen it.', fx:()=>{ S.f.c6_captainMum=1; }},
            go:'c6_signet_ok', fail:'c6_signet_bad'},
@@ -21705,7 +21706,7 @@ Then he sees you. "Guards! Kruppe did say. Not to *guard* him." He pushes the se
 
 She sees your armband, and you cease to exist. It's a thing she does with her eyes, like closing a door.
 ${preUsed('house_guards') ? `
-"—a *Fete cracker*," she's saying, "in my stable yard, if you please, and every carriage pair on the hill is in the Daru District, and my captain is nowhere to be found." The young man laughs. She lets him. Under the laugh, her eyes go once to the terrace doors, and to your armband, and to the soot on Kettle's sleeve, and away.
+"\u2014a *Fete cracker*," she's saying, "in my stable yard, if you please, and every carriage pair on the hill is in the Daru District, and my captain is nowhere to be found." The young man laughs. She lets him. Under the laugh, her eyes go once to the terrace doors, and to your armband, and to the soot on Kettle's sleeve, and away.
 ` : ''}
 ${S.f.c6_signetSeen && !S.f.c6_guardsFought && !S.f.c6_captainMum ? `Then the door opens again. Her eyes come back, and go to your hand, and stay there for one breath. She has been told. "The Gadrobi with the *ring*," she says to the young man, lightly, making a joke of it. The young man laughs. She doesn't. She looks away, and her fingers have gone white on the stick of the feathered mask.` : ''}
 
@@ -21807,7 +21808,7 @@ He smiles. It's the first time you've seen him do it. "Ocelot's standing word wa
 
 "Vell," he says.
 
-"Harl." Vell's voice cracks on it. He steps out of the row before you can stop him, into the lantern-light, with his hands open. "They're with me. Or I'm with them. It's — it's a long story, and it's Ocelot's, and he knows it."
+"Harl." Vell's voice cracks on it. He steps out of the row before you can stop him, into the lantern-light, with his hands open. "They're with me. Or I'm with them. It's \u2014 it's a long story, and it's Ocelot's, and he knows it."
 
 "Ocelot knows a lot of stories." The blade doesn't come up. It doesn't go down. "We've business at the far end of the house tonight. Not with you." A long look at you, over the boy's head. "Not yet."` : S.f.c4_key === 'shield' && S.kit.includes('guildtoken') ? `The one in front is older than the rest. He looks at your armband, and then at your face, and something in his own face changes, as if checking what he sees against something he's been told.
 
@@ -21909,7 +21910,7 @@ Orr looks up at the dragon mask. He doesn't know who's under it; you can see him
 
 They clear the mosaic runner. The guests are herded back to the balustrades. Orr draws his rapier with a little flourish that he's done a thousand times in a hundred courtyards, and the man in the plain coat draws a plain short blade, and they stand.
 
-Orr's free hand goes to his collar, to something on a chain under the silk, and closes on it. You see it: quick and neat and practised, a man reaching for what he paid for, and the air in front of him thickens, the way air does in the moment before a working lands: a ward somebody sold him dear, waking—
+Orr's free hand goes to his collar, to something on a chain under the silk, and closes on it. You see it: quick and neat and practised, a man reaching for what he paid for, and the air in front of him thickens, the way air does in the moment before a working lands: a ward somebody sold him dear, waking\u2014
 
 And nothing happens.
 
@@ -22031,7 +22032,7 @@ He's got his own satchel under his cloak, and he's got a hand on it, the way Ket
 
 ${preUsed('garden_hound') ? `"Fiddler said nothing tonight." He looks at the scorch by the wall, and at Kettle, and you watch him try not to grin and fail. "Fiddler's always right, and I've never once in my life done what he said, and now neither has she. Work that out."` : `"Fiddler says nothing tonight. Fiddler's right." A bite of onion. "Fiddler's always right, and I've never once in my life done what he said, and we're both still here. Work that out."`}
 
-${SQUAD().includes('kettle') ? `He looks past you at Kettle, and something in his face goes soft in a way that would embarrass him if he knew. "If it comes to it, Falari," he says, "if it *comes* to it — you'll know. Like Chub said. You'll know."
+${SQUAD().includes('kettle') ? `He looks past you at Kettle, and something in his face goes soft in a way that would embarrass him if he knew. "If it comes to it, Falari," he says, "if it *comes* to it \u2014 you'll know. Like Chub said. You'll know."
 
 Kettle stares at him. "How do you know what Chub said?"
 
@@ -22072,7 +22073,7 @@ ${S.f.c6_houndDone ? `His hand is on his chest, low, on the left, where the knif
 
 They see the armbands. They stop so hard the girl nearly goes over.
 
-"Oh, no," says ${S.f.c3_innCrokus ? 'Crokus' : 'the boy'}. "Oh, no, no, no." Then he sees your face. ${S.f.c6_crokus ? `"*You.* You said—"` : S.f.c3_innCrokus ? `"The road-menders! You're— oh, *gods*."` : `"Please."`}
+"Oh, no," says ${S.f.c3_innCrokus ? 'Crokus' : 'the boy'}. "Oh, no, no, no." Then he sees your face. ${S.f.c6_crokus ? `"*You.* You said\u2014"` : S.f.c3_innCrokus ? `"The road-menders! You're\u2014 oh, *gods*."` : `"Please."`}
 
 The girl looks at you through the silver mask, and then at Brisk's hauberk, and Kettle's soot, and the whole of the Fourth standing on the lawn in Lady Simtal's blue. "Crokus," she says, in a voice that has never in its life had to ask for anything twice, "who *are* these people?"
 
@@ -22125,7 +22126,7 @@ ${SQUAD().includes('tuft') ? (S.f.c5_tuftMarked ? `Tuft has gone very still. Her
 
     c6_lawn_ok:()=>({sp:'The lawn', scene:'fete_garden', fx:()=>{ S.f.c6_lawnClear=1; }, txt:
 `${by({
-  kettle:`"It's a *dog*," Kettle tells the lawn, with total confidence, in the voice of somebody who works here. "Lady Simtal's. She breeds them. It's very large and very shy and it can't abide music, so if everybody would just go up the steps, slowly, and *not look at it*—" And they go: laughing, glasses in hand, up the white steps, telling each other about Lady Simtal's dogs. One of them says he's heard about the dogs.`,
+  kettle:`"It's a *dog*," Kettle tells the lawn, with total confidence, in the voice of somebody who works here. "Lady Simtal's. She breeds them. It's very large and very shy and it can't abide music, so if everybody would just go up the steps, slowly, and *not look at it*\u2014" And they go: laughing, glasses in hand, up the white steps, telling each other about Lady Simtal's dogs. One of them says he's heard about the dogs.`,
   tuft:`Tuft walks the gravel saying the same quiet sentence to every couple she passes: "The hostess asks you up to the terrace, please. An animal's got in." She says it so plainly and so politely, and looks so exactly like somebody who has been sent, that nobody thinks to ask who sent her.`,
   ellis:`Ellis says one sentence to the nearest man in a mask, the one with the loudest friends: "Lady Simtal's dog is loose, and she'd rather nobody saw it." It's the right one. He tells his friends, and his friends tell the lawn, and the lawn goes up the steps to see the dog from somewhere safe.`,
   vell:`Vell does it the way he did it on the roofs for four years: by not being there. He goes along the hedges telling the couples behind them, one at a time, in Daru, that Lady Simtal's steward is coming this way with a list of who's behind which hedge. The lawn empties faster than you'd believe.`,
@@ -22347,7 +22348,7 @@ He's been holding it loosely closed at his side since he came, minding a thread.
 
 "Ah," he says.
 
-Tuft has sat down on the wet grass. Just sat, all at once, the way you sit when your knees decide for you. Both her hands are pressed flat to her chest, over the blank card. "It's quiet," she says. "Sergeant. It's all *quiet*. Meanas is — it's there, it's a long way down, like a well I've dropped something into—" She breathes. "I'm not anybody's. I'm not *anybody's*." Her face crumples. "Oh, gods. It hurts."
+Tuft has sat down on the wet grass. Just sat, all at once, the way you sit when your knees decide for you. Both her hands are pressed flat to her chest, over the blank card. "It's quiet," she says. "Sergeant. It's all *quiet*. Meanas is \u2014 it's there, it's a long way down, like a well I've dropped something into\u2014" She breathes. "I'm not anybody's. I'm not *anybody's*." Her face crumples. "Oh, gods. It hurts."
 
 The grey cloak looks from his hand to the glove to her, and back to his hand.
 
@@ -22522,7 +22523,7 @@ Up on the terrace somebody screams, and the music stops in the middle of a bar.`
   kettle:`Kettle goes, talking. "Behind me. *Behind* me. No, the other behind." She gets the two fox masks by the hands and pulls, and puts herself where they were, and plants her boots, and stops talking, which is how you know she's frightened.`,
   _:`{who} goes: across the gravel, between the ring and the two fox masks, and stands there with both feet planted.`})}
 
-The ring comes. White and silent across the lawn, the grass going stiff in front of it, the cold running ahead of it like the breath off a river in winter, and it reaches ${by({sgt:'your', _:'{who}\'s'})} boots—
+The ring comes. White and silent across the lawn, the grass going stiff in front of it, the cold running ahead of it like the breath off a river in winter, and it reaches ${by({sgt:'your', _:'{who}\'s'})} boots\u2014
 
 And stops.
 
@@ -22538,7 +22539,7 @@ ${by({
   vell:`Vell looks at his hands. There's frost in the rope-calluses that won't melt. "My grip," he says, and closes them, and opens them. "It's still there. It's just *cold*."`,
   _:`There's frost on {who}'s knuckles that doesn't melt. Something of that ring stopped at {who}'s boots and didn't go on with the rest.`})}`,
       ch:[{t:'On.', go:'c6_choice'}]}),
-    c6_rime_bad:()=>({sp:'The garden', scene:'garden_storm', fx:()=>{ const w = ROLL().who || 'sgt'; S.f.c6_rimeBit = w; S.rattled ??= {}; S.rattled[w] = 1; note(`The frost is in ${NAME(w)}'s hands: rattled, −1 on the next check.`, 'bad'); }, txt:
+    c6_rime_bad:()=>({sp:'The garden', scene:'garden_storm', fx:()=>{ const w = ROLL().who || 'sgt'; S.f.c6_rimeBit = w; S.rattled ??= {}; S.rattled[w] = 1; note(`The frost is in ${NAME(w)}'s hands: rattled, \u22121 on the next check.`, 'bad'); }, txt:
 `${by({
   brisk:`Brisk gets there, and the ring doesn't care. It goes over her boots and up her shins like water over a weir, and her feet go out from under her on the white gravel, and she goes down on her own shield with the cold in her to the knee.`,
   sgt:`You get there, and the ring doesn't stop. It goes over your boots like a tide over sand, and your feet go out from under you on the white gravel, and you're on your back with the cold in you to the bone.`,
@@ -22609,7 +22610,7 @@ He's standing in the middle of the lawn with his arms out, and there's light com
 
 ${SQUAD().includes('tuft') ? `Tuft makes a sound beside you like somebody seeing the sea. "*Seven*," she says. "He's got *seven*. Nobody has seven."` : ''}
 
-The Tyrant turns toward him. It lifts a hand and throws: not a word this time but a spear, a lance of white, ice and cold and the end of every winter there has ever been, straight at the man with seven doors—
+The Tyrant turns toward him. It lifts a hand and throws: not a word this time but a spear, a lance of white, ice and cold and the end of every winter there has ever been, straight at the man with seven doors\u2014
 
 And Paran steps into it.
 
@@ -22659,7 +22660,7 @@ You heard it. Everybody who has ever been on a battlefield knows that sound. It'
 
 He's sitting up now, on the frost, with his back against the fountain and his leg out in front of him at an angle legs don't go, and his face is grey, and he's giving orders.
 
-"Fiddler. The walls. Hedge, the steps. Quick—" He looks at Quick Ben, who is sitting on the lawn with his head between his knees, dragging in air. "Quick, stay there." Then he sees you. "Sergeant."
+"Fiddler. The walls. Hedge, the steps. Quick\u2014" He looks at Quick Ben, who is sitting on the lawn with his head between his knees, dragging in air. "Quick, stay there." Then he sees you. "Sergeant."
 
 Mallet is coming down the terrace steps at a run, with his bag.
 
@@ -22705,7 +22706,7 @@ Up the white steps with the frost coming after you, through the hall, through tw
 
 ${S.f.c6_tuft === 'kept' && SQUAD().includes('tuft') ? `Tuft comes with you. The grey cloak saw to that: "Go with them, Tuft. He'll want to see that too." Her eyes stay open all the way down the hill.` : ''}
 
-${SQUAD().includes('kettle') ? `Kettle, running beside you, already talking, fast and low, counting: "Forty of Hedge's. Twelve cussers. At the joints. The big joints, where the pressure's worst. If that cold gets down into the stone the clay'll go brittle, and brittle clay cracks, and if one cracks next to a—" She stops herself. "Sergeant. I carried them down there. I *stacked* them."` : ''}`,
+${SQUAD().includes('kettle') ? `Kettle, running beside you, already talking, fast and low, counting: "Forty of Hedge's. Twelve cussers. At the joints. The big joints, where the pressure's worst. If that cold gets down into the stone the clay'll go brittle, and brittle clay cracks, and if one cracks next to a\u2014" She stops herself. "Sergeant. I carried them down there. I *stacked* them."` : ''}`,
       ch:[{t:'Run.', go:'c6_cellars_run'}]}),
     c6_cellars_run:()=>({sp:'The streets', scene:'fete_street_night', txt:
 `Down the hill through the Estate District at a run, with the halberds thrown in a gutter somewhere behind you, and the Fete doesn't know yet.
@@ -22746,7 +22747,7 @@ Nobody throws anything in here.`,
     c6_after_mines:()=>({sp:'The vault under the crossing', scene:'cellar', txt:
 `It's close and quiet and ugly, the way it has to be in a room full of things that must not be touched. No sharpers. No burners. Not one of you so much as draws a spark off a blade on the brick. Knives and shields and bodies in the dark between the pipes.
 
-The man with the phial goes down last. He knows he's going down, and he spends it: he rolls onto his side at the foot of the nearest niche, and gets the stopper out with his thumb, and empties the whole phial over the wax of the cusser beside him. Two drops take ten heartbeats to eat through a Moranth plug. That was a great deal more than two drops—
+The man with the phial goes down last. He knows he's going down, and he spends it: he rolls onto his side at the foot of the nearest niche, and gets the stopper out with his thumb, and empties the whole phial over the wax of the cusser beside him. Two drops take ten heartbeats to eat through a Moranth plug. That was a great deal more than two drops\u2014
 
 ${SQUAD().includes('kettle') ? `Kettle gets there. She's across the vault before anybody else has moved, down on her knees, and she wipes the acid off the wax with the flat of her bare hand and then presses the hand down over the plug and holds it there, and you smell her skin burn, and she doesn't lift it until the smoking stops.
 
@@ -22814,7 +22815,7 @@ Then the pale thing is gone. Not dead. *Gone*.
 
 And the frost on the cobbles, which has been creeping down the street toward the hole all this time, stops. Just stops, a hand's breadth from the stakes, as if something up on the hill had closed a door on it.
 
-${SQUAD().includes('kettle') ? `Kettle is sitting at the top of the ladder with the tallow tin still in her lap and her burned hand held against her chest. "Did we— Sergeant, did we do *that*?"
+${SQUAD().includes('kettle') ? `Kettle is sitting at the top of the ladder with the tallow tin still in her lap and her burned hand held against her chest. "Did we\u2014 Sergeant, did we do *that*?"
 
 "No."
 
@@ -23024,7 +23025,7 @@ A big woman in an apron with a cudgel over her shoulder, and a lean one beside h
 
 ${S.f.c6_alleyPre && SQUAD().includes('kettle') ? `The big one gives Kettle one look: the look for whoever has made a great deal of noise in her street. Then neither of them looks at the Fourth again. You're furniture.` : `They don't look at the Fourth. You're furniture.`}
 
-${SQUAD().includes('kettle') ? `"Those are the—" says Kettle.
+${SQUAD().includes('kettle') ? `"Those are the\u2014" says Kettle.
 
 "Yes."
 
@@ -23179,7 +23180,7 @@ She's quiet. Her thumb works at the satchel buckle.
 
 "${C6H.names(dead)}," she says. "I keep counting. I get the wrong number. I keep thinking if I count it the other way round it'll come out different." She stops counting. "The tall thing on the roof was the first thing I couldn't make stop being a thing. This is the second. I don't like it. I want you to know I don't like it."` : ''}`}
 
-"${C6H.count(S.inv.cusser, 'cusser')}," she says, to nobody, the way she does. "${C6H.count(S.inv.sharper, 'sharper')}. ${C6H.count(S.inv.burner, 'burner')}. Same as—" She stops. "No. Not the same as this morning. Nothing's the same as this morning."`,
+"${C6H.count(S.inv.cusser, 'cusser')}," she says, to nobody, the way she does. "${C6H.count(S.inv.sharper, 'sharper')}. ${C6H.count(S.inv.burner, 'burner')}. Same as\u2014" She stops. "No. Not the same as this morning. Nothing's the same as this morning."`,
       ch:[{t:'Back to the steps.', go:'c6_close'}]}; },
     c6_close_tuft:()=>({sp:'Tuft', scene:'fete_garden', txt:
 `${S.f.c6_tuft === 'glove' ? `She's sitting with her back against the fountain, in the Andii cloak, with the blank card on her knee.
@@ -23895,7 +23896,7 @@ He's quiet. The lake laps at the pilings.
 
 ${S.f.c3_inn ? `He knows you.` : `He knows who you are, which isn't the same thing.`} "The road-menders." He almost laughs. "Malazans. Kruppe told me. Everybody knew. Kruppe says everybody always knows and pretends; it's the city's great courtesy."
 
-${S.f.c6_steppedIn ? `Then he looks at you properly, and the laugh goes out of him. "You were in the alley," he says, low. "Last night. The woman with the sword. You stood — " He stops. He doesn't have the words, and he's the kind of boy who's ashamed of that, and he'll grow out of it. "Thank you. I didn't say it. I'm saying it."` : S.f.c6_lornEnd ? `Then he looks at you properly. "You were there," he says. "In the alley. At the end of it. You didn't — " He stops. "No. It's all right. I don't know what I'd have done either."${S.f.c3_innCrokus ? ` Nearly the same words he said at the Phoenix, about the Pale. He doesn't notice. You do.` : ''}` : ''}
+${S.f.c6_steppedIn ? `Then he looks at you properly, and the laugh goes out of him. "You were in the alley," he says, low. "Last night. The woman with the sword. You stood \u2014 " He stops. He doesn't have the words, and he's the kind of boy who's ashamed of that, and he'll grow out of it. "Thank you. I didn't say it. I'm saying it."` : S.f.c6_lornEnd ? `Then he looks at you properly. "You were there," he says. "In the alley. At the end of it. You didn't \u2014 " He stops. "No. It's all right. I don't know what I'd have done either."${S.f.c3_innCrokus ? ` Nearly the same words he said at the Phoenix, about the Pale. He doesn't notice. You do.` : ''}` : ''}
 
 "Uncle Mammot's dead," he says. "I'm going with her. Apsalar. To her home. Kalam says it's a long way."
 
@@ -24039,7 +24040,7 @@ ${S.f.c3_innColl ? `He knows you. "The Malazans from the Phoenix." A thin smile.
 
 ${S.f.c6_collRing ? `He holds up his hand. The ring is on it: heavy gold, the crest ground off. "You gave it back," he says. "In the street outside my own gate, on the night I got the gate back. I've been trying all night to work out what that cost you."` : S.f.c3_coll && S.kit.includes('collsignet') ? `His eyes find the ring at once, wherever it is on you. "You've still got it," he says. Not a question. ${S.f.c6_signetSeen ? `"Somebody recognised the shape last night. Kruppe said they would."` : `"The shape went unrecognised last night. Kruppe will be disappointed."`}` : S.f.c3_collTalk && !S.f.c3_coll ? `He holds up his hand. The ring is on it, where you pushed it back across the table at the Phoenix. "Hood take you," he says, without heat. "I've been wearing it since."` : ''}
 
-"I've got my house back. Turban Orr is dead, and my wife — " He stops. "I've got my house back," he says again, as if he's trying the weight. "There's a thing in the garden. A house, in the garden of my house. The Council say it's mine. I say it isn't anybody's. It's the first time the Council and I have agreed on anything in two years."
+"I've got my house back. Turban Orr is dead, and my wife \u2014 " He stops. "I've got my house back," he says again, as if he's trying the weight. "There's a thing in the garden. A house, in the garden of my house. The Council say it's mine. I say it isn't anybody's. It's the first time the Council and I have agreed on anything in two years."
 
 "I need a man on the gate. ${S.f.c7_kruppeOffer ? `Kruppe will have told you.` : `Kruppe will tell you, if he hasn't.`} Kruppe tells everyone everything before they need it; it's how he keeps his friends frightened."`,
       ch:[{t:'Give him the ring.', req:()=>!!S.f.c3_coll && !S.f.c6_collRing && S.kit.includes('collsignet') && !S.f.c7_collRing && !S.f.c7_collKept, go:'c7_coll_ring'},
@@ -24286,7 +24287,7 @@ You hold it where he can read it and can't reach it. He reads it. He reads it tw
 
 It's the first thing you have ever heard him say that he didn't mean to.
 
-"If this reaches the Host," you say, "or the Bridgeburners — "
+"If this reaches the Host," you say, "or the Bridgeburners \u2014 "
 
 "Yes." He knows the rest. A Claw order to fire the Bridgeburners' own munitions under the Gadrobi crossing, with Whiskeyjack's company in the hole beneath them. An army outlawed this morning that would dearly love one more reason. "It's in my hand," he says, which is the only thing he will ever tell you about himself.
 
@@ -24296,7 +24297,7 @@ Then he opens the ledger at the ribbon, and takes a pen from his sleeve, and, ho
 
 He goes along the Lakefront without hurrying, and the shapes by the fish-crates go with him, and the green doorway is empty.
 
-${C7H.has('kettle') ? `Kettle watches him go. "I stopped those timers," she says. "With my *hands*. Under his people. And he just — " She doesn't finish. She doesn't have to. She's grinning, and it's a terrible grin, and it's the best thing you've seen all morning.` : ''}`,
+${C7H.has('kettle') ? `Kettle watches him go. "I stopped those timers," she says. "With my *hands*. Under his people. And he just \u2014 " She doesn't finish. She doesn't have to. She's grinning, and it's a terrible grin, and it's the best thing you've seen all morning.` : ''}`,
       ch:[{t:'Let him go.'}]}),
     c7_tuft_glove:()=>{ const hill = S.area === 'quorl_hill', gone = !!S.f.c7_clawGone, b = C7H.has('brisk') && wears('brisk', 'otatglove');
       return {sp:'Tuft', fx:()=>{ S.f.c7_tuftCut=1; if (hill) S.f.c7_tuftCutHill=1; if (C7H.has('tuft')) loy('tuft',2); }, txt:
@@ -24470,7 +24471,7 @@ She looks along the quay at the green door, and the man on its step${S.f.c7_claw
 
 "Somebody wrote my name in a book in that house, four years ago, and I've never known which way it's written. I've come to read it." A pause. "${S.f.c7_clawGone ? `The grey man's gone. That's either very good news or very bad, and I've been sitting on this cask trying to decide which.` : `He knows I'm here. He's decided I'm not worth a look. That's either very good news or very bad, and I've been sitting on this cask since the lamps went out trying to decide which.`}"
 
-"I'm going in." She looks at you at last. "You can come, if you like. I'd — " She stops. "I'd rather not go in alone. I'd like that in the ledger."`,
+"I'm going in." She looks at you at last. "You can come, if you like. I'd \u2014 " She stops. "I'd rather not go in alone. I'd like that in the ledger."`,
       ch:[{t:'Go in with her.', go:'c7_ledger'},
           {t:'"Not yet, Ellis."'}]}),
 
@@ -24572,11 +24573,11 @@ Her gloved hand: the one she burned at the Pale pulling a courier out of a tent 
       return {sp:'Ellis', fx:()=>{ S.f.c7_ledger=c; S.f.c7_ledgerRead=1; if (held) S.f.c7_ellisSpoke=1; }, txt:
 `${burnt ? `Most of it's gone. What's left is the inner margin, by the spine, where the fire couldn't get its fingers in:
 
-*Ellis. Genab—*
+*Ellis. Genab\u2014*
 
 and lower down, one word, or the end of one:
 
-*—${c === 'lost' ? 'closed' : 'tained'}.*` : `*Ellis. Genabaris, the river quarter. Scout, six years. Hand burned, Pale, recovering a courier (deceased).*
+*\u2014${c === 'lost' ? 'closed' : 'tained'}.*` : `*Ellis. Genabaris, the river quarter. Scout, six years. Hand burned, Pale, recovering a courier (deceased).*
 
 ${l2}${c === 'lost' ? `
 
@@ -24732,7 +24733,7 @@ ${k ? `"No," says Kettle, in the voice you'd use to tell somebody the time. Her 
           {t:'Kettle rolls a sharper up the arch.', tag:'uses 1 sharper', req:()=>k && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; }, go:()=>startBattle('c7_worrygate', {pre:true})},
           {t:'Stare him down.', check:['might',15],
            edges:id=>[S.f.c3_gateFought && ['he remembers the wagon', 1], S.f.c7_clawFought && ['Claw blood on your boots', 1], id === 'ohl' && ['the healer\'s bag, open', 1], id === 'vell' && ['a Guild coat, in Worrytown', 2], C7H.dead().length && ['the squad is short', -1]],
-           near:{t:()=>`Yes, but it was close, and the crossbow on the water-butt never stops watching; ${NAME(ROLL().who || 'sgt')} feels it between the shoulders all the way to the tanneries: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+           near:{t:()=>`Yes, but it was close, and the crossbow on the water-butt never stops watching; ${NAME(ROLL().who || 'sgt')} feels it between the shoulders all the way to the tanneries: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
            go:'c7_worry_faced', fail:'c7_worry_fail'},
           {t:'Count out twenty silver.', tag:'20 silver', req:()=>S.silver >= 20, fx:()=>{ S.silver -= 20; S.f.c7_worryPaid=1; S.f.c7_worryDone=1; AUDIO.play('coin'); }, go:'c7_worry_paid'}]}; },
     c7_worry_faced:()=>{ const w = ROLL().who || 'sgt', near = nearMiss(); return {sp:'The Worry Gate', scene:'city_day', fx:()=>{ S.f.c7_worryFaced=1; S.f.c7_worryDone=1; }, txt:
@@ -25103,7 +25104,7 @@ Kettle takes the chit and holds it a long time.
 
 She has her hand on the satchel flap, holding it shut.
 
-"I've still got one. I know it's yours. I *know*." She can't look at the helm. "There's still — it might still matter. For something. Chub said I'd know." A breath. "I don't know yet."
+"I've still got one. I know it's yours. I *know*." She can't look at the helm. "There's still \u2014 it might still matter. For something. Chub said I'd know." A breath. "I don't know yet."
 
 The helm regards her, and goes on regarding her.
 
@@ -25365,7 +25366,7 @@ ${S.f.c7_debt === 'paid' ? `"I gave one back," says Kettle. "To the Moranth. Ch'
 
 "I *heard*." He's delighted. "Wights and a Jaghut rock. Fid told me. Fid said it didn't matter." He points the onion at her. "It went off. That's what matters. Everything else is priests."` : S.inv.cusser > 0 ? `"No," says Kettle.
 
-"No?" He looks at her with enormous pity and respect. "Carried it all over Genabackis, and never once — " He shakes his head. "You've gone Fiddler. It's catching. Don't let it get into the blood."` : `"All of them," says Kettle. "In the end."
+"No?" He looks at her with enormous pity and respect. "Carried it all over Genabackis, and never once \u2014 " He shakes his head. "You've gone Fiddler. It's catching. Don't let it get into the blood."` : `"All of them," says Kettle. "In the end."
 
 "*Good* girl." He beams at her with the whole of his mouth, gaps and all.`}
 
@@ -25809,7 +25810,7 @@ Object.assign(TPL, {
 Object.assign(VERB, {sathi:'looses an arrow at', tangle:'looses a quarrel at', haddat:'cuts at', marrow:'stabs at'});
 Object.assign(STATUP, {sathi:['guile','wits'], tangle:['wits','might'], haddat:['might','wits'], marrow:['wits','guile']});
 Object.assign(PICKS[3], {
-  sathi:[['quickshot','Two on the Run','Once a fight: two arrows at one target within reach (three from level 6). The Weasel way: from the saddle, at a gallop, laughing.'],['ghost','Low in the Saddle','Enemies take −2 to hit Sathi. She is never quite where the horse is.']],
+  sathi:[['quickshot','Two on the Run','Once a fight: two arrows at one target within reach (three from level 6). The Weasel way: from the saddle, at a gallop, laughing.'],['ghost','Low in the Saddle','Enemies take \u22122 to hit Sathi. She is never quite where the horse is.']],
   tangle:[['longfuse','Crossbow Cradle','A cradle under the crossbow: sharpers, burners, smokers and cussers never scatter, and reach one tile further.'],['sappers_eye','Sapper\'s Eye','The squad rolls +2 initiative, and Tangle\'s free swings hit +2. He has seen this ground before; he has seen all ground before.']],
   haddat:[['shieldwall','Shield Wall','Squadmates standing next to Haddat get +2 armour.'],['holdline','Hold the Line','Haddat\'s free swings are unlimited and hit +2.']],
   marrow:[['triage','Field Triage','Mend heals +3 and reaches 4 tiles.'],['argument','Argument with Hood','Once a fight: a downed squadmate within 2 stands up at 6 health. Strain 3.']],
@@ -25851,7 +25852,7 @@ function chain(dw = 0, dc = 0, why = ''){
   const w0 = S.chain.water, c0 = S.chain.column;
   S.chain.water = clamp(w0 + dw, 0, CHAIN_MAXW); S.chain.column = Math.max(0, c0 + dc);
   const dW = S.chain.water - w0, dC = S.chain.column - c0, bits = [];
-  if (dW) bits.push(`${dW > 0 ? '+' : '−'}${Math.abs(dW)} water`); if (dC) bits.push(`${dC > 0 ? '+' : '−'}${Math.abs(dC)} in the column`);
+  if (dW) bits.push(`${dW > 0 ? '+' : '\u2212'}${Math.abs(dW)} water`); if (dC) bits.push(`${dC > 0 ? '+' : '\u2212'}${Math.abs(dC)} in the column`);
   if (bits.length) note(`${why ? why + ': ' : ''}${bits.join(', ')}.`, dW < 0 || dC < 0 ? 'bad' : 'good');
   if (dC > 0) tally('columnIn', dC); if (dC < 0) tally('columnLost', -dC);
   updChain();
@@ -26021,7 +26022,7 @@ const b2Wounded = id => !!(S && S.book === 'dg' && S.f && S.f.b2_woundWho === id
 { const _startBattle = startBattle;
   startBattle = function(id, opt = {}){ const r = _startBattle(id, opt);
     const w = S && S.book === 'dg' && B && B.units.find(u => u.vatharWound && u.side === 'p' && !u.ally);
-    if (w) blog(`<em>${w.name} fights with the Vathar arrow-wound bound tight under the kit: −${B2_WOUND} health until Aren.</em>`);
+    if (w) blog(`<em>${w.name} fights with the Vathar arrow-wound bound tight under the kit: \u2212${B2_WOUND} health until Aren.</em>`);
     return r; }; }
 
 
@@ -27624,7 +27625,7 @@ The warden is behind the grille now, on the top step, with the key on a cord rou
 Water. The squad has ${numw(chainW())} skin${chainW() === 1 ? '' : 's'}. Down there is more than a squad could carry in a year.`,
       ch:[{t:'Haddat talks to the warden, in the quarter\'s Hissari.', check:['guile',13], req:()=>b2In('haddat'), not:['sgt','sathi','tangle','marrow'],
             edges:id=>[S.f.b2_ressan && ['he knows Ressan\'s soldier', 1], S.f.b2_ilharDoor === 'taken' && ['a green cloth in her shield grip', -1]],
-            near:{t:()=>ROLL().paid ? 'Yes, but the warden wants the quarter\'s due first, the old way: there are families hiding on his stair, and one of the squad\'s own skins goes down the steps to them before he lifts the cord: −1 water.' : `Yes, but the warden makes ${NAME(ROLL().who || 'haddat')} swear it in the quarter\'s oath, every word of it, with the street burning, and it costs: −1 on the next check.`, fx:()=>{ const r = ROLL(); if (chainW() > 0) { S.chain.water--; updChain(); r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'haddat'] = 1; } }},
+            near:{t:()=>ROLL().paid ? 'Yes, but the warden wants the quarter\'s due first, the old way: there are families hiding on his stair, and one of the squad\'s own skins goes down the steps to them before he lifts the cord: \u22121 water.' : `Yes, but the warden makes ${NAME(ROLL().who || 'haddat')} swear it in the quarter\'s oath, every word of it, with the street burning, and it costs: \u22121 on the next check.`, fx:()=>{ const r = ROLL(); if (chainW() > 0) { S.chain.water--; updChain(); r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'haddat'] = 1; } }},
             go:'b2_cistern_talk', fail:'b2_cistern_thieves'},
           {t:'Tangle looks at the hinges.', tag:'uses 1 sharper', req:()=>b2In('tangle') && S.inv.sharper > 0, go:'b2_cistern_blow'},
           {t:'Leave the old man his grille.', go:()=>startExplore()}]},
@@ -27755,7 +27756,7 @@ Ressan is on the well-cover with his stick across his knees. ${B2.elder} is in t
 
 "You came," Ressan says. "Good. Take them."
 
-"Father—"
+"Father\u2014"
 
 "Take them, soldier. I'm sitting on my well."`,
       ch:[{t:'"Ressan. Get up."', go:'b2_ressan_last'}]}),
@@ -28132,7 +28133,7 @@ const b2Ours = () => S.f.b2_key === 'daughters' ? `${B2.elder} and ${B2.younger}
 Object.assign(TRICKS, {
   b2_drop:{name:'Mincer\'s Drop', ch:2, use:'fight', ab:'t_b2_drop', where:'the Sekala ford, with Mincer\'s sappers',
     lore:'When the timer is bitten, you drop. Not crouch, not duck: drop, flat, into whatever fold the ground has, and the ground always has one if you know how to look. Mincer\'s sappers can be flat before the word is finished.',
-    get fx(){ return `Once a fight: the bearer shouts it, and the bearer and every squadmate within 2 go flat. Until the bearer's next turn, shots and sorcery from more than a step away are −${3 + lvT()} to hit them. Grows with level.`; }},
+    get fx(){ return `Once a fight: the bearer shouts it, and the bearer and every squadmate within 2 go flat. Until the bearer's next turn, shots and sorcery from more than a step away are \u2212${3 + lvT()} to hit them. Grows with level.`; }},
 });
 Object.assign(AB, {
   t_b2_drop:{name:TRICKS.b2_drop.name, trick:'b2_drop', self:true, desc:()=>TRICKS.b2_drop.fx,
@@ -28634,7 +28635,7 @@ A man in a good coat gone grey with dust is supervising. He is sweating through 
 Behind you, in the shallows, your people are drinking mud.`,
     ch:[{t:'"Show me the Fist\'s order."', check:['wits',13], edges:id=>[id === 'haddat' && ['she has read a great many orders she was not supposed to', 1], id === 'sgt' && ['six years of garrison paperwork', 1]],
           clean:{t:'There is no order. There never was. He knows you know.', fx:()=>{ chain(1, 0, 'The deep water'); }},
-          near:{t:()=>ROLL().paid ? 'Yes, but he makes you wait while he reads the whole ledger for a clause, and the squad\'s people stand an hour in the sun at the edge of the deep water, drinking their own skins down: −1 water.' : `Yes, but he makes you wait an hour in the sun while he reads the ledger for a clause, with nothing in the skins to drink, and ${NAME(ROLL().who || 'sgt')} comes out of it light-headed: −1 on the next check.`, fx:()=>{ const r = ROLL(); if (chainW() > 0) { S.chain.water--; updChain(); r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'sgt'] = 1; } }},
+          near:{t:()=>ROLL().paid ? 'Yes, but he makes you wait while he reads the whole ledger for a clause, and the squad\'s people stand an hour in the sun at the edge of the deep water, drinking their own skins down: \u22121 water.' : `Yes, but he makes you wait an hour in the sun while he reads the ledger for a clause, with nothing in the skins to drink, and ${NAME(ROLL().who || 'sgt')} comes out of it light-headed: \u22121 on the next check.`, fx:()=>{ const r = ROLL(); if (chainW() > 0) { S.chain.water--; updChain(); r.paid = 1; } else { S.rattled ??= {}; S.rattled[r.who || 'sgt'] = 1; } }},
           go:'b2_steward_won', fail:'b2_steward_lost'},
         {t:'"Haddat. Tell his staves who owns this spring."', req:()=>b2In('haddat'), go:'b2_steward_haddat'},
         {t:'Leave it. The shallows will do.', go:'b2_steward_lost'}]}),
@@ -28776,7 +28777,7 @@ ${b2In('marrow') ? `Marrow does not tie a knot. She doesn't untie one, either. S
 ${b2In('marrow') ? `Marrow puts two fingers on the girl's neck and closes her eyes, and you can see her reach: a stillness, a listening, as if for footsteps a long way off. Her mouth tightens. "Thick tonight," she says. "Thick and wrong. Like wading in a ditch somebody's already drowned in." She doesn't open her eyes. "Sit with me, child. This is going to take the night."` : ''}`,
     ch:[{t:'Marrow reaches into Denul for the girl.', check:['wits',14], req:()=>b2In('marrow'), not:['sgt','haddat','sathi','tangle','redblade','warlock'],
           edges:id=>[S.f.b2_roadGave && ['the stretch had a mouthful tonight', 1], chainW() <= 0 && ['no water to cool her with', -2]],
-          near:{t:()=>`Yes, but the warren takes its price on the way back out, and ${NAME(ROLL().who || 'marrow')} comes out of it grey and shaking: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'marrow'] = 1; }},
+          near:{t:()=>`Yes, but the warren takes its price on the way back out, and ${NAME(ROLL().who || 'marrow')} comes out of it grey and shaking: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'marrow'] = 1; }},
           go:'b2_fever_held', fail:'b2_fever_lost'},
         {t:'Sit with her. Wet cloth, shade, a mouthful of water.', tag:'1 water', req:()=>!b2In('marrow') && chainW() > 0, fx:()=>{ chain(-1, 0, 'Water for a fevered girl'); S.f.b2_fever = R(2) ? 'held' : 'lost'; if (S.f.b2_fever === 'lost') chain(0, -1, 'A girl from the potters\' street'); }, go:'b2_fever_sat'},
         {t:'"I\'m sorry. There\'s nothing."', req:()=>!b2In('marrow'), fx:()=>{ S.f.b2_fever = 'lost'; chain(0, -1, 'A girl from the potters\' street'); }, go:'b2_fever_none'}]}),
@@ -29881,7 +29882,7 @@ const b2Ours3 = () => S.f.b2_key === 'daughters' ? B2.elder : S.f.b2_yedda ? B2.
 Object.assign(TRICKS, {
   b2_earth:{name:'The Earth\'s Hand', ch:3, use:'fight', ab:'t_b2_earth', spirit:true, where:'the warlocks\' tunnel, by the spirit-light',
     lore:'The Wickans do not command the land. They ask it, the way you ask a horse, and sometimes it does what it is asked. Nil asked the earth for a tunnel; one of the small lights he left to hold it open will hold something else, for a breath, if it is asked properly.',
-    get fx(){ return `Once a fight: an enemy within 4, and every enemy next to it, is taken by the feet. They are slowed, and −${2 + lvT()} to hit until the bearer's next turn. Grows with level. Spirit-craft: it never sputters.`; }},
+    get fx(){ return `Once a fight: an enemy within 4, and every enemy next to it, is taken by the feet. They are slowed, and \u2212${2 + lvT()} to hit until the bearer's next turn. Grows with level. Spirit-craft: it never sputters.`; }},
 });
 Object.assign(AB, {
   t_b2_earth:{name:TRICKS.b2_earth.name, trick:'b2_earth', spirit:true, desc:()=>TRICKS.b2_earth.fx,
@@ -30394,7 +30395,7 @@ Wicket's people are already moving, flat, along the gully, with their oilcloth b
         {t:'Tangle\'s burner into the picket lines first.', tag:'uses 1 burner', req:()=>b2Tg() && S.inv.burner > 0, fx:()=>{ S.inv.burner--; S.f.b2_raidBurner = 1; }, go:()=>startBattle('b2_raid', {mun:'burner', pre:'Tangle\'s burner goes up the bank in a long low arc and lands among the horses.', surprise:'p'})},
         {t:'Sathi and Hackle go along the gully and take the guards at the far fire.', check:['guile',14], req:()=>b2In('sathi'),
           edges:id=>[id === 'sathi' && ['Hackle goes first', 2], id === 'redblade' && ['spurs', -2]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but the gully is belly-deep in the cut's water in places, and the satchel went under with ${NAME(ROLL().who || 'sathi')}: one burner is drowned, its timer-wax gone soft in the wet: one burner lost.` : `Yes, but the gully is belly-deep in the cut's water in places, and ${NAME(ROLL().who || 'sathi')} came out of it shaking with cold, teeth shut hard: −1 on the next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but the gully is belly-deep in the cut's water in places, and the satchel went under with ${NAME(ROLL().who || 'sathi')}: one burner is drowned, its timer-wax gone soft in the wet: one burner lost.` : `Yes, but the gully is belly-deep in the cut's water in places, and ${NAME(ROLL().who || 'sathi')} came out of it shaking with cold, teeth shut hard: \u22121 on the next check.`,
             fx:()=>b2NearKit('burner', ROLL().who || 'sathi')},
           go:'b2_raid_quiet', fail:'b2_raid_loud'},
         {t:'Not yet.', go:()=>startExplore()}]}),
@@ -30512,7 +30513,7 @@ Just before you lose him, you hear him start humming. The four notes. Then nothi
 
 Chenned, behind him, does not look at you at all. That is how you know he knows.`,
     ch:[{t:'"Not a word, sir. He was just gone."', check:['guile',13], edges:id=>[id === 'sgt' && ['fourteen years of officers', 1]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but Sulmar looked long enough to remember the squad, and by dusk the Seventh's water-sergeant has heard whose it is: your skins come back from the cart filled short: −1 water.` : `Yes, but Sulmar looked long enough to remember the squad, and ${NAME(ROLL().who || 'sgt')} feels it all evening, the way you feel an officer's eye: −1 on the next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but Sulmar looked long enough to remember the squad, and by dusk the Seventh's water-sergeant has heard whose it is: your skins come back from the cart filled short: \u22121 water.` : `Yes, but Sulmar looked long enough to remember the squad, and ${NAME(ROLL().who || 'sgt')} feels it all evening, the way you feel an officer's eye: \u22121 on the next check.`,
             fx:()=>b2NearWater(ROLL().who || 'sgt')},
           go:'b2_sulmar_ok', fail:'b2_sulmar_doubt'},
         {t:'"Ask Captain Mincer, sir. When he turns up."', go:'b2_sulmar_doubt'}]}),
@@ -31842,7 +31843,7 @@ He looks at you the way he looks at mules. "The Council's affairs are the Counci
 
 He is sweating. It is not a warm night.`,
     ch:[{t:'"Where is the Council going in the dark?"', check:['wits',14], edges:id=>[id === 'haddat' && ['she has watched men like him lie for years', 2], id === 'sgt' && ['six years of garrison paperwork', 1], id === 'redblade' && ['Ehrlitan merchants sweat the same way', 1]],
-          near:{t:()=>`Yes, but he saw ${NAME(ROLL().who || 'sgt')} watch his eyes go to the water, and he opens the ledger again and writes a line in it, slowly, looking at them while he does it; it sits in them like a stone all night: −1 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sgt')},
+          near:{t:()=>`Yes, but he saw ${NAME(ROLL().who || 'sgt')} watch his eyes go to the water, and he opens the ledger again and writes a line in it, slowly, looking at them while he does it; it sits in them like a stone all night: \u22121 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sgt')},
           go:'b2_steward4_slip', fail:'b2_steward4_shut'},
         {t:'Let him go about his business. Watch where it takes him.', go:'b2_steward4_watch'}]}),
   b2_steward4_slip:()=>({sp:'Lord Nethpara\'s steward', fx:()=>{ S.f.b2_dealHint = 1; }, txt:
@@ -31862,7 +31863,7 @@ He closes the ledger. "Good night, Sergeant." He goes off between the carriages 
 
 ${b2In('haddat') ? `Haddat goes and helps with the rope. When the first knot is tied she says something in the same dialect about the river, and the grey woman answers, and then they are talking, all four of them, quietly, with the rope going round and round the chest.` : `You speak gutter Hissari. Not this Hissari. But near enough to follow.`}`,
     ch:[{t:b2In('haddat') ? 'Let Haddat talk to them.' : 'Talk to them in their own tongue.', check:['guile',13], edges:id=>[id === 'haddat' && ['their own dialect', 3], id === 'sgt' && ['gutter Hissari', 1], id === 'redblade' && ['they hate a Red Blade more than a Malazan', -2]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but the grey woman wants something for it before she says the last of it, and in the Chain there is only one thing to want: a skin of water for her two boys: −1 water.` : `Yes, but the grey woman wants a skin of water for her two boys before she says the last of it, and the squad has none to give; ${NAME(ROLL().who || 'sgt')} has to beg it out of her instead, and hates it: −1 on the next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but the grey woman wants something for it before she says the last of it, and in the Chain there is only one thing to want: a skin of water for her two boys: \u22121 water.` : `Yes, but the grey woman wants a skin of water for her two boys before she says the last of it, and the squad has none to give; ${NAME(ROLL().who || 'sgt')} has to beg it out of her instead, and hates it: \u22121 on the next check.`,
             fx:()=>b2NearWater(ROLL().who || 'sgt')},
           go:'b2_servants_talk', fail:'b2_servants_shut'},
         {t:'Leave them to their rope.', go:()=>startExplore()}]}),
@@ -31925,7 +31926,7 @@ ${b2In('sathi') ? 'Sathi has an arrow on the string. "Now?"' : 'They have not se
     ch:[{t:'Now. Into them.', req:()=>!S.f.b2_envoyDone && !!(S.f.b2_steward4 || S.f.b2_dealKnown), go:()=>startBattle('b2_envoy', {})},
         {t:'Closer first, through the reeds.', check:['guile',14], req:()=>!S.f.b2_envoyDone && !!(S.f.b2_steward4 || S.f.b2_dealKnown),
           edges:id=>[id === 'sathi' && ['Hackle knows reeds', 2], id === 'tangle' && ['sappers go quiet', 1], id === 'redblade' && ['spurs', -2]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but the bank is all black mud under the reeds, and the munitions satchel drags through it on ${NAME(ROLL().who || 'sgt')}'s back: a smoker comes out of it clogged and useless: one smoker lost.` : `Yes, but the bank is all black mud under the reeds, and ${NAME(ROLL().who || 'sgt')} goes into it to the elbows and comes up slow and filthy and cold: −1 on the next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but the bank is all black mud under the reeds, and the munitions satchel drags through it on ${NAME(ROLL().who || 'sgt')}'s back: a smoker comes out of it clogged and useless: one smoker lost.` : `Yes, but the bank is all black mud under the reeds, and ${NAME(ROLL().who || 'sgt')} goes into it to the elbows and comes up slow and filthy and cold: \u22121 on the next check.`,
             fx:()=>b2NearKit('smoker', ROLL().who || 'sgt')},
           go:'b2_envoy_close', fail:'b2_envoy_seen'},
         {t:'Leave it.', go:()=>startExplore()}]}),
@@ -31971,7 +31972,7 @@ They turn and look at you. They have learned to look at you. ${S.f.b2_key === 'd
 "Safe passage," somebody says. "Sergeant. They say there's safe passage."`,
     html:chainHTML('The Vathar · before dawn'),
     ch:[{t:'"Sit down. Nobody goes into that river until I say." Hold them.', check:['might',15], edges:id=>[id === 'haddat' && ['they are her street', 2], id === 'sgt' && ['they are yours', 1], id === 'redblade' && ['they hate the red', -1], id === 'marrow' && ['she sits down first, and they follow her', 1]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but while you were holding the front of the stretch, an old man at the back of it got up quietly with his bundle and went down to the water, and nobody saw him go until he was gone: −1 in the column.` : `Yes, but it takes everything ${NAME(ROLL().who || 'sgt')} has, and by first light there is no voice left to give an order with: −1 on the next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but while you were holding the front of the stretch, an old man at the back of it got up quietly with his bundle and went down to the water, and nobody saw him go until he was gone: \u22121 in the column.` : `Yes, but it takes everything ${NAME(ROLL().who || 'sgt')} has, and by first light there is no voice left to give an order with: \u22121 on the next check.`,
             fx:()=>b2NearColumn(ROLL().who || 'sgt')},
           go:'b2_hold_ok', fail:'b2_hold_some'},
         {t:'"Then we go with them, and keep them together in the water."', fx:()=>{ S.f.b2_heldBack = 0; if (b2In('marrow')) loy('marrow', -1); if (b2In('sathi')) loy('sathi', 1); }, go:'b2_hold_go'}]}),
@@ -33115,7 +33116,7 @@ The tracks are easy: a cart's ruts, and the scuffing of somebody being pulled, a
     ch:[{t:'Into them.', go:()=>startBattle('b2_mounds', {})},
         {t:'Sathi and Hackle along the back of the mounds first.', check:['guile',15], req:()=>b2In('sathi'),
           edges:id=>[id === 'sathi' && ['Hackle knows how to be quiet', 2], id === 'redblade' && ['spurs', -2], id === 'haddat' && ['mail', -1]],
-          near:{t:()=>`Yes, but the quick way round the ring goes over the top of a mound, not round it, and something under there noticed ${NAME(ROLL().who || 'sathi')} go by: they come down the far side cold to the fingertips and very quiet: −1 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sathi')},
+          near:{t:()=>`Yes, but the quick way round the ring goes over the top of a mound, not round it, and something under there noticed ${NAME(ROLL().who || 'sathi')} go by: they come down the far side cold to the fingertips and very quiet: \u22121 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sathi')},
           go:'b2_mounds_quiet', fail:'b2_mounds_loud'},
         {t:'Tangle\'s sharper into the hollow first.', tag:'uses 1 sharper', req:()=>b2In('tangle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; },
           go:()=>startBattle('b2_mounds', {pre:'Tangle hums four notes, stops, and rolls a sharper down the inside of the ring, away from the two tied by the mound. It goes off among the bundles with a crack the forest swallows whole.'})}]}),
@@ -34232,7 +34233,7 @@ function b2DoSplit(){ if (S.f.b2_c6_key) return;
 Object.assign(TRICKS, {
   b2_paint:{name:'The Khundryl Paint', ch:6, use:'fight', ab:'t_b2_paint', where:'the field at Sanimon, with a Khundryl warrior',
     lore:'Three strokes, ochre and ash, from the brow down across the eyes, put on with two fingers and a word. The Khundryl say a warrior who goes in painted has already been mourned, and has nothing left to be afraid of. It does nothing at all, a Malazan would say. Then a Malazan stands next to someone wearing it.',
-    get fx(){ return `Once a fight: the bearer gives the Khundryl cry. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are −3 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery: it never sputters.`; }},
+    get fx(){ return `Once a fight: the bearer gives the Khundryl cry. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are \u22123 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery: it never sputters.`; }},
 });
 Object.assign(AB, {
   t_b2_paint:{name:TRICKS.b2_paint.name, trick:'b2_paint', self:true, desc:()=>TRICKS.b2_paint.fx,
@@ -34810,7 +34811,7 @@ Haddat stands there with her hands at her sides. Then she looks at you.
     ch:[{t:'"Give him back his water, Haddat."', req:()=>S.f.b2_ilharSkin === 'kept' && !S.f.b2_ilharGave, fx:()=>{ S.f.b2_ilharGave = 1; }, go:'b2_ilhar_water'},
         {t:'"Ask him to come with us. The column is his too."', check:['guile',15,'haddat'], fx:()=>{ S.f.b2_ilharAsked = 1; },
           edges:id=>[S.f.b2_ilharGave && ['she gave him back his water', 3], S.f.b2_prisonerFate === 'free' && ['a tanners\' boy told him the Malazans gave water', 2], S.f.b2_ilharSign === 'named' && ['she said his name at the Vathar', 1], S.f.b2_c5_key === 'column' && ['the stretch drank first on the Nenoth', 1]],
-          near:{t:()=>`Yes, but he makes her ask it twice, out loud, with the Khundryl riding by and the Seventh watching from its line, and it takes the last of what she had in her today: Haddat −1 on her next check.`, fx:()=>b2NearRattle('haddat')},
+          near:{t:()=>`Yes, but he makes her ask it twice, out loud, with the Khundryl riding by and the Seventh watching from its line, and it takes the last of what she had in her today: Haddat \u22121 on her next check.`, fx:()=>b2NearRattle('haddat')},
           go:'b2_ilhar_came', fail:'b2_ilhar_parts'},
         {t:'"Say goodbye to him, Haddat. Let him go."', go:'b2_ilhar_parts'}]}),
 
@@ -34824,7 +34825,7 @@ He looks at the skin, at the mark on the neck of it. He takes it. Then he laughs
 "It did," he says. "It did need it. You're a liar, sister. You always were a terrible liar."`,
     ch:[{t:'"Ask him now, Haddat."', check:['guile',15,'haddat'], fx:()=>{ S.f.b2_ilharAsked = 1; },
           edges:id=>[['she gave him back his water', 3], S.f.b2_prisonerFate === 'free' && ['a tanners\' boy told him the Malazans gave water', 2], S.f.b2_ilharSign === 'named' && ['she said his name at the Vathar', 1], S.f.b2_c5_key === 'column' && ['the stretch drank first on the Nenoth', 1]],
-          near:{t:()=>ROLL().nearPaid ? `Yes, but the Khundryl rider comes back along the row to see what became of his prisoner, and one of Dom's carters does not walk off with the Malazans for nothing: a skin of the squad's water goes over his saddle: −1 water.` : `Yes, but the Khundryl rider comes back along the row for his price, and the squad has no water to pay it with; Haddat argues him down in the grandmothers' words, and it costs her: Haddat −1 on her next check.`,
+          near:{t:()=>ROLL().nearPaid ? `Yes, but the Khundryl rider comes back along the row to see what became of his prisoner, and one of Dom's carters does not walk off with the Malazans for nothing: a skin of the squad's water goes over his saddle: \u22121 water.` : `Yes, but the Khundryl rider comes back along the row for his price, and the squad has no water to pay it with; Haddat argues him down in the grandmothers' words, and it costs her: Haddat \u22121 on her next check.`,
             fx:()=>b2NearWater('haddat')},
           go:'b2_ilhar_came', fail:'b2_ilhar_parts'},
         {t:'"Now say goodbye."', go:'b2_ilhar_parts'}]}),
@@ -34967,7 +34968,7 @@ function b2PartCh(id, o){ const lean = b2Lean(id), stay = lean === 'stay';
     {t:stay ? o.letStay : o.letGo, fx:()=>{ b2Choose(id, stay, 'own'); loy(id, 1); }, go:stay ? o.stayNode : o.goNode},
     {t:stay ? o.askGo : o.askStay, tag:'they trust you', req:()=>(S.loy[id] || 0) >= 2, fx:()=>{ b2Choose(id, !stay, 'asked'); }, go:stay ? o.goNode : o.stayNode},
     {t:stay ? o.argGo : o.argStay, check:['guile', 15, 'sgt'], edges:()=>b2Sway(id, stay ? o.edgesGo : o.edgesStay),
-      near:{t:()=>`Yes, but ${NAME(id)} gives way because it is an order, and you both know that is what it was: −1 loyalty with ${NAME(id)}.`, fx:()=>{ S.loy ??= {}; S.loy[id] = Math.max(-3, (S.loy[id] || 0) - 1); }}, go:stay ? o.goNode : o.stayNode, fail:stay ? o.stayNode : o.goNode}]; }
+      near:{t:()=>`Yes, but ${NAME(id)} gives way because it is an order, and you both know that is what it was: \u22121 loyalty with ${NAME(id)}.`, fx:()=>{ S.loy ??= {}; S.loy[id] = Math.max(-3, (S.loy[id] || 0) - 1); }}, go:stay ? o.goNode : o.stayNode, fail:stay ? o.stayNode : o.goNode}]; }
 const b2Settle = (id, stay) => { if (!b2Said(id)) b2Choose(id, stay, (b2Lean(id) === 'stay') === stay ? 'own' : 'talked'); };
 
 Object.assign(B2CH6.dlg, {
@@ -35090,7 +35091,7 @@ ${S.f.b2_jarboy ? `${B2_BOY} is among them, from the Wickan wagons, asking each 
 "The Fist says the young go," he says. "With the warlocks. She is young." ${S.f.b2_weaselHonour || S.f.b2_sathiRode || S.f.b2_sathiLaugh ? `He looks at her a while. "She is also a Weasel. ${S.f.b2_sathiRode ? 'She turned the herd on the Nenoth. ' : ''}${S.f.b2_weaselHonour ? 'She held at the Shallows. ' : ''}${S.f.b2_sathiLaugh ? 'She laughed at the Foolish Dog\'s song. ' : ''}If she rides with the clan tonight, the clan will not send her away." He shrugs. "I do not tell her. I tell you. You are her sergeant."` : `He keeps his eyes on the horses. "If she stays, she stays on foot, with your Malazans. The clan does not take her. I do not tell her. I tell you."`}`,
     ch: !b2In('sathi') ? [{t:'On.', go:()=>startExplore()}] : S.f.b2_weaselHonour || S.f.b2_sathiRode || S.f.b2_sathiLaugh ? [{t:'On.', fx:()=>{ S.f.b2_sathiClan = 'yes'; }, go:()=>startExplore()}] : [
       {t:'"She rode with my squad from Hissar, Captain. Take her, if she stays."', check:['guile', 15, 'sgt'], edges:()=>[S.f.b2_sathiPromise && ['you gave her your word', 2], S.f.b2_sathiTeeth && ['her teeth are filed', 1], ['the captain has watched her all the way', 1]],
-        near:{t:()=>ROLL().nearPaid ? `Yes, but a Weasel does not give anything for nothing, even a place in the clan: before he goes on he holds out his hand, and a skin of the squad's water goes to his horse: −1 water.` : `Yes, but a Weasel does not give anything for nothing, and the squad has no water to pay him; he takes it out of ${NAME(ROLL().who || 'sgt')} in the Weasel way instead, with a long look and a laugh: −1 on the next check.`,
+        near:{t:()=>ROLL().nearPaid ? `Yes, but a Weasel does not give anything for nothing, even a place in the clan: before he goes on he holds out his hand, and a skin of the squad's water goes to his horse: \u22121 water.` : `Yes, but a Weasel does not give anything for nothing, and the squad has no water to pay him; he takes it out of ${NAME(ROLL().who || 'sgt')} in the Weasel way instead, with a long look and a laugh: \u22121 on the next check.`,
           fx:()=>b2NearWater(ROLL().who || 'sgt')}, go:'b2_weaselcap6_yes', fail:'b2_weaselcap6_no'},
       {t:'"Then she goes with the children."', fx:()=>{ S.f.b2_sathiClan = 'no'; }, go:()=>startExplore()}]}),
   b2_weaselcap6_yes:()=>({sp:'The Weasel captain', fx:()=>{ S.f.b2_sathiClan = 'yes'; }, txt:`He hears you out. Then he looks at Sathi, for the first time in a long time, a long look. "If she stays," he says, "she rides with the clan." He goes on down the line. He does not tell her. He was never going to.`, ch:[{t:'On.', go:()=>startExplore()}]}),
@@ -36615,7 +36616,7 @@ When ${B2.younger} sees you she fills the cup and holds it out. "The first one's
 `Your people, in a square by the harbour, sleeping on paving stones in a city, under the Aren Guard's lanterns, with the sea making a noise at the end of the street that most of them have never heard before.`,
     ch:[{t:'Help him look. Read him the slates.', check:['wits', 15], req:()=>!!S.f.b2_jarboy && !S.f.b2_girlsTried, fx:()=>{ S.f.b2_girlsTried = 1; },
           edges:id=>[id === 'haddat' && ['she reads the quarter\'s hand', 2], S.f.b2_youngest && ['the Crow girl said the children came in together', 1], S.f.b2_kenebHelp && ['Keneb', 1]],
-          near:{t:()=>`Yes, but the names are on the third slate, and ${NAME(ROLL().who || 'sgt')} reads the first two aloud to the end before getting there, every name on them, the living and the long lists of the dead: −1 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sgt')},
+          near:{t:()=>`Yes, but the names are on the third slate, and ${NAME(ROLL().who || 'sgt')} reads the first two aloud to the end before getting there, every name on them, the living and the long lists of the dead: \u22121 on the next check.`, fx:()=>b2NearRattle(ROLL().who || 'sgt')},
           go:'b2_girls_found', fail:'b2_girls_not'},
         {t:'On.', go:()=>startExplore()}]}),
   b2_girls_found:()=>({sp:B2_BOY, fx:()=>{ S.f.b2_girlsFound = 1; chain(0, 2, `${B2.elder} and ${B2.younger}`); if (b2In('haddat')) loy('haddat', 1); }, txt:
@@ -38628,7 +38629,7 @@ PATRONS.warlock = {god:'the grandmother', title:'The dead of the Foolish Dog', t
  
 const b2TeethR = u => has(u.id, 'deepground') ? 5 : 4;
 Object.assign(AB, {
-  b2_teeth:{name:'The Land\'s Teeth', spirit:true, desc:()=>`An enemy within ${S && has('warlock', 'deepground') ? 5 : 4}: the spirits of the ground come up for it. 1d8+${2 + lvDmg()} on a hit (2d8 on what is left of the Semk god: the ground knows the taste), and what they bite is held by the feet: slowed, and −2 to hit until Keth's next turn${S && has('warlock', 'deepground') ? '. Every enemy next to it is held too' : ''}. Recharges after ${2 - lvAt(6)} round${lvAt(6) ? '' : 's'}. Grows with level. Spirit-craft: it never sputters.`,
+  b2_teeth:{name:'The Land\'s Teeth', spirit:true, desc:()=>`An enemy within ${S && has('warlock', 'deepground') ? 5 : 4}: the spirits of the ground come up for it. 1d8+${2 + lvDmg()} on a hit (2d8 on what is left of the Semk god: the ground knows the taste), and what they bite is held by the feet: slowed, and \u22122 to hit until Keth's next turn${S && has('warlock', 'deepground') ? '. Every enemy next to it is held too' : ''}. Recharges after ${2 - lvAt(6)} round${lvAt(6) ? '' : 's'}. Grows with level. Spirit-craft: it never sputters.`,
     ok:u=>!(u.cdTeeth >= B.round), tiles:u=>foes().filter(f => cheb(u, f) <= b2TeethR(u) && sees(u, f)),
 
 
@@ -39026,7 +39027,7 @@ He puts two fingers on your back, briefly, the way he does in a fight, and goes 
   if (rOff || kOff) { const fx = n.fx; n.fx = () => { if (fx) fx(); if (rOff) S.f.b2_raminGone = 1; if (kOff) S.f.b2_kethGone = 1; }; }
   if (b2In('warlock')) n.ch = [{t:'Keth.', go:'b2_keth_go'}];
   return n; }; }
-{ const f = B2CH7.dlg.b2_wall_crows; B2CH7.dlg.b2_wall_crows = () => { const n = f(); if (b2In('warlock')) n.txt += `\n\nKeth is beside you with both palms flat on the stone of the parapet, listening to it anyway. His eyes are shut. "He is still alive," the old woman says, out of him, quite steady, to nobody. "He is still alive. He is still—" And then she does not say anything, and the boy is crying, and you do not ask.`; return n; }; }
+{ const f = B2CH7.dlg.b2_wall_crows; B2CH7.dlg.b2_wall_crows = () => { const n = f(); if (b2In('warlock')) n.txt += `\n\nKeth is beside you with both palms flat on the stone of the parapet, listening to it anyway. His eyes are shut. "He is still alive," the old woman says, out of him, quite steady, to nobody. "He is still alive. He is still\u2014" And then she does not say anything, and the boy is crying, and you do not ask.`; return n; }; }
 Object.assign(B2_BAR7, {warlock:()=>`Keth is behind the shields with his palms flat on the mound, which is the oldest ground he has ever touched, and the most crowded. The old woman is talking to it, out of him, low and steady, coaxing it. "Not yet," she is telling it. "Not yet. Not these."`});
 Object.assign(B2_BAREND7, {warlock:()=>`When the crows come down Keth looks up at them, and laughs, the funeral laugh, a breath late, the way he always did; and this time the old woman laughs with him, at the same moment, in the same breath, and then there is only one voice, and you could not say whose it is.`});
  
@@ -39381,7 +39382,7 @@ function playHerd(opt = {}){
     ${g.talk}
     <div class="row mgbtns">${g.over ? `<button class="btn primary" id="hdDone" data-bot="1">Back to the column</button>` : !g.t0 ? `<button class="btn primary" id="hdGo" data-bot="1">${dog === 'Hackle' ? 'Sathi whistles. Go!' : 'Go!'}</button>` : `<button class="btn" id="hdStop" data-bot="1">Call the dog back</button>`}</div>
     <p class="fine">Tap or hold where the dog should run. Whatever he comes near moves away from him. Bring them all to the column on the right before the dust.</p>
-    <p class="hint keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> run · <kbd>Space</kbd> go · <kbd>Esc</kbd> leave</p>`),
+    <p class="hint keys"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> run · <kbd>Space</kbd> go · <kbd>Esc</kbd> leave</p>`),
     bind = () => { if ($('#hdGo')) $('#hdGo').onclick = go; if ($('#hdStop')) $('#hdStop').onclick = () => end(true); if ($('#hdDone')) $('#hdDone').onclick = () => { AUDIO.play('click'); mgClose({brought:g.inN}); }; },
     redraw = () => { draw(); bind(); };
   const go = () => { if (g.t0 || g.over) return; g.t0 = performance.now(); AUDIO.play('bark', 2); g.talk = mgSay(dog === 'Hackle' ? 'Sathi' : 'The herder', dog === 'Hackle' ? '"Go on, clever one. Bring them."' : '"Go on, then. Show the Malazans."'); redraw(); };
@@ -39429,7 +39430,7 @@ function playGround(opt = {}){
   const g = MG.state = {round:0, seq:[], at:0, lit:-1, litT:0, phase:'intro', lives:lives0, talk:'', over:false, won:false, tap:-1, tapT:0};
   mgOpen({kick:'The camp · bare ground, and hands on it', title:'Ask the Ground', leaveText:'Take your hands off the ground', done:r => opt.after && opt.after(r), leave:() => mgClose({won:false, round:g.round})});
   const live = b2Game(), say = (who, line) => { if (live()) { g.talk = mgSay(who, line); redraw(); } };
-  const draw = () => mgPanel(`<div class="cpbar"><span>Saying ${Math.min(5, g.round + 1)} of 5</span><span>${'●'.repeat(g.lives)}${'○'.repeat(lives0 - g.lives)} patience</span><span>${g.phase === 'you' ? 'Your turn: say it back' : g.phase === 'ground' ? 'The ground speaks' : ''}</span></div>
+  const draw = () => mgPanel(`<div class="cpbar"><span>Saying ${Math.min(5, g.round + 1)} of 5</span><span>${'\u25CF'.repeat(g.lives)}${'\u25CB'.repeat(lives0 - g.lives)} patience</span><span>${g.phase === 'you' ? 'Your turn: say it back' : g.phase === 'ground' ? 'The ground speaks' : ''}</span></div>
     ${g.talk}
     <div class="row mgbtns">${g.over ? `<button class="btn primary" id="grDone" data-bot="1">Get up</button>` : g.phase === 'intro' ? `<button class="btn primary" id="grGo" data-bot="1">Put your hands on the ground</button>` : ''}</div>
     <p class="fine">Watch which of the four lights, and hear its note. Then tap them back in the same order.</p>
@@ -39784,7 +39785,7 @@ Object.assign(TPL, {
 Object.assign(VERB, {sohra:'looses an arrow at', greysword:'cuts at'});
 Object.assign(STATUP, {sohra:['guile', 'wits'], greysword:['might', 'wits']});
 Object.assign(PICKS[3], {
-  sohra:[['quickshot', 'Two before the Turn', 'Once a fight: two arrows at one target within reach (three from level 6). The Rhivi way: loosed before the herd has finished turning.'], ['ghost', 'Grass-Walker', 'Enemies take −2 to hit Sohra. On the plain you are never quite where the eye expects.']],
+  sohra:[['quickshot', 'Two before the Turn', 'Once a fight: two arrows at one target within reach (three from level 6). The Rhivi way: loosed before the herd has finished turning.'], ['ghost', 'Grass-Walker', 'Enemies take \u22122 to hit Sohra. On the plain you are never quite where the eye expects.']],
   greysword:[['shieldwall', 'The Grey Wall', 'Squadmates standing next to Dannet get +2 armour. The acolytes drilled it on Capustan\'s walls until they did not need to.'], ['holdline', 'Hold the Breach', 'Dannet\'s free swings are unlimited and hit +2.']],
 });
  
@@ -39805,7 +39806,7 @@ AB.b3_song = {name:'Spirit-Song of the Herds', self:true, spirit:true,
     party().filter(p => !p.ally && cheb(u, p) <= 3).forEach(p => { heal(p, b3SongHeal()); p.b3SongUntil = B.round + 1; });
     blog(`${u.name} sings, low, to the herds' dead. Something answers from the edge of the grass, and the squad stands a little straighter.`); }};
 AB.b3_howl = {name:'The Wolf\'s Howl', self:true,
-  desc:()=>`Enemies within 2 take −2 to hit until Dannet's next turn. Recharges after 3 rounds.`,
+  desc:()=>`Enemies within 2 take \u22122 to hit until Dannet's next turn. Recharges after 3 rounds.`,
   ok:u=>!(u.cdHowl >= B.round),
   run(u){ u.cdHowl = B.round + 3; AUDIO.play('shadow'); const near = foes().filter(f => cheb(u, f) <= 2);
     near.forEach(f => { f.b3HowlUntil = B.round + 1; float(f, 'cowed', '#c8d4e0'); });
@@ -39821,7 +39822,7 @@ function ally(dTrust = 0, dDread = 0, why = ''){
   const t0 = S.ally.trust, d0 = S.ally.dread;
   S.ally.trust = clamp(t0 + dTrust, 0, ALLY_MAX); S.ally.dread = clamp(d0 + dDread, 0, ALLY_MAX);
   const dT = S.ally.trust - t0, dD = S.ally.dread - d0, bits = [];
-  if (dT) bits.push(`trust ${dT > 0 ? '+' : '−'}${Math.abs(dT)}`); if (dD) bits.push(`dread ${dD > 0 ? '+' : '−'}${Math.abs(dD)}`);
+  if (dT) bits.push(`trust ${dT > 0 ? '+' : '\u2212'}${Math.abs(dT)}`); if (dD) bits.push(`dread ${dD > 0 ? '+' : '\u2212'}${Math.abs(dD)}`);
   if (bits.length) { const s = `${why ? why + ': ' : ''}${bits.join(', ')}.`; note(s.charAt(0).toUpperCase() + s.slice(1), dT < 0 || dD > 0 ? 'bad' : 'good'); }
   if (dT > 0) tally('trustUp', dT); if (dT < 0) tally('trustDown', -dT); if (dD > 0) tally('dreadUp', dD);
   updChain();
@@ -39859,7 +39860,7 @@ Object.assign(FOES, {
   b3_moranth:{name:'Black Moranth', sig:'m', hp:16, ac:15, atk:4, dmg:[1,8,1], rng:4, mv:4, init:2, verb:'looses a quarrel at'},
  
   b3_beklite:{name:'Beklite', kind:'beklite', sig:'B', hp:13, ac:14, atk:4, dmg:[1,8,1], rng:1, mv:4, init:1, verb:'drives a spear at'},
-  b3_seerdomin:{name:'Seerdomin', kind:'seerdomin', sig:'Σ', hp:26, ac:15, atk:5, dmg:[1,10,3], rng:1, mv:4, init:2, verb:'brings the long mace down on'},
+  b3_seerdomin:{name:'Seerdomin', kind:'seerdomin', sig:'\u03A3', hp:26, ac:15, atk:5, dmg:[1,10,3], rng:1, mv:4, init:2, verb:'brings the long mace down on'},
   b3_tenescowri:{name:'Tenescowri', kind:'tenescowri', sig:'t', hp:7, ac:10, atk:2, dmg:[1,4,0], rng:1, mv:4, init:0, verb:'claws at'},
  
   b3_khell:{name:'K\'ell Hunter', kind:'khell', sig:'K', hp:96, ac:17, atk:8, dmg:[2,10,4], attacks:2, rng:1, mv:7, init:4, boss:true, dr:5, sk:['reach','parry'], resist:{sharper:.5}, weak:{cusser:1.5}, verb:'scythes a blade-arm through'},
@@ -39891,8 +39892,8 @@ const b3AidList = d => !d || !d.aid ? [] : Array.isArray(d.aid) ? d.aid : [d.aid
     if ((d.b3Not || []).length) blog(`<em>${who(d.b3Not).join(' and ').replace(/^./, c => c.toUpperCase())} did not come. Nobody asked twice.</em>`);
     const m = b3Mind(); B.b3Mind = m;
     if (m === 'haunted') { B.units.filter(u => u.side === 'p' && !u.ally).forEach(u => { u.ini -= 1; }); B.initOrder.sort((a, b) => b.ini - a.ini);
-      blog(`<em>Haunted. The Domin is in every head in the squad: −1 to hit all fight, and slower off the mark.</em>`); }
-    else if (m === 'shaken') blog(`<em>Shaken. The squad has seen too much of the Domin: −1 to hit for the first two rounds.</em>`);
+      blog(`<em>Haunted. The Domin is in every head in the squad: \u22121 to hit all fight, and slower off the mark.</em>`); }
+    else if (m === 'shaken') blog(`<em>Shaken. The squad has seen too much of the Domin: \u22121 to hit for the first two rounds.</em>`);
     return r; }; }
 { const _atkCalc = atkCalc;
   atkCalc = function(a, t, o = {}){ const c = _atkCalc(a, t, o); if (!b3On() || !B || !a) return c;
@@ -39919,7 +39920,7 @@ const B3_BURN_LINE = {
     const burn = S.card !== 'b3c_leper' && R(100) < b3BurnPct();
     const r = _useAb(k, x, y);
     if (burn && u.hp > 0) { const dmg = roll(1, 4, 0) + Math.max(0, (S.chapter || 0) - 3), n = Math.min(dmg, u.hp - 1);
-      if (n > 0) { u.hp -= n; float(u, '−' + n + ' burnt', '#d0703a'); u.flash = performance.now(); }
+      if (n > 0) { u.hp -= n; float(u, '\u2212' + n + ' burnt', '#d0703a'); u.flash = performance.now(); }
       const L = B3_BURN_LINE[u.id] || B3_BURN_LINE.any; blog(`<em>${L[R(L.length)]}</em> ${u.name} takes ${n > 0 ? n : 'nothing, this time'}${n > 0 && n < dmg ? ' (it leaves them standing)' : ''}.`);
       S.f.b3_burns = (S.f.b3_burns || 0) + 1; tally('b3Burns'); updBattleUI(); }
     return r; }; }
@@ -40301,7 +40302,7 @@ const B3CARDS = {
     fx:'Enemies get +1 to hit, but every enemy that falls heals the squadmate who felled it by 2.'},
   b3c_consort:{name:'The Consort', house:'High House Chains', hue:'#a07058',
     txt:'A figure in fine clothes at the King\'s side, one hand on the chains as if they were a lover\'s arm, smiling at you.',
-    fx:'The squad\'s free swings hit +2, and the enemy\'s free swings hit −2.'},
+    fx:'The squad\'s free swings hit +2, and the enemy\'s free swings hit \u22122.'},
   b3c_leper:{name:'The Leper', house:'High House Chains', hue:'#8a7a62',
     txt:'A figure in grey rags with a bell, walking a road alone, and where it has walked the road has gone pale.',
     fx:'The warrens never burn a caster, but every spell heals or harms 1 less.'},
@@ -40996,7 +40997,7 @@ const b31BriskGone = () => b3Fallen().includes('brisk');
 Object.assign(TRICKS, {
   b3_c1_call:{name:'The Herd-Call', ch:1, use:'fight', ab:'t_b3_c1_call', spirit:true, where:'Sohra\'s fire in the Rhivi camp, the night of the parley',
     lore:'Two notes on a bone whistle, or on the teeth if there is no whistle, low and then high: what a Rhivi herd-rider blows to turn a bull that has decided to charge, or to make a horse stand when everything in it says run. Sohra says the herds learned it from the dead, and the dead learned it from the herds, and nobody remembers who was first.',
-    get fx(){ return `Once a fight: an enemy within ${5 + lvT()} stops where it stands and loses its next turn (a boss shakes it off on ${12 + 2 * lvT()}+), and every enemy beside it is −1 to hit until the bearer's next turn. Grows with level. Spirit-craft: the Domin's poison never touches it.`; }},
+    get fx(){ return `Once a fight: an enemy within ${5 + lvT()} stops where it stands and loses its next turn (a boss shakes it off on ${12 + 2 * lvT()}+), and every enemy beside it is \u22121 to hit until the bearer's next turn. Grows with level. Spirit-craft: the Domin's poison never touches it.`; }},
 });
 Object.assign(AB, {
   t_b3_c1_call:{name:TRICKS.b3_c1_call.name, trick:'b3_c1_call', spirit:true, desc:()=>TRICKS.b3_c1_call.fx,
@@ -41368,7 +41369,7 @@ You tell him. In order, without anything in it that isn't so${S.f.b3_c1_boy === 
 
 "It wants a week of him flat on his back. I said it in Darujhistan, the night after, with the splint still wet. It's not a hard leg. It's a stubborn man." He wipes his hands down his tunic as if the argument were on them. "Nobody in this Host does this better, and you know it. That's the patient I got."
 
-${b3In('ohl') ? `Ohl, beside you: "If he'd let me—"
+${b3In('ohl') ? `Ohl, beside you: "If he'd let me\u2014"
 
 "He won't let you. He won't let *me*, and I'm better than you." Mallet looks at Ohl. "No offence."
 
@@ -41522,7 +41523,7 @@ ${b31Say({kettle:`"Hello," says Kettle, from the bottom of the heap, to a man wi
     b3_c1_tunnels_after:()=>({sp:'The fallen chamber', scene:'b3_c1_tunnels', fx:()=>{ S.f.b3_c1_tunnelsDone = 1; }, txt:
 `The man by the lamp is down. When the squad turns him over he is older than he fought: grey in the stubble, a Second Army tattoo on the back of the hand, sapper's burns up both forearms. ${b3In('ohl') ? `Ohl kneels, and looks, and closes the eyes. "He came down the night the sky fell," he says. "I'd know the burns. He just never went up." He does not take out the oilcloth. "I don't know his name. I won't write a man I don't know."` : `He came down the night the sky fell, by the burns. He never went up.`}
 
-Behind the beam there are Pell's crates, two of salve and a sack of boot-nails, a bed of stolen blankets, and, scratched into the timber over the bed in charcoal, in a big careful hand: *THE FIST IS STILL COUNTING HEADS*. Somebody, once, carried a word down here, and somebody else kept it.${b3In('kettle') ? `\n\nKettle looks down the dark fork where the passage goes on under the slope, toward the place the Bridgeburners' gallery came down the night of the assault. "That's where—" she begins. "Leave it," says ${b3In('brisk') ? 'Brisk' : 'somebody'}.` : ''}
+Behind the beam there are Pell's crates, two of salve and a sack of boot-nails, a bed of stolen blankets, and, scratched into the timber over the bed in charcoal, in a big careful hand: *THE FIST IS STILL COUNTING HEADS*. Somebody, once, carried a word down here, and somebody else kept it.${b3In('kettle') ? `\n\nKettle looks down the dark fork where the passage goes on under the slope, toward the place the Bridgeburners' gallery came down the night of the assault. "That's where\u2014" she begins. "Leave it," says ${b3In('brisk') ? 'Brisk' : 'somebody'}.` : ''}
 
 And there is a boy. Sixteen, perhaps, hiding behind the crates with a knife he hasn't used, filthy, blinking at the lamps. He was a camp follower's son, he says, when the Host was here before. Then the Host went to Darujhistan and he didn't.${b3In('ellis') ? `\n\n"The barefoot one," Ellis says, to nobody, and lowers the bow.` : ''}${b3In('vell') ? ` Vell looks at him a while, the knife, the blinking. "I was carrying rope at thirteen," he says, to you, not the boy. "I wasn't asked either."` : ''}`,
       ch:[{t:'"Up. The provosts will feed you, at least."', fx:()=>{ S.f.b3_c1_boy = 'provost'; b31L('brisk', 1); }, go:'b3_c1_boy_up'},
@@ -41592,7 +41593,7 @@ Tuft doesn't move. "She knew me," she says, and her voice is perfectly steady. "
 
 "*Abomination*."
 
-He is looking at the child. The whole meeting ground has gone quiet round that one word the way a field goes quiet round a hawk. He says more; most of it is lost on the slope, but not all of it. *Kill it. Now. Before it*— and something else, and his hand moves toward the hilt at his hip, not quickly, the way you reach for a tool.
+He is looking at the child. The whole meeting ground has gone quiet round that one word the way a field goes quiet round a hawk. He says more; most of it is lost on the slope, but not all of it. *Kill it. Now. Before it*\u2014 and something else, and his hand moves toward the hilt at his hip, not quickly, the way you reach for a tool.
 
 Whiskeyjack moves first. He has to come round Dujek to do it, on the leg, and the leg takes his weight wrong for one step and he doesn't care. He strikes the tall man. From the picket it is only a shape and a sound, a blow, flat and hard, and the tall man goes back a pace with his head turned.
 
@@ -41607,7 +41608,7 @@ The child has gone to Whiskeyjack. She stands beside him, and looks up at him, a
 
 "Kallor," says a pikeman of the Host along the line, to nobody, as if he had been waiting all morning for a reason to say it. "Brood's second. They say he was a king, once. Of somewhere that isn't there any more." He spits. "They say he did that to it."
 
-${b31Say({brisk:`"Good," says Brisk. That's all. She means the blow.`, kettle:`"He *hit* him," Kettle says. "Whiskeyjack. He hit Brood's— he walked over on that leg and he *hit* him." She can't decide whether she's frightened or in love.`, _:`The Fourth's stretch of the line has gone very quiet.`})}${b3In('ohl') ? `\n\n"On that leg," Ohl says. "Hood's breath. Mallet's going to kill him before anybody else gets the chance."` : ''}${b3In('tuft') ? `\n\nTuft hasn't moved. "I've seen him look at her," she says. "Since she was a bundle on a saddle. I've seen him *look*." She takes a breath that doesn't go all the way down. "Now I've heard him say it."` : ''}${b3In('ellis') ? `\n\nEllis lets the arrow off the string, slowly. "The Claw keeps a page on Brood's second," she says. "I read it once. It's short." She puts the arrow back. "It says *don't be in the room*."` : ''}`,
+${b31Say({brisk:`"Good," says Brisk. That's all. She means the blow.`, kettle:`"He *hit* him," Kettle says. "Whiskeyjack. He hit Brood's\u2014 he walked over on that leg and he *hit* him." She can't decide whether she's frightened or in love.`, _:`The Fourth's stretch of the line has gone very quiet.`})}${b3In('ohl') ? `\n\n"On that leg," Ohl says. "Hood's breath. Mallet's going to kill him before anybody else gets the chance."` : ''}${b3In('tuft') ? `\n\nTuft hasn't moved. "I've seen him look at her," she says. "Since she was a bundle on a saddle. I've seen him *look*." She takes a breath that doesn't go all the way down. "Now I've heard him say it."` : ''}${b3In('ellis') ? `\n\nEllis lets the arrow off the string, slowly. "The Claw keeps a page on Brood's second," she says. "I read it once. It's short." She puts the arrow back. "It says *don't be in the room*."` : ''}`,
       ch:[{t:'Stand the line.', go:()=>startExplore()}]}),
 
 
@@ -41638,7 +41639,7 @@ He looks at her. Not angry. Interested, almost, the way he looks at ground he ha
 
 ${b3In('kettle') ? `Somewhere behind you Kettle makes a small noise, like a kettle. Whiskeyjack doesn't look at her. ` : ''}"When there's time, soldier."
 
-"Sir." It is not agreement, and everyone on the post knows it isn't, and so does he. Something happens at the corner of his mouth and is put away.`, ohl:`Ohl clears his throat. "Sir. Mallet, or me. Today. You've hit a king with that hand and you're standing on a leg that—"
+"Sir." It is not agreement, and everyone on the post knows it isn't, and so does he. Something happens at the corner of his mouth and is put away.`, ohl:`Ohl clears his throat. "Sir. Mallet, or me. Today. You've hit a king with that hand and you're standing on a leg that\u2014"
 
 "I know what I'm standing on, healer." Mild as milk. "Mallet's seen it."
 
@@ -42742,7 +42743,7 @@ Sohra makes a sound you have never heard from her, and goes up the gully at a ru
  
     b3_c2_betacap:{name:'Betakullid captain', sig:'C', kind:'b3_c2_betacap', hp:38, ac:15, atk:6, dmg:[1,10,3], rng:1, mv:5, init:3, boss:true, sk:['reach', 'rally'], verb:'brings a heavy lance round on'},
  
-    b3_c2_seer:{name:'The Seerdomin on the hill', sig:'Σ', kind:'seerdomin', hp:40, ac:15, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze'], verb:'brings the long mace down on'},
+    b3_c2_seer:{name:'The Seerdomin on the hill', sig:'\u03A3', kind:'seerdomin', hp:40, ac:15, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze'], verb:'brings the long mace down on'},
  
     b3_c2_heavy:{name:'Fourth Regiment heavy', sig:'h', kind:'b2soldier', hp:22, ac:16, atk:4, dmg:[1,8,2], rng:1, mv:3, init:1, verb:'puts a shortsword into'} },
 
@@ -42950,8 +42951,8 @@ The brother watches you go. You can feel him doing it, the way you feel sun on t
 "Salve, five. Sharpers, eight, and don't tell the Moranth what I charged. Nothing else. There is nothing else." He taps the slate. "The Host feeds its own. The Host does not *arm* its own for free. Not on this road. Not with nobody paying the Host."
 
 You have ${S.silver} silver.`,
-    ch:[{t:'A jar of salve.', tag:'5 silver', req:()=>S.silver >= 5, fx:()=>{ S.silver -= 5; S.inv.salve = (S.inv.salve || 0) + 1; AUDIO.play('coin'); note('Bought: a jar of salve. −5 silver.', 'good'); }, go:'b3_c2_qm'},
-        {t:'A sharper.', tag:'8 silver', req:()=>S.silver >= 8, fx:()=>{ S.silver -= 8; S.inv.sharper = (S.inv.sharper || 0) + 1; AUDIO.play('coin'); note('Bought: a sharper. −8 silver.', 'good'); }, go:'b3_c2_qm'},
+    ch:[{t:'A jar of salve.', tag:'5 silver', req:()=>S.silver >= 5, fx:()=>{ S.silver -= 5; S.inv.salve = (S.inv.salve || 0) + 1; AUDIO.play('coin'); note('Bought: a jar of salve. \u22125 silver.', 'good'); }, go:'b3_c2_qm'},
+        {t:'A sharper.', tag:'8 silver', req:()=>S.silver >= 8, fx:()=>{ S.silver -= 8; S.inv.sharper = (S.inv.sharper || 0) + 1; AUDIO.play('coin'); note('Bought: a sharper. \u22128 silver.', 'good'); }, go:'b3_c2_qm'},
         {t:'Nothing today.', go:()=>startExplore()}]}),
 
  
@@ -43024,7 +43025,7 @@ When she stops she stays crouched a while. Then she stands. "He went," she says.
 
 Hurlochel watches you do it. "That'll cost you the afternoon," he says. "His clan is a half-day north. Whatever's on that hill" (he nods east, at a hill with stones on it, a league off) "will have seen us by then, if it's looking." He shrugs. "The Rhivi will know you did it, mind. They'll know by tonight. They know everything by tonight."
 
-${b3In('brisk') ? (b3Leaves() ? `"We don't leave people," Brisk says, to nobody, and takes the horse's lead.` : `"We don't—" Brisk says, to nobody, and stops there, and takes the horse's lead.`) : `The squad doesn't argue.`}`,
+${b3In('brisk') ? (b3Leaves() ? `"We don't leave people," Brisk says, to nobody, and takes the horse's lead.` : `"We don't\u2014" Brisk says, to nobody, and stops there, and takes the horse's lead.`) : `The squad doesn't argue.`}`,
     ch:[{t:'North to his clan, then back.', go:'b3_c2_strides'}]}),
   b3_c2_leave:()=>({sp:'The wallow', txt:
 `You drive a spear into the mud by him, point down, and tie a strip of red cloth to it where it will be seen a long way off. His kin will come. Hurlochel says they are already coming; the Rhivi know everything by nightfall.
@@ -43070,8 +43071,8 @@ ${b3In('sohra') ? `"Betakullid," Sohra breathes. "On a Barghast hill. Eating." S
           edges:id=>[id === 'sohra' && ['she knows this ground', 2], S.f.b3_c2_carried && ['they are watching the west', -2]],
           fx:()=>{ S.f.b3_c2_gully = 1; S.f.b3_c2_hillGo = 1; },
           near:{fx:()=>{ const w = ROLL().who || 'sohra';
-            if (S.inv.smoker > 0) { S.inv.smoker--; note('Yes, but the gully is all loose stones and thorn, and somewhere on the way down a smoker works out of a satchel and stays there: −1 smoker.', 'bad'); }
-            else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but the gully is all loose stones and thorn, and ${NAME(w)} comes out of the bottom of it scratched and short of breath: −1 on the next check.`, 'bad'); } }},
+            if (S.inv.smoker > 0) { S.inv.smoker--; note('Yes, but the gully is all loose stones and thorn, and somewhere on the way down a smoker works out of a satchel and stays there: \u22121 smoker.', 'bad'); }
+            else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but the gully is all loose stones and thorn, and ${NAME(w)} comes out of the bottom of it scratched and short of breath: \u22121 on the next check.`, 'bad'); } }},
           go:'b3_c2_gully_ok', fail:'b3_c2_gully_seen'},
         {t:'Not yet.', go:()=>startExplore()}]},
   b3_c2_gully_ok:()=>({sp:'The Barghast hill', txt:
@@ -43099,7 +43100,7 @@ From the top of the hill you can see the column, very small, a day off to the we
 ${b3In('sohra') ? `Sohra is looking at the felled tree, its carved roots in the ashes, and her knuckles are white on the bow.` : `One of the inverted trees lies felled across the fire, its carved roots in the ashes.`}`,
     ch:[{t:'Stand the tree back on its head.', req:()=>!S.f.b3_c2_tree, check:['might', 13], edges:id=>[id === 'brisk' && ['shoulders like a wall', 2], id === 'sohra' && ['too small for this', -1], id === 'vell' && ['a turn round the next tree for a block: the Guild way', 1]],
           fx:()=>{ S.f.b3_c2_treeTried = 1; },
-          near:{t:()=>`Yes, but the last heave is all ${NAME(ROLL().who || 'sgt')}, and something in the small of the back goes with it, and stays gone: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+          near:{t:()=>`Yes, but the last heave is all ${NAME(ROLL().who || 'sgt')}, and something in the small of the back goes with it, and stays gone: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
           go:'b3_c2_tree', fail:'b3_c2_tree_no'},
         {t:'Ride for the night camp.', go:()=>{ startExplore('b3_c2_camp'); talk('b3_c2_camp_arrive'); }},
         {t:'Not yet.', go:()=>startExplore()}]}),
@@ -43468,7 +43469,7 @@ Not both.`,
 
  
   b3_c2_key_herd:()=>({sp:'The river · the spate', scene:'b3_c2_flood', fx:()=>{ if (!S.f.b3_c2_keyFx) { S.f.b3_c2_keyFx = 1; ally(2, -1, 'The herd and its children');
-      if (S.inv.salve > 0) { S.inv.salve--; note('A jar of salve went down the river with a Moranth crate. −1 salve.', 'bad'); }
+      if (S.inv.salve > 0) { S.inv.salve--; note('A jar of salve went down the river with a Moranth crate. \u22121 salve.', 'bad'); }
       c2L('sohra', 2); c2L('ohl', 1); c2L('tuft', 1); c2L('brisk', -1); c2L('kettle', -1); } }, txt:
 `You go into the water.
 
@@ -44328,7 +44329,7 @@ Dannet, beside you, says one word in Capan. You do not need it translated.`,
     b3_c3_file:{name:'Beklite file-leader', sig:'F', kind:'beklite', hp:26, ac:15, atk:5, dmg:[1,10,2], rng:1, mv:4, init:2, boss:true, sk:['parry','reach'], verb:'brings a long spear round on'},
     b3_c3_holdout:{name:'Beklite holdout', sig:'H', kind:'beklite', hp:22, ac:14, atk:5, dmg:[1,8,2], rng:1, mv:4, init:1, boss:true, sk:['shove'], verb:'hacks at'},
  
-    b3_c3_seerofficer:{name:'Seerdomin of the rearguard', sig:'Σ', kind:'seerdomin', hp:32, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze','parry'], verb:'brings the long mace down on'},
+    b3_c3_seerofficer:{name:'Seerdomin of the rearguard', sig:'\u03A3', kind:'seerdomin', hp:32, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze','parry'], verb:'brings the long mace down on'},
  
     b3_c3_tav:{name:'Tav', sig:'T', kind:'tav', hp:26, ac:15, atk:5, dmg:[1,8,2], rng:1, mv:4, init:1, verb:'brings a short sword down on'},
     b3_c3_regular:{name:'Fourth Regiment regular', sig:'r', kind:'b2soldier', hp:20, ac:15, atk:4, dmg:[1,8,1], rng:1, mv:4, init:1, verb:'thrusts at'} },
@@ -44458,7 +44459,7 @@ ${c3Brisk() ? `Brisk has her shield on her arm already. "Twenty," she says. "Thi
         {t:'Kettle\'s sharper into the fire they want us to see.', tag:'uses 1 sharper', req:()=>b3In('kettle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; }, go:()=>startBattle('b3_c3_picket', {pre:true})},
         {t:'Round by the long grass, and up the back of the rise.', check:['guile',14],
           edges:id=>[id === 'sohra' && ['the grass is her country', 2], id === 'ellis' && ['six years of the Claw\'s crawl', 2], id === 'vell' && ['the steep side, where no one watches', 1], id === 'tuft' && ['small, and very quiet', 1], id === 'brisk' && ['she clanks', -1]],
-          near:{t:()=>`Yes, but it is half a bell flat on the belly in wet grass with every stalk a noise, and ${NAME(ROLL().who || 'sgt')} comes up the back of the rise with a heart going like a drum: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+          near:{t:()=>`Yes, but it is half a bell flat on the belly in wet grass with every stalk a noise, and ${NAME(ROLL().who || 'sgt')} comes up the back of the rise with a heart going like a drum: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
           go:'b3_c3_picket_round', fail:'b3_c3_picket_seen'},
         {t:'"Not yet."', go:()=>startExplore()}]}),
   b3_c3_picket_round:()=>({sp:'The rise', txt:
@@ -44908,7 +44909,7 @@ The acolytes form up behind you in the street. They are very young.${b3In('kettl
         {t:'Dannet\'s lane behind the dyers\' houses, and take the court from the side.', check:['guile',14],
           edges:id=>[S.f.b3_c3Lane && ['Dannet showed you the lane', 2], id === 'ellis' && ['she walks without leaving anything behind', 1], id === 'vell' && ['he has gone sideways down worse, in the Daru District', 1], id === 'tuft' && ['small, and very quiet', 1], id === 'brisk' && ['the lane is one shield wide', -1]],
           near:{fx:()=>{ const d0 = b3Dread(); ally(0, 1, 'Yes, but halfway down the lane a back door stands open on a dyer\'s kitchen the Tenescowri got to first. The squad keeps walking. Everybody looks');
-            if (b3Dread() === d0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but halfway down the lane a back door stands open on a dyer's kitchen the Tenescowri got to first, and ${NAME(w)} looks too long: −1 on the next check.`, 'bad'); } }},
+            if (b3Dread() === d0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but halfway down the lane a back door stands open on a dyer's kitchen the Tenescowri got to first, and ${NAME(w)} looks too long: \u22121 on the next check.`, 'bad'); } }},
           go:'b3_c3_lane_ok', fail:'b3_c3_lane_fail'},
         {t:'"Not yet."', go:()=>startExplore()}]}),
   b3_c3_cusser:()=>({sp:'Kettle', txt:
@@ -45148,7 +45149,7 @@ ${b3In('kettle') ? `"No burners," Kettle says, before you can ask. She sounds pe
         {t:'Call them out first: in Malazan, and then in whatever else the squad has.', check:['wits',15],
           edges:id=>[id === 'sohra' && ['she has traded with Pannion herders', 1], id === 'tuft' && ['a cadre mage\'s ear for tongues', 1]],
           near:{fx:()=>{ const t0 = b3Trust(); ally(-1, 0, 'Yes, but the calling goes on long enough for a pair of white-faced Barghast to drift over from the Thrall\'s steps and watch Malazans bargain with Pannions, and go back to tell the clans');
-            if (b3Trust() === t0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but it takes a long time shouting at an oak door, and ${NAME(w)} is hoarse and short-tempered by the end of it: −1 on the next check.`, 'bad'); } }},
+            if (b3Trust() === t0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but it takes a long time shouting at an oak door, and ${NAME(w)} is hoarse and short-tempered by the end of it: \u22121 on the next check.`, 'bad'); } }},
           go:'b3_c3_granary_talk', fail:'b3_c3_granary_fail'},
         {t:'"Not yet."', go:()=>startExplore()}]}),
   b3_c3_granary_talk:()=>({sp:'The granary', fx:()=>{ S.f.b3_c3GranaryTalked = 1; ally(0, -1, 'Four Beklites came out of the granary with their hands up'); }, txt:
@@ -45761,7 +45762,7 @@ const C4EDGE = [
 Object.assign(TRICKS, {
   b3_c4_wolfrope:{name:'The Wolves\' Rope', ch:4, use:'fight', ab:'t_b3_c4_rope', where:'the Grey Swords\' yard in Capustan, with a rope-sergeant who pulled a K\'ell Hunter down before the siege and buried what it cost',
     lore:'Two iron hooks back to back on a grey rope, thrown low, round the legs, and every hand on the rope pulling the same way at the same moment. The Grey Swords learned it on the plain before the siege, from a thing that did not die when it should have. They call it the Wolves\' Rope now. In the winter it had the boar\'s name.',
-    get fx(){ return `Once a fight: throw the hooks at an enemy within ${c4RopeReach()}. Until the bearer's next turn it is −2 to hit and every blow on it hits +${2 + lvT()}; against something huge (a boss) both are doubled. Grows with level.`; }},
+    get fx(){ return `Once a fight: throw the hooks at an enemy within ${c4RopeReach()}. Until the bearer's next turn it is \u22122 to hit and every blow on it hits +${2 + lvT()}; against something huge (a boss) both are doubled. Grows with level.`; }},
 });
  
 const c4RopeReach = u => 2 + (u && Object.values((S.gear && S.gear[u.id]) || {}).includes('b3_c4_ropehooks') ? 1 : 0);
@@ -45783,7 +45784,7 @@ Object.assign(AB, {
     await wait(pace(300)); if (!B || t.hp <= 0) return;
     t.b3RopeUntil = B.round + 1; t.b3RopeAc = 4; t.b3RopeHit = 4; S.f.b3_c4_vellRope = (S.f.b3_c4_vellRope || 0) + 1;
     float(t, 'roped', '#c8ccd4'); sparks(t.x, t.y, 12, '#a4a6a8', .5); shakeMap();
-    blog(`The hook goes round its leg. Vell does not haul on it; he throws the line back to the nearest Grey Sword, and it goes taut. <em>One more rope on it.</em> Until his next turn it is −4 to hit and every blow on it hits +4.`); }; }
+    blog(`The hook goes round its leg. Vell does not haul on it; he throws the line back to the nearest Grey Sword, and it goes taut. <em>One more rope on it.</em> Until his next turn it is \u22124 to hit and every blow on it hits +4.`); }; }
 { const _atkCalc = atkCalc;
   atkCalc = function(a, t, o = {}){ const c = _atkCalc(a, t, o); if (!b3On() || !B || !a || !t) return c;
     if (t.side === 'e' && t.b3RopeUntil >= B.round) c.ac -= t.b3RopeAc || 2;
@@ -46544,8 +46545,8 @@ He looks at you. He wants you to say something. He isn't sure what.
       ch:[{t:'"Whiskeyjack\'s order, Corporal. Back to your fire."', check:['guile', 14],
             edges:id=>[id === 'sgt' && ['the stripes', 1], id === 'brisk' && ['heavy infantry talking to heavy infantry', 2], id === 'greysword' && ['a Capan who was on the wall, telling him he is wrong', 1], id === 'ellis' && ['the Claw\'s flat voice; men have run from it on this plain', 2], id === 'kettle' && ['she is talking too fast', -1]],
             near:{fx:()=>{ const w = ROLL().who || 'sgt';
-              if (w !== 'sgt' && b3In(w)) { note(`Yes, but it was a near thing, and it was ${NAME(w)} who had to face down a man of the Host with his lads watching while you stood by. ${NAME(w)} does not thank you for that: loyalty −1.`, 'bad'); S.loy[w] ??= 0; loy(w, -1); }
-              else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but it was nearer than it looked, and afterwards you sit by the fire a long while with your hands between your knees until they stop: −1 on the next check.`, 'bad'); } }},
+              if (w !== 'sgt' && b3In(w)) { note(`Yes, but it was a near thing, and it was ${NAME(w)} who had to face down a man of the Host with his lads watching while you stood by. ${NAME(w)} does not thank you for that: loyalty \u22121.`, 'bad'); S.loy[w] ??= 0; loy(w, -1); }
+              else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but it was nearer than it looked, and afterwards you sit by the fire a long while with your hands between your knees until they stop: \u22121 on the next check.`, 'bad'); } }},
             go:'b3_c4_mosk_down', fail:'b3_c4_mosk_fight'},
           {t:'"Try it."', go:'b3_c4_mosk_fight'},
           {t:'Look the other way.', fx:()=>{ S.f.b3_c4_mosk = 'let'; ally(-2, 2, 'Malazans went over the stakes in the dark'); if (c4In('brisk')) loy('brisk', -1); if (c4In('ohl')) loy('ohl', -2); if (c4In('greysword')) loy('greysword', -1); }, go:'b3_c4_mosk_let'},
@@ -47431,7 +47432,7 @@ Dannet says one word in Elin, under her breath, and puts her shield up.` : ''}${
     b3_c5_file:{name:'Beklite file-leader', sig:'F', kind:'beklite', hp:32, ac:15, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, sk:['parry'], verb:'cuts at'},
  
     b3_c5_driver:{name:'Pannion driver', sig:'d', kind:'beklite', hp:17, ac:13, atk:5, dmg:[1,8,2], rng:1, mv:4, init:1, sk:['shove'], verb:'lays a whip-handle across'},
-    b3_c5_priest:{name:'The Seerdomin on the steps', sig:'Σ', kind:'seerdomin', hp:46, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze','parry'], verb:'brings the grey mace down on'},
+    b3_c5_priest:{name:'The Seerdomin on the steps', sig:'\u03A3', kind:'seerdomin', hp:46, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['daze','parry'], verb:'brings the grey mace down on'},
  
     b3_c5_kman:{name:'The man in the fur collar', sig:'K', kind:'b3_c5_kallorman', hp:32, ac:15, atk:6, dmg:[1,8,3], rng:1, mv:4, init:3, sk:['parry'], verb:'cuts at'},
     b3_c5_ksword:{name:'Hired sword', sig:'h', kind:'b3_c5_kallorman', hp:20, ac:13, atk:5, dmg:[1,8,3], rng:1, mv:4, init:2, verb:'swings at'} },
@@ -47752,8 +47753,8 @@ Tuft nods slowly, as if she were writing it down somewhere inside. The two of th
           {t:'"I\'m asking."', req:()=>S.f.b3_c5_asked == null && b3Trust() < 6, fx:()=>{ S.f.b3_c5_asked = 0; }, go:'b3_c5_rider_no'},
           {t:'"Sohra. Ask him the Rhivi way."', req:()=>S.f.b3_c5_asked == null && b3In('sohra'), check:['wits', 12, 'sohra'], fx:()=>{ S.f.b3_c5_asked = 0; },
             edges:()=>[b3Trust() >= 6 && ['he has heard of the Fourth', 1], b3Trust() < 4 && ['he has heard of the Fourth', -1]], clean:{fx:()=>{ c5Loy('sohra', 1); }},
-            near:{fx:()=>{ if (S.inv.sharper > 0) { S.inv.sharper--; note(`Yes, but the Rhivi way has a gift in it, and the gift he wants is one of the squad's sharpers, "for the spears": −1 sharper.`, 'bad'); }
-              else { S.rattled ??= {}; S.rattled.sohra = 1; note(`Yes, but the Rhivi way has a gift in it, and with nothing in the satchel to give, Sohra pays in a promise she will not repeat to you, and it sits on her: −1 on her next check.`, 'bad'); } }},
+            near:{fx:()=>{ if (S.inv.sharper > 0) { S.inv.sharper--; note(`Yes, but the Rhivi way has a gift in it, and the gift he wants is one of the squad's sharpers, "for the spears": \u22121 sharper.`, 'bad'); }
+              else { S.rattled ??= {}; S.rattled.sohra = 1; note(`Yes, but the Rhivi way has a gift in it, and with nothing in the satchel to give, Sohra pays in a promise she will not repeat to you, and it sits on her: \u22121 on her next check.`, 'bad'); } }},
             go:'b3_c5_rider_yes', fail:'b3_c5_rider_no'},
           {t:'Leave him to his fold of ground.'}]}),
     b3_c5_rider_yes:()=>({sp:'A Rhivi rider', fx:()=>{ S.f.b3_c5_asked = 1; }, txt:
@@ -47943,7 +47944,7 @@ He stops when he sees Brisk. "Bris." He jumps down, and the cart rocks. "Four co
 
 A pause.
 
-${b3Leaves() ? `"We don't leave people," she says.` : `"We don't—" She stops.`} "I know. I'm only saying where I'll be."`,
+${b3Leaves() ? `"We don't leave people," she says.` : `"We don't\u2014" She stops.`} "I know. I'm only saying where I'll be."`,
       ch:[{t:'"I know where you\'ll be."'}]}),
     b3_c5_wj:()=>({sp:'Whiskeyjack', fx:()=>{ S.f.b3_c5_wj = 1; }, txt: S.f.b3_c5_key ?
 `Whiskeyjack is on his bucket by the dead tree, with the leg out straight and the sword across his knees, watching the well, which has nobody fighting at it.
@@ -47996,8 +47997,8 @@ ${S.f.b3_c5_ev === 1 ? `The calf is on the ground by the well, and the knife wit
       ch:[{t:'Have it hauled up and looked at properly.', req:()=>S.f.b3_c5_ev == null, check:['wits', 13],
             edges:id=>[id === 'ohl' && ['he has looked at worse things in water', 2], id === 'greysword' && S.f.b3_c5_wells && ['she knows the Domin\'s wells', 2], id === 'sohra' && ['it is a Rhivi calf', 1], id === 'kettle' && ['she can tell a cut from a tear', 1], id === 'ellis' && ['she reads a carcass like a track', 1], id === 'vell' && ['he sets the grapnel himself, blind, first time', 1]],
             near:{fx:()=>{ const w = ROLL().who || 'sgt';
-              if (S.inv.salve > 0) { S.inv.salve--; note(`Yes, but ${NAME(w)} goes down the rope to set the grapnel, and comes up with both hands raw from three days of bad water, and a jar of salve goes on them: −1 salve.`, 'bad'); }
-              else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but ${NAME(w)} goes down the rope to set the grapnel, and comes up with both hands raw from three days of bad water and nothing to put on them: −1 on the next check.`, 'bad'); } }},
+              if (S.inv.salve > 0) { S.inv.salve--; note(`Yes, but ${NAME(w)} goes down the rope to set the grapnel, and comes up with both hands raw from three days of bad water, and a jar of salve goes on them: \u22121 salve.`, 'bad'); }
+              else { S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but ${NAME(w)} goes down the rope to set the grapnel, and comes up with both hands raw from three days of bad water and nothing to put on them: \u22121 on the next check.`, 'bad'); } }},
             go:'b3_c5_look', fail:'b3_c5_look_miss'},
           {t:'Find the man in the fur collar.', go:'b3_c5_confront'},
           {t:'Not yet.'}]} : {sp:'The well', txt:
@@ -48013,7 +48014,7 @@ Out between the two lines the man with the fur collar is watching, and not movin
             near:{t:()=>`Yes, but nobody told the bhederin, and a bull with somewhere to be puts ${NAME(ROLL().who || 'sgt')} into the well-head on his way past: ${bruiseN()} health down at the start of the next fight.`, fx:()=>bruise(ROLL().who || 'sgt', bruiseN())},
             go:'b3_c5_well_calm', fail:'b3_c5_well_cut'},
           {t:'"Sohra. The herders."', req:()=>b3In('sohra'), check:['wits', 13, 'sohra'], edges:()=>[b3Trust() >= 8 && ['the Rhivi trust the Fourth', 2], S.f.b3_c5_satSohra && ['she has been singing for days to keep from shouting', 1]],
-            near:{t:'Yes, but a bull swings his head at the wrong moment, and the horn passes a finger\'s width from Sohra\'s eye. She finishes the song. Her hands shake for an hour after: −1 on her next check.', fx:()=>{ S.rattled ??= {}; S.rattled.sohra = 1; }},
+            near:{t:'Yes, but a bull swings his head at the wrong moment, and the horn passes a finger\'s width from Sohra\'s eye. She finishes the song. Her hands shake for an hour after: \u22121 on her next check.', fx:()=>{ S.rattled ??= {}; S.rattled.sohra = 1; }},
             go:'b3_c5_well_calm', fail:'b3_c5_well_cut'}]},
     b3_c5_well_calm:()=>({sp:'The well', fx:()=>{ S.f.b3_c5_inc = 'calm'; ally(1, 0, 'The well held'); }, txt:
 `${by({sohra:`Sohra goes into the herd, not round it, straight in among the bulls with her staff over her head, singing. Not loudly. The bulls stop shoving to listen, and the herdsmen stop shouting because the bulls have stopped, and in the hush she says three things in Rhivi, fast and hard, and the knives go down one by one as if each of them had decided it alone.`, brisk:`Brisk goes through the Fourth Regiment shoulder first and puts her shield between her brother and the spear, rim to the spear-point, and says "*Down*," in the regiment voice, and the Fourth Regiment remembers it is a regiment. Across the bucket the Rhivi see the shield and the voice and the big man laughing behind them, and their knives go down too.`, sgt:`You go in between them with your hands open and your sword sheathed, which is either the bravest thing you have done this spring or the stupidest, and use the voice that eleven years of marines have put in you. It carries. The Fourth Regiment's corporal hears his rank in it and shuts his mouth, and the Rhivi hear something else, and their knives go down.`, _:`{who} gets in between them, and the squad gets in behind, and for a long breath it might go either way. Then a knife goes down, and another, and the bhederin stop bellowing because the men have stopped.`})}
@@ -48071,7 +48072,7 @@ Ellis has come up on his left without anyone seeing her do it. She is watching h
       ch:[{t:'"You put the calf down the well. Say it, in front of them."', check:['guile', 14], req:()=>!S.f.b3_c5_pressed, fx:()=>{ S.f.b3_c5_pressed = 1; },
             edges:()=>[S.f.b3_c5_ev === 1 && ['the knife with the fresh filing', 2], S.f.b3_c5_wit && ['an old woman saw him do it', 2], S.f.b3_c5_inc === 'cut' && ['there is blood on the ground and everyone is watching', 1], b3In('ellis') && ['Ellis is watching his hands, and he knows it', 1]],
             near:{fx:()=>{ const t0 = b3Trust(); ally(-1, 0, 'Yes, but he takes his time getting there, and on the way he says, pleasantly, for the Rhivi to hear, that Malazans are only tidier thieves than he is');
-              if (b3Trust() === t0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but he takes his time getting there, and the smile he gives ${NAME(w)} at the end of it stays with them: −1 on the next check.`, 'bad'); } }},
+              if (b3Trust() === t0) { const w = ROLL().who || 'sgt'; S.rattled ??= {}; S.rattled[w] = 1; note(`Yes, but he takes his time getting there, and the smile he gives ${NAME(w)} at the end of it stays with them: \u22121 on the next check.`, 'bad'); } }},
             go:'b3_c5_talked', fail:'b3_c5_draw'},
           {t:'"Take him."', go:()=>startBattle('b3_c5_wellfight')},
           {t:'Not yet.'}]}),
@@ -48889,7 +48890,7 @@ ${b3In('greysword') ? `
     b3_c6_slinger:{name:'Pannion slinger', sig:'s', kind:'b3_c6_raider', hp:10, ac:11, atk:5, dmg:[1,6,1], rng:5, mv:4, init:2, sk:['pin'], verb:'slings a stone at'},
     b3_c6_raidlead:{name:'The man with the fire-pot', sig:'R', kind:'b3_c6_raider', hp:34, ac:14, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['parry','bleed'], verb:'swings a burning pot at'},
  
-    b3_c6_greymage:{name:'Seerdomin master', sig:'Σ', kind:'seerdomin', hp:46, ac:15, atk:6, dmg:[1,10,3], rng:3, mv:4, init:2, boss:true, sk:['daze','chill'], verb:'throws grey sorcery at'} },
+    b3_c6_greymage:{name:'Seerdomin master', sig:'\u03A3', kind:'seerdomin', hp:46, ac:15, atk:6, dmg:[1,10,3], rng:3, mv:4, init:2, boss:true, sk:['daze','chill'], verb:'throws grey sorcery at'} },
 
   gear:{
     b3_c6_vambrace:{name:'A Moranth chitin vambrace', slot:'trinket', who:null, ac:1, line:'A forearm guard of black chitin in overlapping plates, lighter than leather and harder than iron. A Moranth flier unbuckled it from its own arm and held it out without a word, the way the Moranth do everything. It was warm. It still is, a little.'},
@@ -49223,7 +49224,7 @@ Vell has the hook off his shoulder and the line paid out in loops over his arm. 
     ch:[{t:'"Take them. Quietly."', go:()=>startBattle('b3_c6_field', {})},
         {t:'Kettle\'s sharper, into the middle of them.', tag:'uses 1 sharper · loud', req:()=>b3In('kettle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; S.f.b3_c6_loud = 1; ally(-1, 0, 'A sharper on the lift field, heard two miles off'); }, go:()=>startBattle('b3_c6_field', {pre:true})},
         {t:'Round by the ditch, and take them from behind.', check:['guile', 14],
-          near:{t:()=>S.f.b3_c6_nearSmoke ? `Yes, but the ditch is a foot deep in cold water, and ${NAME(ROLL().who || 'sgt')} goes along it flat, with the munitions bag underneath. One of Kettle's smokers comes out of it a lump of wet clay. One smoker gone.` : `Yes, but the ditch is a foot deep in cold water, and ${NAME(ROLL().who || 'sgt')} comes up out of it shaking so hard the hand will not stay still: −1 on the next check.`,
+          near:{t:()=>S.f.b3_c6_nearSmoke ? `Yes, but the ditch is a foot deep in cold water, and ${NAME(ROLL().who || 'sgt')} goes along it flat, with the munitions bag underneath. One of Kettle's smokers comes out of it a lump of wet clay. One smoker gone.` : `Yes, but the ditch is a foot deep in cold water, and ${NAME(ROLL().who || 'sgt')} comes up out of it shaking so hard the hand will not stay still: \u22121 on the next check.`,
             fx:()=>{ S.f.b3_c6_nearSmoke = 0; if (S.inv.smoker > 0) { S.inv.smoker--; S.f.b3_c6_nearSmoke = 1; } else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
           edges:id=>[id === 'sohra' && ['the plains way: low, and downwind', 2], id === 'greysword' && ['she knows how Beklites walk a picket', 1], id === 'brisk' && ['heavy kit, and a shield', -1], id === 'ellis' && ['six years of not being where the sentry looked', 2], id === 'vell' && ['a Guild runner crosses a yard without a sound', 1]],
           go:'b3_c6_field_round', fail:'b3_c6_field_seen'}]}),
@@ -49322,7 +49323,7 @@ She looks at the field, where two hundred Malazans in full kit went up into the 
   b3_c6_key_quorl:()=>({sp:'Whiskeyjack', fx:()=>{ S.f.b3_c6_key = 'quorl'; S.f.b3_flew = 1; delete S.f.b3_river; if (!S.f.b3_c6_keyLoy) { S.f.b3_c6_keyLoy = 1; if (b3In('kettle')) loy('kettle', 1); if (b3In('brisk')) loy('brisk', 1); if (b3In('ohl')) loy('ohl', -1); } }, txt:
 `Whiskeyjack nods, as if he had expected it, and as if it costs him something to have expected it.
 
-"Good. Dujek will be glad of you. Tell him—" He stops. "Tell him I'm walking."
+"Good. Dujek will be glad of you. Tell him\u2014" He stops. "Tell him I'm walking."
 
 He gets up off the stone in two movements instead of one, and goes.
 ${b3In('kettle') ? `
@@ -49352,7 +49353,7 @@ ${b3In('kettle') ? `
 The next night the quorls come for the Seventh, and the Fourth stands at the edge of the field and watches its own company walk out to them and go up. Kettle counts the wingbeats out loud until she can't hear them any more, and then keeps counting. "There goes the Seventh," she says. "There goes everybody." She does not say *there go the quorls*. She doesn't have to.` : `
 The next night the quorls come for the Seventh, and the Fourth stands at the edge of the field and watches its own company walk out to them and go up.`}${b3In('brisk') && !c6BriskGone() ? `
 
-Brisk watches them go with her arms folded. "Tav went up last night," she says, to nobody in particular. "I could have asked to go with him. Wouldn't have been hard." A long breath. ${b3Leaves() ? `"We don't leave people. I'm not leaving anybody. I'm staying with mine." She turns away from the field. "Further than I thought it went, that. Goes in more than one direction."` : `"We don't—" She stops where she has stopped since Darujhistan. "I'm staying with mine." She turns away from the field.`}` : ''}${b3In('ohl') ? `
+Brisk watches them go with her arms folded. "Tav went up last night," she says, to nobody in particular. "I could have asked to go with him. Wouldn't have been hard." A long breath. ${b3Leaves() ? `"We don't leave people. I'm not leaving anybody. I'm staying with mine." She turns away from the field. "Further than I thought it went, that. Goes in more than one direction."` : `"We don't\u2014" She stops where she has stopped since Darujhistan. "I'm staying with mine." She turns away from the field.`}` : ''}${b3In('ohl') ? `
 
 Ohl watches Whiskeyjack walk back to his tent, and how he walks. He has stopped saying things about it out loud, in case Hood is listening.` : ''}${b3In('sohra') ? `
 
@@ -49452,7 +49453,7 @@ Near dawn the rider's hand comes up, flat, and the quorl drops. Ahead, on a ledg
 The Moranth looks back at you over its shoulder. It is asking.`,
     ch:[{t:'Kettle\'s sharper, off the harness, into their fire.', tag:'uses 1 sharper', req:()=>b3In('kettle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; }, go:()=>startBattle('b3_c6_landing', {pre:true})},
         {t:'Set us down beyond the crag. We go in on foot.', check:['guile', 14],
-          near:{t:()=>S.f.b3_c6_nearSharp ? `Yes, but a sharper works loose from a harness strap as the quorls lift away, and goes down the mountain into the snow, and does not go off, and is not coming back. One sharper gone.` : `Yes, but ${NAME(ROLL().who || 'sgt')} comes round the rock with frozen hands from the flight, and has to watch them to make them close: −1 on the next check.`,
+          near:{t:()=>S.f.b3_c6_nearSharp ? `Yes, but a sharper works loose from a harness strap as the quorls lift away, and goes down the mountain into the snow, and does not go off, and is not coming back. One sharper gone.` : `Yes, but ${NAME(ROLL().who || 'sgt')} comes round the rock with frozen hands from the flight, and has to watch them to make them close: \u22121 on the next check.`,
             fx:()=>{ S.f.b3_c6_nearSharp = 0; if (S.inv.sharper > 0) { S.inv.sharper--; S.f.b3_c6_nearSharp = 1; } else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
           edges:id=>[id === 'sohra' && ['she can come down on a herd without it lifting its head', 1], id === 'greysword' && ['Pannion pickets: she has watched them from a wall', 1], id === 'ohl' && ['his knees, on a mountain, in the dark', -1], id === 'ellis' && ['a Claw scout, coming in on a fire', 2], id === 'vell' && ['loose rock in the dark is only a bad roof', 1]],
           go:'b3_c6_q_foot', fail:'b3_c6_q_seen'},
@@ -49833,7 +49834,7 @@ You sit. Down on the slips, a wright is driving trenails into a strake with the 
 
 "Everything goes somewhere," says Gruntle. "That's what's wrong with it."${b3In('kettle') && S.f.b3_c3Sat ? `
 
-"The cooper," Kettle says. "From the square. With the stripes to the elbow. Is he—"
+"The cooper," Kettle says. "From the square. With the stripes to the elbow. Is he\u2014"
 
 "Here. Down there." Gruntle points with his chin at the bank. "He's been telling the wrights how to caulk. They hate him. He's right." Kettle is already on her feet.` : b3In('kettle') ? `
 
@@ -49866,7 +49867,7 @@ Tuft walks past him with an armful of rope, and stops dead, and the rope goes ev
 
 He looks up. Politely. Then he goes back to what he was doing.
 
-Tuft picks up the rope, every coil of it, without looking at him once, and goes, and when you find her later on the far side of the slips she is sitting with her back to a log and her arms round her knees. "Every time," she says. "Every single time, Sergeant. And I *can't*—" She stops. "Never mind. Never mind it."` : `
+Tuft picks up the rope, every coil of it, without looking at him once, and goes, and when you find her later on the far side of the slips she is sitting with her back to a log and her arms round her knees. "Every time," she says. "Every single time, Sergeant. And I *can't*\u2014" She stops. "Never mind. Never mind it."` : `
 
 When he sees you looking, he nods, pleasantly, and goes back to the oil.`}`,
     ch:[{t:'Leave him.', go:()=>startExplore()}]}),
@@ -49948,7 +49949,7 @@ Too still. The frogs have stopped.
 ${b3In('sohra') ? `"Somebody is lying in the reeds," Sohra says softly. "Many somebodies. The frogs say so."` : b3In('greysword') ? `"The reeds," Dannet says softly. "They have stopped moving with the wind."` : b3In('ellis') ? `"Twenty in the reeds," Ellis says softly. "Perhaps more. They're breathing together."` : `There are men lying in the reeds. A great many.`}`,
     ch:[{t:'Kettle\'s sharper, into the reeds where they\'re lying.', tag:'uses 1 sharper', req:()=>b3In('kettle') && S.inv.sharper > 0, fx:()=>{ S.inv.sharper--; }, go:()=>startBattle('b3_c6_raid', {pre:true})},
         {t:'Douse the torches on the slips, and wait for them in the dark.', check:['guile', 14],
-          near:{t:()=>b3In('ohl') && ROLL().who !== 'ohl' && S.loy && S.loy.ohl != null ? `Yes, but it is a long wait among the timber, and Ohl spends it whispering that men who come with fire-pots can be talked out of them, and that lying in the dark for them is murder with extra steps. He does not like how this is going to go.` : `Yes, but it is a long wait in the dark among the timber with the frogs gone quiet, and ${NAME(ROLL().who || 'sgt')} hears every reed move twice: −1 on the next check.`,
+          near:{t:()=>b3In('ohl') && ROLL().who !== 'ohl' && S.loy && S.loy.ohl != null ? `Yes, but it is a long wait among the timber, and Ohl spends it whispering that men who come with fire-pots can be talked out of them, and that lying in the dark for them is murder with extra steps. He does not like how this is going to go.` : `Yes, but it is a long wait in the dark among the timber with the frogs gone quiet, and ${NAME(ROLL().who || 'sgt')} hears every reed move twice: \u22121 on the next check.`,
             fx:()=>{ if (b3In('ohl') && ROLL().who !== 'ohl' && S.loy && S.loy.ohl != null) loy('ohl', -1); else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
           edges:id=>[id === 'sohra' && ['she hunts at night', 1], id === 'ohl' && ['he would rather talk them out of it', -1]],
           go:'b3_c6_m_raid_dark', fail:'b3_c6_m_raid_bad'},
@@ -50037,7 +50038,7 @@ Behind the herd, a man in a ragged Mott Irregular's coat, calling himself to any
 Ellis has counted the herders' horses before she has counted the herders, and apologises to you for it under her breath, as she always does. "Nine horses. Six riders," she says. "The other three are for whoever they're expecting."` : ''}`,
     ch:[{t:'Sohra: talk to him, herder to herder.', req:()=>b3In('sohra'), fx:()=>{ S.f.b3_c6_herds = 'sohra'; ally(1, -1, 'Sohra moves a Rhivi herd with three words'); loy('sohra', 1); }, go:'b3_c6_herds_sohra'},
         {t:'"Please. The rest of the column is on the river."', check:['wits', 13],
-          near:{t:()=>S.f.b3_c6_nearSalve ? `Yes, but the old man's please has a price: his horse has a gall on its withers the size of a palm, and he looks at it, and at your kit, until the Fourth's pot of salve goes on it. One salve gone.` : `Yes, but he lets the herd go only after he has looked his fill at the Fourth\'s empty hands, and the herders along the landing see him do it: −1 on the next check for ${NAME(ROLL().who || 'sgt')}, who felt every moment of it.`,
+          near:{t:()=>S.f.b3_c6_nearSalve ? `Yes, but the old man's please has a price: his horse has a gall on its withers the size of a palm, and he looks at it, and at your kit, until the Fourth's pot of salve goes on it. One salve gone.` : `Yes, but he lets the herd go only after he has looked his fill at the Fourth\'s empty hands, and the herders along the landing see him do it: \u22121 on the next check for ${NAME(ROLL().who || 'sgt')}, who felt every moment of it.`,
             fx:()=>{ S.f.b3_c6_nearSalve = 0; if (S.inv.salve > 0) { S.inv.salve--; S.f.b3_c6_nearSalve = 1; } else { S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; } }},
           edges:id=>[id === 'ohl' && ['an old man\'s patience with old men', 1], id === 'kettle' && ['she says what she thinks of herds', -1]],
           go:'b3_c6_herds_ok', fail:'b3_c6_herds_no'},
@@ -50799,7 +50800,7 @@ Object.assign(AB, {
   t_b3_c7_anvil:{name:'The Shield Anvil\'s Weight', trick:'b3_c7_anvil', spirit:true, desc:()=>TRICKS.b3_c7_anvil.fx,
     tiles:u=>party().filter(p => p !== u && !p.ally && p.hp > 0 && p.hp < p.maxhp && cheb(u, p) <= 1),
     run(u, x, y){ const t = unitAt(x, y); if (!t) return; const want = Math.min(6 + 2 * lvT(), t.maxhp - t.hp), cost = Math.min(Math.ceil(want / 2), Math.max(0, u.hp - 1));
-      healW(t, want); if (cost > 0) { u.hp -= cost; float(u, '−' + cost + ' carried', '#c8d4e0'); u.flash = performance.now(); }
+      healW(t, want); if (cost > 0) { u.hp -= cost; float(u, '\u2212' + cost + ' carried', '#c8d4e0'); u.flash = performance.now(); }
       AUDIO.play('heal'); sparks(t.x, t.y, 12, '#c8d4e0', .4); sparks(u.x, u.y, 8, '#9aa4ac', .3);
       blog(`${u.name} steps in and puts a hand flat on ${t.name}'s, the way the Grey Swords showed, and takes some of it. ${t.name} stands up straighter. ${u.name} does not, for a moment.`); }},
 });
@@ -51121,8 +51122,8 @@ Then another comes through the gap in the stakes, slower than the first, with a 
         waves:[{round:2, foes:[['b3_beklite',0,4],['b3_beklite',7,4]], text:'More of them, in among the wagons from the far side.'}]} } },
 
   foes:{
-    b3_c7_greyofficer:{name:'Seerdomin captain', sig:'Σ', kind:'seerdomin', hp:40, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['rally', 'parry'], verb:'brings the grey mace down on'},
-    b3_c7_greymage:{name:'Seerdomin sorcerer', sig:'σ', kind:'seerdomin', hp:18, ac:13, atk:5, dmg:[1,8,2], rng:5, mv:4, init:2, sk:['daze'], verb:'throws grey sorcery at'},
+    b3_c7_greyofficer:{name:'Seerdomin captain', sig:'\u03A3', kind:'seerdomin', hp:40, ac:16, atk:6, dmg:[1,10,3], rng:1, mv:4, init:2, boss:true, sk:['rally', 'parry'], verb:'brings the grey mace down on'},
+    b3_c7_greymage:{name:'Seerdomin sorcerer', sig:'\u03C3', kind:'seerdomin', hp:18, ac:13, atk:5, dmg:[1,8,2], rng:5, mv:4, init:2, sk:['daze'], verb:'throws grey sorcery at'},
     b3_c7_hurthunter:{name:'A wounded K\'ell Hunter', sig:'K', kind:'khell', hp:40, ac:15, atk:6, dmg:[2,8,2], rng:1, mv:5, init:2, boss:true, verb:'scythes a blade-arm through'},
     b3_c7_skirm:{name:'Pannion skirmisher', sig:'s', kind:'beklite', hp:11, ac:12, atk:4, dmg:[1,6,1], rng:4, mv:5, init:2, sk:['pin'], verb:'throws a javelin at'} },
 
@@ -51407,7 +51408,7 @@ It is not sorcery. The warren does not stir. Something passes anyway, from one h
 
 Below the forward trench the slope breaks into draws, three of them, black on black. She has been watching all three.`,
       ch:[{t:'"Which draw will they come up?"', check:['wits', 15], req:()=>!S.f.b3_c7_eSlopeTried, fx:()=>{ S.f.b3_c7_eSlopeTried = 1; },
-            near:{t:()=>`Yes, but to be sure, ${NAME(ROLL().who || 'sgt')} has to go out past the screen on ${ROLL().who === 'sgt' || !ROLL().who ? 'your' : b3c7P(ROLL().who).hers} belly and lie an hour on the cold rock with a Pannion picket close enough to hear breathing, and comes back stiff and jumping at shadows: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but to be sure, ${NAME(ROLL().who || 'sgt')} has to go out past the screen on ${ROLL().who === 'sgt' || !ROLL().who ? 'your' : b3c7P(ROLL().who).hers} belly and lie an hour on the cold rock with a Pannion picket close enough to hear breathing, and comes back stiff and jumping at shadows: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             edges:id=>[id === 'ellis' && ['six years reading ground for the Claw', 3], id === 'sohra' && ['she reads grass, and this is only grass gone to rock', 1], id === 'tuft' && ['she is listening for the grey, not looking at the slope', -1]],
             go:'b3_c7_ellis_slope_ok', fail:'b3_c7_ellis_slope_miss'},
           {t:'Sit down beside her, facing the dark.', req:()=>!S.f.b3_c7_eSat, go:'b3_c7_ellis_sit'},
@@ -51467,7 +51468,7 @@ Nothing comes. That is worse. ${b3In('vell') ? '"Bad roof," Vell says, picking s
 
 "Somebody came up this way in the night," she says. "Not many. Lying down a lot." She looks along the gullies running back toward the city: four of them that you can see, more that you can't. "I could tell you which one they'll use when they come back. Or I could tell you I could, and be wrong."`,
       ch:[{t:'"Tell me. And be right."', check:['wits', 15], fx:()=>{ S.f.b3_c7_eGrass = 1; },
-            near:{t:()=>`Yes, but walking the gullies to be sure takes the best of the morning, and ${NAME(ROLL().who || 'sgt')} comes back with grass-cuts to the knee and the sun in ${ROLL().who === 'sgt' || !ROLL().who ? 'your' : b3c7P(ROLL().who).hers} eyes: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but walking the gullies to be sure takes the best of the morning, and ${NAME(ROLL().who || 'sgt')} comes back with grass-cuts to the knee and the sun in ${ROLL().who === 'sgt' || !ROLL().who ? 'your' : b3c7P(ROLL().who).hers} eyes: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             edges:id=>[id === 'ellis' && ['six years reading ground for the Claw', 3], id === 'sohra' && ['it is Rhivi grass, and she grew up in it', 2], id === 'vell' && ['he keeps looking at the city\'s roofs instead', -1]],
             go:'b3_c7_ellis_grass_ok', fail:'b3_c7_ellis_grass_miss'},
           {t:'"Leave it. Whiskeyjack will give us a stretch."', go:()=>startExplore()}]},
@@ -51632,7 +51633,7 @@ Somewhere up there the Bridgeburners are. The street keeps its eyes on the sky.`
   b3_c7_news:()=>({sp:'Hurlochel · outrider', fx:()=>{ if (!S.f.b3_c7_news) { ally(0, 2, 'The word from the hill'); b3c7List(3); } S.f.b3_c7_news = 1; }, txt:
 `An outrider comes up the street on a lathered horse, through the rain, looking at every face: Hurlochel, the Host's outrider, come in from the hill outside the city. He is looking for the High Fist's people. He finds the Fourth.
 
-"Sergeant." His voice is far too steady. "The alliance's hill. Outside the city. The K'Chain Che'Malle came against Brood's army, hundreds of them, and Trake's Legion went into them, and while Brood was down the hill —" He stops. Starts again. "Kallor went for Korlat. Then for the child. Whiskeyjack stood in front of her."
+"Sergeant." His voice is far too steady. "The alliance's hill. Outside the city. The K'Chain Che'Malle came against Brood's army, hundreds of them, and Trake's Legion went into them, and while Brood was down the hill \u2014" He stops. Starts again. "Kallor went for Korlat. Then for the child. Whiskeyjack stood in front of her."
 
 Nobody says anything.
 
@@ -51682,7 +51683,7 @@ Object.assign(B3CH7.dlg, {
   b3_c7_r_start:()=>({sp:'The alliance\'s hill · morning', scene:'b3_c7_hill', fx:()=>{ S.f.b3_c7_started = 1; S.f.b3_domin = 1; S.f.b3_river = 1; }, txt:
 `The column came up the back of the hill at dawn and found Brood's army already on it: the Rhivi herds in the hollow behind, Barghast fires along the crest, the Tiste Andii standing apart the way they always stand, and the Grey Swords, and the striped ones, Trake's Legion, sitting in the grass sharpening things. Between the hill and the city there is a plain, and nothing on it yet.
 
-${b3In('brisk') ? `Brisk is looking east, toward the mountains, where the other half of the Host went on the quorls. Tav's company went with them. She has not said his name since the lift field. ${b3Leaves() ? `"We don't leave people," she said, the night after the quorls took his company, and then she` : `"We don't—" she said, the night after the quorls took his company, and didn't finish, and`} turned her back on the field and went down to the Maurik with the rest of you.
+${b3In('brisk') ? `Brisk is looking east, toward the mountains, where the other half of the Host went on the quorls. Tav's company went with them. She has not said his name since the lift field. ${b3Leaves() ? `"We don't leave people," she said, the night after the quorls took his company, and then she` : `"We don't\u2014" she said, the night after the quorls took his company, and didn't finish, and`} turned her back on the field and went down to the Maurik with the rest of you.
 
 ` : ''}${b3In('sohra') ? `Sohra went straight to the Rhivi in the hollow and came back an hour later with her face shut. "A rider came down from Capustan," she says. "The Mhybe. She is very old now. Older than anyone. The two Daru carry her from the bed to the window." She sits down. "Sing to me later, ${S.f.b3_herdMother ? 'herd-mother' : 'Sergeant'}. I need someone to sing to me."
 
@@ -51716,7 +51717,7 @@ ${b3In('brisk') ? `Brisk is looking east, toward the mountains, where the other 
 He turns back to the plain, on the good leg.`,
       ch:[{t:'"After Coral, sir."', fx:()=>{ S.f.b3_c7_wjWord = 'after'; }, go:()=>startExplore()},
           {t:'Push it. "Today, sir. Before whatever comes across that plain."', check:['guile', 17], fx:()=>{ S.f.b3_c7_wjPushed = 1; },
-            near:{t:()=>`Yes, but you pushed him in front of Brood and Korlat, and the look he gives ${NAME(ROLL().who || 'sgt')} for it is the one from Pale, the one that makes a sergeant feel like a recruit: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but you pushed him in front of Brood and Korlat, and the look he gives ${NAME(ROLL().who || 'sgt')} for it is the one from Pale, the one that makes a sergeant feel like a recruit: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             edges:id=>[id === 'ohl' && ['a healer of twenty-two years', 2], id === 'brisk' && ['she has never once asked him for anything', 1], S.f.b3_wjNoticed && ['he remembers Capustan', 1]],
             go:'b3_c7_wj_almost', fail:'b3_c7_wj_no'}]}),
   b3_c7_wj_almost:()=>({sp:'Whiskeyjack', txt:
@@ -52077,7 +52078,7 @@ ${S.f.b3_c7_maud ? `"And ${b3c7Maud()}'s gone," she says. "She went where she wa
 
 ${b3c7Sealed() ? `She takes the letter out of her gorget, still sealed, three years and a war old. She holds it a long time. Then she puts it back. "Not yet," she says. "He's not dead. That was the deal."` : `"Four coppers," she says. "He still won't pay." She almost smiles. "I asked him, on the shore. He said *after*. Everybody says after."`}
 
-${b3Leaves() ? `"We don't leave people," she says. "I said it on the river bank when the quorls went,` : `"We don't—" She stops, the way she always stops. "I started it on the river bank when the quorls went,`} and they went anyway, and I couldn't go with them." She looks at you. "Turned out you don't have to go with them. You have to be there when they come back." She looks at her hands. "Whiskeyjack didn't come back."`,
+${b3Leaves() ? `"We don't leave people," she says. "I said it on the river bank when the quorls went,` : `"We don't\u2014" She stops, the way she always stops. "I started it on the river bank when the quorls went,`} and they went anyway, and I couldn't go with them." She looks at you. "Turned out you don't have to go with them. You have to be there when they come back." She looks at her hands. "Whiskeyjack didn't come back."`,
       ch:[{t:'"No. He didn\'t."', fx:()=>{ b3c7Loy('brisk', 1); }, go:'b3_c7_s_fire'},
           {t:'Sit with her.', go:'b3_c7_s_fire'}]}),
   b3_c7_w_tuft:()=>({sp:'Tuft', fx:()=>{ S.f.b3_c7_wTuft = 1; }, txt:
@@ -53022,7 +53023,7 @@ Silverfox rides down into them, and they part for her pony like grass. Kruppe fo
 
 The child stops in the middle of them. A figure comes out of the ranks to meet her, and then another, and then a great many. Bonecasters, Kruppe thinks: their shamans, if dead things have shamans. They kneel.
 
-He leans toward her. "Kruppe might advise, perhaps, a little gentleness…"
+He leans toward her. "Kruppe might advise, perhaps, a little gentleness\u2026"
 
 "No advice," says Silverfox. She is not looking at him. She is looking at them. "This is my Gathering, Kruppe. Leave me to it."
 
@@ -53506,7 +53507,7 @@ function playHandTalk(opt = {}){
     mgPanel(`<div class="cpbar"><span>Run ${g.round + 1} of ${HAND_ROUNDS.length}</span><span>${RD.n} signs</span><span>For: <b>${RD.word}</b></span></div>
       ${g.talk}
       <div class="row mgbtns">${g.over ? `<button class="btn primary" id="htDone" data-bot="1">Back to the wagons</button>` : g.phase === 'intro' ? `<button class="btn primary" id="htGo" data-bot="1">Watch the hands</button>` : g.phase === 'won' ? `<button class="btn primary" id="htNext" data-bot="1">The next run</button><button class="btn" id="htStop" data-bot="1">Enough. Keep what you have.</button>` : g.phase === 'answer' ? `<span class="fine">Give it back: tap the signs in the order shown${knows ? ' (you know the hands: one slip a run is forgiven)' : ''}.</span>` : `<span class="fine">Watch.</span>`}</div>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>6</kbd> the signs · <kbd>Space</kbd> go on · <kbd>Esc</kbd> step back</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>6</kbd> the signs · <kbd>Space</kbd> go on · <kbd>Esc</kbd> step back</p>`);
     if ($('#htGo')) $('#htGo').onclick = () => { AUDIO.play('click'); show(); };
     if ($('#htNext')) $('#htNext').onclick = () => { AUDIO.play('click'); g.round++; show(); };
     if ($('#htStop')) $('#htStop').onclick = () => { AUDIO.play('click'); finish(true); };
@@ -53661,7 +53662,7 @@ function playCrossing(opt = {}){
       ${g.talk}
       <div class="row mgbtns">${g.over ? `<button class="btn primary" id="crDone" data-bot="1">${opt.mode === 'barge' ? 'Up the bank' : 'Down off the quorl'}</button>` : `<button class="btn" id="crWait" data-bot="1">Hold (wait a count)</button>`}</div>
       <p class="fine">Tap a square next to you to move (diagonals too). Every move is a count. End a count in ${M.hazards} and you are caught and set back. The faint squares are where ${M.hazards} will be on the next count.</p>
-      <p class="hint keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move · <kbd>Space</kbd> hold · <kbd>Esc</kbd> ${M.leave.toLowerCase()}</p>`),
+      <p class="hint keys"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> move · <kbd>Space</kbd> hold · <kbd>Esc</kbd> ${M.leave.toLowerCase()}</p>`),
     bind = () => { if ($('#crWait')) $('#crWait').onclick = () => step(0, 0); if ($('#crDone')) $('#crDone').onclick = () => { AUDIO.play('click'); mgClose({done:true, caught:g.caught, counts:g.t, clean:!g.caught && g.t <= 14}); }; },
     redraw = () => { draw(); bind(); };
   const step = (dx, dy) => { if (g.over) return; const nx = g.pos.x + dx, ny = g.pos.y + dy; if ((dx || dy) && !can(nx, ny)) return;
@@ -53902,11 +53903,11 @@ Object.assign(TPL, {
 Object.assign(VERB, {tallow:'slings a stone at', hessa:'drives the temple spear at', tebbet:'looses an arrow at', darrut:'cuts at', orvas:'drives the short lance at'});
 Object.assign(STATUP, {tallow:['guile', 'might'], hessa:['might', 'wits'], tebbet:['guile', 'wits'], darrut:['might', 'wits'], orvas:['guile', 'might']});
 Object.assign(PICKS[3], {
-  tallow:[['nerve', 'Grandmother\'s Luck', 'Tallow takes the Nerve pick early: +1 initiative and +1 to every skill check he rolls. The old woman said he was lucky. He is starting to believe her.'], ['ghost', 'Keep Moving', 'Enemies take −2 to hit Tallow. The skirmish drill taught him one thing well: never be where the spear is.']],
+  tallow:[['nerve', 'Grandmother\'s Luck', 'Tallow takes the Nerve pick early: +1 initiative and +1 to every skill check he rolls. The old woman said he was lucky. He is starting to believe her.'], ['ghost', 'Keep Moving', 'Enemies take \u22122 to hit Tallow. The skirmish drill taught him one thing well: never be where the spear is.']],
   hessa:[['shieldwall', 'The Temple Door', 'Squadmates standing next to Hessa get +2 armour. Six years in a doorway taught her how wide a door is.'], ['holdline', 'The Worm Waits', 'Hessa\'s free swings are unlimited and hit +2. Anything that walks away from her pays for it.']],
-  tebbet:[['quickshot', 'The Hill Pair', 'Once a fight: two arrows at one target within reach (three from level 6). The Dal Honese way: the second before the first has landed.'], ['ghost', 'Far Off', 'Enemies take −2 to hit Tebbet. He is always somewhere further away than you thought.']],
+  tebbet:[['quickshot', 'The Hill Pair', 'Once a fight: two arrows at one target within reach (three from level 6). The Dal Honese way: the second before the first has landed.'], ['ghost', 'Far Off', 'Enemies take \u22122 to hit Tebbet. He is always somewhere further away than you thought.']],
   darrut:[['discipline', 'Guard Drill', 'Every squadmate wears +1 armour. Twelve years of telling people on a wall where to stand.'], ['holdline', 'The Gate', 'Darrut\'s free swings are unlimited and hit +2. He has held a gate. He knows what goes through.']],
-  orvas:[['ghost', 'Low on the Horse', 'Enemies take −2 to hit Orvas. He is never quite where the horse is.'], ['sappers_eye', 'The Flank', 'The squad rolls +2 initiative, and Orvas\'s free swings hit +2. The Khundryl see the gap before it opens.']],
+  orvas:[['ghost', 'Low on the Horse', 'Enemies take \u22122 to hit Orvas. He is never quite where the horse is.'], ['sappers_eye', 'The Flank', 'The squad rolls +2 initiative, and Orvas\'s free swings hit +2. The Khundryl see the gap before it opens.']],
 });
  
 Object.assign(PATRONS, {
@@ -53926,7 +53927,7 @@ Object.assign(PATRONS, {
 const NERVE_MAX = 10, B4_NERVE0 = 5;
 function b4Nerve(d = 0, why = ''){ if (!S) return 0; S.nerve ??= B4_NERVE0;
   const n0 = S.nerve; S.nerve = clamp(n0 + d, 0, NERVE_MAX); const dn = S.nerve - n0;
-  if (dn) { const s = `${why ? why + ': ' : ''}Nerve ${dn > 0 ? '+' : '−'}${Math.abs(dn)}.`; note(s.charAt(0).toUpperCase() + s.slice(1), dn < 0 ? 'bad' : 'good'); tally(dn > 0 ? 'nerveUp' : 'nerveDown', Math.abs(dn)); }
+  if (dn) { const s = `${why ? why + ': ' : ''}Nerve ${dn > 0 ? '+' : '\u2212'}${Math.abs(dn)}.`; note(s.charAt(0).toUpperCase() + s.slice(1), dn < 0 ? 'bad' : 'good'); tally(dn > 0 ? 'nerveUp' : 'nerveDown', Math.abs(dn)); }
   updChain(); return dn; }
 const b4NerveNow = () => (S && S.nerve != null ? S.nerve : B4_NERVE0);
  
@@ -53942,7 +53943,7 @@ function nerveHTML(road){
   const n = b4NerveNow(), d = b4On() ? (S.dust != null ? S.dust : B4DUST[S.chapter] || 0) : 0, m = b4Mood();
   return `<div class="chainbox allybox" role="group" aria-label="Nerve and Dust">${road ? `<div class="road">${esc(road)}</div>` : ''}
     <div class="crow"><span>Nerve</span><b>${n} of ${NERVE_MAX}${m === 'steady' ? ' · the company stands with you' : m === 'shaky' ? ' · the company may break' : ''}</b></div><div class="bar"><i style="width:${Math.round(n / NERVE_MAX * 100)}%"></i></div>
-    <div class="crow"><span>Dust</span><b>${d ? `${d} of 3 · shots −${d}, sorcery sputters ${5 * d}%` : 'none yet'}</b></div><div class="bar col"><i style="width:${Math.round(d / 3 * 100)}%"></i></div></div>`; }
+    <div class="crow"><span>Dust</span><b>${d ? `${d} of 3 · shots \u2212${d}, sorcery sputters ${5 * d}%` : 'none yet'}</b></div><div class="bar col"><i style="width:${Math.round(d / 3 * 100)}%"></i></div></div>`; }
  
 { const _updChain = updChain;
   updChain = function(){ const el = typeof document !== 'undefined' && document.getElementById('chainp');
@@ -54010,7 +54011,7 @@ const b4BreakPct = () => Math.max(0, 4 - b4NerveNow()) * 25;
   startBattle = function(id, opt = {}){ const r = _startBattle(id, opt); if (!b4On() || !B || !B.def) return r;
     const d = B.def, dust = b4DustNow();
     if (d.dogIn) blog(b4In('sathi') ? `Hackle is at Sathi's knee, hackles up.` : `Hackle is at the sergeant's knee. He has been since the whistle.`);
-    if (dust) blog(`<em>Dust ${dust}. The Whirlwind's sand is in the air: every shot −${dust} range, and sorcery sputters ${5 * dust}% of the time. Spirit-craft is untouched.</em>`);
+    if (dust) blog(`<em>Dust ${dust}. The Whirlwind's sand is in the air: every shot \u2212${dust} range, and sorcery sputters ${5 * dust}% of the time. Spirit-craft is untouched.</em>`);
     if (d.b4Regs) { const n = b4NerveNow(); B.b4Brittle = n <= 3;
       blog(n >= 7 ? `<em>Nerve ${n}. The company is steady: ${d.b4Regs} of the 9th's regulars come up beside the squad without being asked.</em>` : n <= 3 ? `<em>Nerve ${n}. The regulars beside the squad keep looking back at the column. They may not stay.</em>` : `<em>Nerve ${n}. A regular of the 9th fights beside the squad.</em>`); }
     return r; }; }
@@ -55000,10 +55001,10 @@ Object.assign(AB, {
     run(u, x, y){ const t = unitAt(x, y); if (!t) return; B.used.b4_twins = 1; t.twinsUntil = B.round + 1; AUDIO.play('coin'); float(t, 'the Twins', '#e8c073'); sparks(t.x, t.y, 12, '#e8c073', .4);
       blog(`${u.name} touches the card in the oilcloth inside his shirt and says, "${t === u ? 'Me, this once' : t.name}," to nobody in particular, and is heard by somebody in particular.`); }},
  
-  b4_rot:{name:'Autumn\'s Touch', prayer:true, sorcery:true, desc:()=>`A prayer to D'rek on an enemy within 2: no roll, the Worm takes it. 1d4+${lvDmg()} rot, and its armour rots −3 through its next two rounds. Recharges after ${2 - lvAt(6)} round${lvAt(6) ? '' : 's'}. A god's answer, not a warren: the Dust never touches it. Otataral does.`,
+  b4_rot:{name:'Autumn\'s Touch', prayer:true, sorcery:true, desc:()=>`A prayer to D'rek on an enemy within 2: no roll, the Worm takes it. 1d4+${lvDmg()} rot, and its armour rots \u22123 through its next two rounds. Recharges after ${2 - lvAt(6)} round${lvAt(6) ? '' : 's'}. A god's answer, not a warren: the Dust never touches it. Otataral does.`,
     ok:u=>!(u.cdRot >= B.round), tiles:u=>foes().filter(f => cheb(u, f) <= 2 && sees(u, f)),
     run(u, x, y){ const t = unitAt(x, y); if (!t) return; u.cdRot = B.round + 2 - lvAt(6); u.fired = true; t.rotUntil = B.round + 2; t.rotPen = 3;
-      AUDIO.play('rumble'); sparks(t.x, t.y, 14, '#8a7a3a', .45); float(t, 'rots −3', '#b0a060'); u.facing = t.x >= u.x ? 1 : -1;
+      AUDIO.play('rumble'); sparks(t.x, t.y, 14, '#8a7a3a', .45); float(t, 'rots \u22123', '#b0a060'); u.facing = t.x >= u.x ? 1 : -1;
       blog(`${u.name} says one word in the temple tongue, low, and ${t.name}'s ${t.ac >= 15 ? 'armour' : 'hide and harness'} goes soft and brown at the edges, the way leaves go in autumn.`);
       const n = roll(1, 4, lvDmg()); later(() => { if (B && t.hp > 0) { hurt(t, n); updBattleUI(); } }, pace(200)); }},
   b4_wormgift:{name:'The Worm Gives Back', prayer:true, sorcery:true, desc:()=>`A prayer to D'rek: Hessa or a squadmate next to her heals 1d6+${2 + lvB()} and stops bleeding. Twice a fight. Grows with the squad's level. A god's answer, not a warren: the Dust never touches it. Otataral does.`,
@@ -55510,7 +55511,7 @@ ${b41Say({tangle:`Tangle, beside you, counts the satchel by touch through the le
 
 A third of a legion goes down. From the 9th's line it looks like wind in a field: a whole stretch of the 8th lying flat, and then, slowly, getting up, and the dust drifting off them toward the walls. When the dust has gone the 8th is standing in a straight line. It is the first straight line anyone has seen all morning.
 
-${b41Say({tangle:`"Moranth," Tangle says. His voice is very calm. "Under the cobbles. That was laid, Sergeant, by a sapper who knew exactly how much." He is quiet a moment. "I'd like to meet him. I'd like a wall between us while I do."`, darrut:`"In the Guard," Darrut says, "we'd have hanged him." He watches the 8th dress its ranks. "And then given him a medal. At the same time, probably. It was that sort of Guard."`, _:`The squad does not say *Moranth* out loud. Every one of them thinks it.`})}${b4In('tallow') ? `\n\nTallow has gone down on one knee without meaning to, and is getting up again, red to the ears. "I wasn't—" he says. "It was the noise."` : ''}${b4In('hessa') ? ` Hessa has not moved at all. "That was a sapper," she says, "not a god. Gods are slower."` : ''}${b4In('rasp') ? `\n\nRasp lets out a long breath through her teeth, hoarse, nearly happy. "Cusser," she says. "Under a cobble, tamped, set to break under a wheel and not a boot. Whoever laid that passed the school." She looks at the dust going up. "Passed it better than me."` : ''}${b4In('mirrel') ? `\n\nMirrel is counting the 8th as it gets up, under her breath, by habit. "Up. Up. Up. Not that one. Up. Up."` : ''}${b4In('yorin') ? `\n\nYorin looked at the sky first, the way he does at any loud noise. "Not me," he says to the squad. "I'm only saying. That wasn't me."` : ''}`,
+${b41Say({tangle:`"Moranth," Tangle says. His voice is very calm. "Under the cobbles. That was laid, Sergeant, by a sapper who knew exactly how much." He is quiet a moment. "I'd like to meet him. I'd like a wall between us while I do."`, darrut:`"In the Guard," Darrut says, "we'd have hanged him." He watches the 8th dress its ranks. "And then given him a medal. At the same time, probably. It was that sort of Guard."`, _:`The squad does not say *Moranth* out loud. Every one of them thinks it.`})}${b4In('tallow') ? `\n\nTallow has gone down on one knee without meaning to, and is getting up again, red to the ears. "I wasn't\u2014" he says. "It was the noise."` : ''}${b4In('hessa') ? ` Hessa has not moved at all. "That was a sapper," she says, "not a god. Gods are slower."` : ''}${b4In('rasp') ? `\n\nRasp lets out a long breath through her teeth, hoarse, nearly happy. "Cusser," she says. "Under a cobble, tamped, set to break under a wheel and not a boot. Whoever laid that passed the school." She looks at the dust going up. "Passed it better than me."` : ''}${b4In('mirrel') ? `\n\nMirrel is counting the 8th as it gets up, under her breath, by habit. "Up. Up. Up. Not that one. Up. Up."` : ''}${b4In('yorin') ? `\n\nYorin looked at the sky first, the way he does at any loud noise. "Not me," he says to the squad. "I'm only saying. That wasn't me."` : ''}`,
       ch:[{t:'Keep watching.', go:'b4_c1_grub'}]}),
     b4_c1_grub:()=>({sp:'The marshaling ground', scene:'b4_c1_review', fx:()=>{ S.f.b4_c1_grub = 1; b4Nerve(-1, 'An omen at the review'); }, txt:
 `The review goes on. Officers ride up and down. The Fists go to the Adjunct and come back. And then, while the 9th is still craning to see what the 8th will do next, there is a child on the ground.
@@ -55519,7 +55520,7 @@ He is very small, from here: a fair-haired boy walking out alone across the open
 
 The word comes down the 9th's line faster than a runner could carry it. *A bone. A thighbone. Some child's brought her a dead man's leg.* Then, behind it, quieter: *an omen*. A captain of the 8th goes out and picks the boy up${b41Guard() ? `; you know the walk, from Aren's wall: Keneb` : ''}, and the Adjunct says something to him that nobody in the 9th is near enough to hear.
 
-${b41Say({marrow:`"A child with a bone," Marrow says. "That's Hood's humour. Never been subtle."`, haddat:`Haddat makes the sign against the evil eye, the Hissari way, low and quick against her thigh, and then looks annoyed with herself for doing it.`, _:`Behind the squad a recruit says *omen* again, louder.`})}${b4In('tallow') ? `\n\n"My grandmother would have said—" Tallow begins, and stops, and does not say what she would have said.` : ''}${b4In('mirrel') ? `\n\n"A thighbone," Mirrel says, squinting. "A man's, by the length. Long dead." She is guessing from a quarter of a mile. She is probably right.` : ''}${b4In('yorin') ? `\n\nYorin has the copper wind-vane out of his shirt and is holding it up, as if it could tell him something about boys.` : ''}
+${b41Say({marrow:`"A child with a bone," Marrow says. "That's Hood's humour. Never been subtle."`, haddat:`Haddat makes the sign against the evil eye, the Hissari way, low and quick against her thigh, and then looks annoyed with herself for doing it.`, _:`Behind the squad a recruit says *omen* again, louder.`})}${b4In('tallow') ? `\n\n"My grandmother would have said\u2014" Tallow begins, and stops, and does not say what she would have said.` : ''}${b4In('mirrel') ? `\n\n"A thighbone," Mirrel says, squinting. "A man's, by the length. Long dead." She is guessing from a quarter of a mile. She is probably right.` : ''}${b4In('yorin') ? `\n\nYorin has the copper wind-vane out of his shirt and is holding it up, as if it could tell him something about boys.` : ''}
 
 "Eyes front," says the company's sergeant, walking behind the line. "Eyes front. It's a boy. I've seen two wars and a great many boys."`,
       ch:[{t:'Eyes front.', go:'b4_c1_fallout'}]}),
@@ -57876,7 +57877,7 @@ const b43RopeOk = () => b4On() && (S.kit || []).includes('b4_c3_ferryrope') && !
 Object.assign(TRICKS, {
   b4_c3_tears:{name:'The Black Tears', ch:3, use:'fight', ab:'t_b4_c3_tears', spirit:true, where:'the Khundryl feast on the road to the Vathar, at an old woman\'s fire',
     lore:'The Burned Tears grieve out loud, all of them at once, and then they laugh, at the same fire. The cry is the first half. An old woman at the feast taught it to the Third because, she said, the Chain had not had anybody to do it for them, and that was a debt too.',
-    get fx(){ return `Once a fight: the bearer gives the Burned Tears' mourning-cry. Every enemy within 2 of the bearer is −2 to hit for the rest of the round, and the next squadmate to strike one of them hits +2. Spirit-craft: it never sputters in the dust.`; }},
+    get fx(){ return `Once a fight: the bearer gives the Burned Tears' mourning-cry. Every enemy within 2 of the bearer is \u22122 to hit for the rest of the round, and the next squadmate to strike one of them hits +2. Spirit-craft: it never sputters in the dust.`; }},
 });
 const b43TearsMark = t => !!(B && B.b4tears && t && t.side === 'e' && B.b4tears.marked.includes(t));
 Object.assign(AB, {
@@ -58229,7 +58230,7 @@ ${b43Say({rasp:`Rasp counts them, and touches each mark with the file from her b
 `A heap of grey stones on the rise above the halt, old, with a bleached horse skull on top and a rag tied to a stick in it. From up here the ridge to the east is nearer: a long line of dust, and under it, when it thins, horsemen sitting their horses in a line that goes on further than the eye wants it to.`,
       ch:[{t:'Get a proper look at them. (read the riders from the rise)', check:['wits', 15], req:()=>!S.f.b4_c3_counted,
             edges:id=>[id === 'tebbet' && ['the far view is his', 2], id === 'sathi' && ['she reads horses the way other people read faces', 1], id === 'orvas' && ['he knows whose horses those are', 2], id === 'haddat' && ['she has seen Khundryl come off a ridge', 1], id === 'yorin' && ['he reads the wind in the dust, and the dust is coming off horses', 1], id === 'tallow' && ['he keeps looking at the nearest ones', -1]],
-            near:{t:()=>`Yes, but the sun comes off a lance-head straight into ${NAME(ROLL().who || 'sgt')}'s eyes and stays there for an hour. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the sun comes off a lance-head straight into ${NAME(ROLL().who || 'sgt')}'s eyes and stays there for an hour. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c3_cairn_ok', fail:'b4_c3_cairn_no'},
           {t:'Walk on.', go:()=>startExplore()}]}),
     b4_c3_cairn_ok:()=>({sp:'A cairn on the rise', fx:()=>{ S.f.b4_c3_counted = 1; }, txt:
@@ -58327,7 +58328,7 @@ ${b43Say({marrow:`Marrow looks over the squad's hands and feet and the backs of 
       if (b4In('tebbet')) ln.push(late ? `Tebbet is restringing his bow. "The river's down there," he says. "I can hear it from here." He listens. "I'd rather not."` : `Tebbet is watching a Khundryl woman string a horn bow with her knee. "That's a good bow," he says, with longing. "That's a better bow than mine." He thinks about it. "Don't tell her."`);
       if (b4In('darrut')) ln.push(late ? `Darrut has his boots off and his feet to the coals. "Aren had a story about the Vathar," he says. "After the Chain. That the river ran slow for a month." He shrugs. "Aren had a lot of stories."` : `Darrut has been taught to ride a Khundryl pony by four children and has fallen off it six times. He is sitting by the fire with a split lip and the best mood anybody has seen him in since Aren.`);
       if (b4In('mirrel')) ln.push(late ? `Mirrel is rolling clean linen by the coals, three turns and a tuck, and not lending any of it. "Tomorrow there's nothing in that river I can mend," she says. "So tonight I'm getting ready for the day after." She rolls another.` : `Mirrel has stitched two Khundryl and a recruit of the 10th since the drink came out, and been paid in drink for all three. "It's a feast," she says, threading the needle again. "Feasts are the busiest night a hospice has. Everybody falls over something."`);
-      if (b4In('yorin')) ln.push(late ? `Yorin is lying on his back with the copper vane on his chest, watching it. "There's a wind off the river," he says. "Cold. It smells of —" He stops. "I'm not going to say what it smells of. Shadowthrone keep me, I'm not."` : `Yorin is sitting with three Khundryl youths who want him to make the fire jump. He makes it jump. They want it again. "It's not a trick," he tells them, which is a lie, and does it again.`);
+      if (b4In('yorin')) ln.push(late ? `Yorin is lying on his back with the copper vane on his chest, watching it. "There's a wind off the river," he says. "Cold. It smells of \u2014" He stops. "I'm not going to say what it smells of. Shadowthrone keep me, I'm not."` : `Yorin is sitting with three Khundryl youths who want him to make the fire jump. He makes it jump. They want it again. "It's not a trick," he tells them, which is a lie, and does it again.`);
       if (b4In('rasp')) ln.push(late ? `Rasp has the satchel open on her knee, touching each clay ball in turn without counting. "The 8th's lot are going to blow the whole ford," she says. "Crackers and cussers, end to end." She shuts the satchel, gently. "I'd give a year's pay to watch from close. I'll watch from far. That's how you get to be old in this trade."` : `Rasp has been offered a horse for the satchel, and then two horses, and then a saddle with silver on it. "I said I'd think about it," she says, hoarse. "I won't. But you have to let them feel heard."`);
       if (b4In('orvas')) ln.push(late ? `Orvas sits back from the fire, cleaning the black-tailed lance. "We met the Chain after the river," he says. "At Sanimon. We never saw this one." He looks east. "Tomorrow I will."` : `Orvas is lying on his back by the fire with a jar on his chest, looking at the stars. "I am going to cry now," he says, and does, loudly, for a while, and then laughs at something nobody else heard. "Better," he says.`);
       if (b4In('redblade')) ln.push(late ? `Ramin is sitting very straight with his helm on his knee. "Fist Baralta told the Adjunct the river tribes would take it badly," he says, "blowing the ford. Their offerings are on the poles. I heard him." He shrugs. "Gall says he has sent word to them."` : `Ramin is sitting very straight with a horn of water. "A Khundryl asked me if the Red Blades have any horses," he says. "I said yes. He asked if we would like to see some real ones." He considers it. "I will not forgive him."`);
@@ -58361,7 +58362,7 @@ She looks at the squad's faces, and at ${S.f.b4_bone === 'chain' ? 'what is tied
 "The Chain," she says, in a Malazan learned from traders. "You walked it. All the way." She nods slowly, to herself. "We rode beside you a while. Then we rode away. Gall says we came to grieve the loss of ourselves." She puts the horn down. "But nobody grieved for you. Not properly. Not the Khundryl way. The Malazans buried you with a trumpet and a list." She looks at the squad. "Sit. I will teach you. It is a debt."${b43R({orvas:`\n\nShe looks at Orvas, and says something sharp in Khundryl, and he goes red under the black and sits down at once.`, redblade:`\n\nShe looks at Ramin's red scale and laughs, not unkindly. "Even you," she says. "Sit."`, warlock:`\n\nShe looks at Keth, and the grandmother looks back out of his eyes, and the two old women nod to each other like two queens across a road.`})}${b43Sp({mirrel:`She takes Mirrel's hands, both of them, and turns them over in the firelight. "Healer," she says. "You have held too many. You will learn this fastest." Mirrel does not take her hands back.`})}`,
       ch:[{t:'Sit, and learn the cry. (the Black Tears)', check:['guile', 16], trick:'b4_c3_tears', req:()=>!S.f.b4_c3_tearsTried, fx:()=>{ S.f.b4_c3_tearsTried = 1; },
             edges:id=>[id === 'orvas' && ['he has grieved this way since he could talk', 3], id === 'sathi' && ['the Weasels keened for their dead too', 1], id === 'haddat' && ['she says the names every night', 1], id === 'warlock' && ['the grandmother keened for half a clan', 1], id === 'hessa' && ['she grieves nobody, and cannot start', -1], id === 'tebbet' && ['he would rather grieve on his own', -1], id === 'mirrel' && ['she has sat with a great many dying, and heard this cry in the hospice, without the words for it', 1], id === 'rasp' && ['a cusser took the top off her voice; what is left will not go that high', -1]],
-            near:{t:()=>`Yes, but the cry takes everything ${NAME(ROLL().who || 'sgt')} has kept down since the Chain and brings it up at once, in front of three Khundryl fires. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the cry takes everything ${NAME(ROLL().who || 'sgt')} has kept down since the Chain and brings it up at once, in front of three Khundryl fires. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c3_mourner_ok', fail:'b4_c3_mourner_no'},
           {t:'"Another night, mother."', go:()=>startExplore()}]}),
     b4_c3_mourner_ok:()=>({sp:'An old Khundryl woman', scene:'b4_feast', txt:
@@ -58532,11 +58533,11 @@ ${b43Say({tangle:`Tangle does not sit. He stands at the edge of the firelight an
 
 Then there are more of them at the fire, out of the dark from the 8th's lines with a jug: a sergeant with gold skin, a red-bearded Falari as big as a door, and a boy carrying the jug as if it were a standard. ${b4Was('b2_gesler') || b4Was('b2_gesler7') ? `Gesler stops when he sees the Third. "This ford," he says. "You lot. Again." He looks down at the water. "The Silanda was tied up about there." He does not say anything about the rest of that day, and neither does the Third.` : S.f.b4_c2_gesler ? `It is Gesler, from the water barrels on the first night, and Stormy, and a boy they call Truth. Gesler knows the Third by its face now, as everybody in the army seems to: the Chain lot.` : `"Gesler," says the gold one, to the Third. "Fifth squad, the 8th's marines, for the moment." He sits down without being asked. The Falari is Stormy. The boy is Truth.`}
 
-${b43Say({tallow:`Tallow, who has been dying to, asks it. "Sergeant. Is it true the Chain squads are going to be made marines? Everybody says—"
+${b43Say({tallow:`Tallow, who has been dying to, asks it. "Sergeant. Is it true the Chain squads are going to be made marines? Everybody says\u2014"
 
 "No," says Gesler.
 
-"But we walked the—"
+"But we walked the\u2014"
 
 "You walked the Chain," Gesler says. "Which makes you the Third of the 9th, and medium, and the ones who stand in a line and don't move, and stand in it again tomorrow. Marines get sent where it's stupid and run off with whatever's loose." He takes the jug off the boy. "Don't let anybody tell you you're marines. They'll want you to do what we do."
 
@@ -59484,7 +59485,7 @@ Going past the 9th's wagons they slow, and the young men in front look down at t
       ch:[{t:'Let them go.', go:'b4_c4_lancers_pass2'},
           {t:'Call after them. ("Catch them first.")', check:['guile', 13],
             edges:id=>[id === 'orvas' && ['a Khundryl knows what to shout at horse boys', 2], id === 'sathi' && ['she has shouted at riders all her life', 2], id === 'darrut' && ['the Guard shouted at the cavalry for a living', 1], id === 'tallow' && ['his voice cracks when he shouts', -1], id === 'rasp' && ['a voice a cusser went off too near; it carries', 1], id === 'yorin' && ['he is funnier frightened, and he is not frightened yet', -1]],
-            near:{t:()=>`Yes, but the jackal-tail lancer hears exactly who said it, and wheels his horse to look, and remembers the face. Rattled: −1 on the next check, for ${NAME(ROLL().who || 'sgt')}.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; S.f.b4_c4_called = 1; }},
+            near:{t:()=>`Yes, but the jackal-tail lancer hears exactly who said it, and wheels his horse to look, and remembers the face. Rattled: \u22121 on the next check, for ${NAME(ROLL().who || 'sgt')}.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; S.f.b4_c4_called = 1; }},
             go:'b4_c4_lancers_called', fail:'b4_c4_lancers_pass2'}]}),
     b4_c4_lancers_called:()=>({sp:'Seti lancers', fx:()=>{ S.f.b4_c4_called = 1; }, txt:
 `${by({orvas:`Orvas stands up in the dust and calls after them in the trade-speech of the Odhan, something short about horses and their riders' mothers. Two of the women archers laugh out loud. The jackal-tail lancer does not.`, sathi:`Sathi stands up and calls after them in a Malazan with a great deal of Wickan in it, about what Wickan children do with horses that young Seti do not. The women archers laugh. The jackal-tail lancer does not.`, rasp:`Rasp stands up in the dust and calls after them, hoarse as a file on a pot, something about lances and what the Seti might do with them when the riders are caught. It carries the whole length of the halt. The women archers laugh out loud. The jackal-tail lancer does not.`, _:`{who} calls after them: "Catch them first." The 9th along the wagons laughs, because it has been eating the Seti's dust all week. The women archers laugh too. The jackal-tail lancer does not.`})}
@@ -59584,7 +59585,7 @@ The ones round her are listening, very hard.`,
 In the ash at the foot of one wheel, something whole. ${S.f.b4_c4_lamp ? 'Where the unbroken lamp was, there is only its print in the ash now.' : 'Two clay lamps, the size of a fist each, tied to the ends of a plaited cord as long as an arm. One is cracked across and empty. The other is whole, wax still on its mouth, its wick burnt down to the seal and gone out. It came over the wagons with the rest and landed in the ash and did not break.'} And beside it, broken open by a wheel, another one: a dud, cracked, spilt, the cord still on it, showing how it was all put together.${b44Say({tangle:`\n\nTangle crouches over the broken one without touching it. "Oh," he says, softly. "Oh, look at that. That's clever. That's very clever." He sounds as if he has met somebody he would like to buy a drink and then kill.`, _:''})}${b4In('rasp') ? `\n\nRasp crouches over the broken one and sniffs it, close, without touching. "Local clay. Fired soft so it breaks," she says. "Not Moranth. Nothing like." She sits back on her heels. "Still. Smells like the end of an argument."` : ''}`,
       ch:[{t:'Take the dud to pieces, and see how they do it. (the Oil Bola)', check:['wits', 16], trick:'b4_c4_bola', req:()=>!S.f.b4_c4_bolaTried, fx:()=>{ S.f.b4_c4_bolaTried = 1; },
             edges:id=>[id === 'tangle' && ['a sapper\'s hands; he has taken worse apart', 3], id === 'rasp' && ['a sapper\'s hands; she has taken worse apart, and has the burns to show it', 3], id === 'yorin' && ['he would rather this was nowhere near lightning, including his', -1], id === 'sathi' && ['the Wickans throw bolas at horses', 1], id === 'orvas' && ['the Khundryl throw bolas at horses', 1], id === 'darrut' && ['he has seen fire-pots on the Aren wall', 1], id === 'haddat' && ['she wants nothing to do with it', -1], id === 'marrow' && ['she would rather mend what it does', -1]],
-            near:{t:()=>`Yes, but the oil in the dud gets into ${NAME(ROLL().who || 'sgt')}'s hands and stays there, and stinks, and stings, and nobody will sit next to them at the fire. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the oil in the dud gets into ${NAME(ROLL().who || 'sgt')}'s hands and stays there, and stinks, and stings, and nobody will sit next to them at the fire. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c4_ashes_ok', fail:'b4_c4_ashes_no'},
           {t:'Pick up the unbroken one. Carefully.', req:()=>!S.f.b4_c4_lamp, fx:()=>{ S.f.b4_c4_lamp = 1; gain('b4_c4_lampball'); }, go:'b4_c4_ashes_lamp'},
           {t:'Leave the ashes.', go:()=>startExplore()}]}),
@@ -59716,7 +59717,7 @@ She reaches behind her into a saddlebag and brings out a small clay pot, plugged
 ${b4In('tebbet') ? `Tebbet stops at the edge of the awning, with his own bow over his shoulder. She looks at it, and at him, and holds out her good hand for it. He gives it to her without a word. She weighs it, and draws it a little, one-handed, against her knee, and nods, and gives it back. Then she holds out her own.` : `She sees the squad looking at the bow, and holds it up. "Seti," she says. "Horn. My mother's." She looks at the bound hand. "The gorge took the fingers that draw." She says it the way you say a horse has gone lame: a fact, with a great deal under it.`}${b4In('mirrel') ? `\n\nMirrel crouches and looks at the bound hand without touching it. "Who dressed this?" The archer nods toward the grey-braided cutter. "Good," Mirrel says. "Leave it shut. Don't let anybody open it to look, not even me." She looks at the bow, and then at the archer's face, and offers her no kindness, because the archer would not want any.` : ''}`,
       ch:[{t:b4In('tebbet') ? 'Let Tebbet try her bow. (at the lamp on the far pole)' : 'Try her bow. (at the lamp on the far pole)', check:['wits', 14], req:()=>!S.f.b4_c4_shot,
             edges:id=>[id === 'tebbet' && ['the bow is his trade, and he wants this', 3], id === 'sathi' && ['she has shot from horseback since she could sit one', 2], id === 'orvas' && ['a Khundryl bow is not so different', 1], id === 'marrow' && ['she has never drawn a bow in her life', -2], id === 'rasp' && ['a crossbow is not a bow, but she knows a string', 1], id === 'mirrel' && ['she has never drawn a bow either, and her linen is in the way', -2], id === 'yorin' && ['he can read the air across the camp, which helps', 1]],
-            near:{t:()=>`Yes, but the horn bow bites back, the way a strange bow does, and takes the skin off ${NAME(ROLL().who || 'sgt')}'s bow-hand with the string. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the horn bow bites back, the way a strange bow does, and takes the skin off ${NAME(ROLL().who || 'sgt')}'s bow-hand with the string. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c4_archer_shot', fail:'b4_c4_archer_miss'},
           {t:'Leave her to it.', go:()=>startExplore()}]}),
     b4_c4_archer_shot:()=>({sp:'A Seti archer', scene:'b4_seti_fire', fx:()=>{ S.f.b4_c4_shot = 'hit'; if (!S.f.b4_c4_setibow) { S.f.b4_c4_setibow = 1; gain('b4_c4_setibow'); } b44L('tebbet', 1); }, txt:
@@ -60721,7 +60722,7 @@ A pair of the 8th's regulars are in it, talking low, queue talk. "...dolls," one
 Far out on the grey sand, there is a shape. One man, walking north, toward the Wall, not fast, not slow.`,
       ch:[{t:'Get a proper look at him. (in the dark, at a half-mile)', check:['wits', 15], req:()=>!S.f.b4_c5_lone && !S.f.b4_c5_loneNo,
             edges:id=>[id === 'tebbet' && ['the far view is his, even at night', 2], id === 'sathi' && ['she has watched riders in the dark all her life', 1], id === 'orvas' && ['he has kept night watch for a herd', 1], id === 'darrut' && ['he stood the Aren walls at night', 1], id === 'yorin' && ['he can tell when the gusts will come off the Wall', 1], id === 'tallow' && ['he keeps looking at the Wall instead', -1]],
-            near:{t:()=>`Yes, but a gust comes off the Wall full of grit and ${NAME(ROLL().who || 'sgt')} takes it full in the eyes and sees the rest of the night through tears. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but a gust comes off the Wall full of grit and ${NAME(ROLL().who || 'sgt')} takes it full in the eyes and sees the rest of the night through tears. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c5_lookout_ok', fail:'b4_c5_lookout_no'},
           {t:'Leave the sentry to it.', go:()=>startExplore()}]}),
     b4_c5_lookout_ok:()=>({sp:'The lookout cairn', fx:()=>{ S.f.b4_c5_lone = 1; }, txt:
@@ -60870,7 +60871,7 @@ ${b45Say({tallow:`Tallow goes down on his knees in them and picks one up, the bi
 `At the road's edge there is a marker stone, waist high, older than the road by the look of it, worn round as a loaf by a wind that was a sea once. Its face is covered in marks: deep old ones nobody can read, and over them newer ones, cut and recut, simple, a hand's width apart. A circle with a line through it. Three dots. A wavy line, and an arrow.${b4In('haddat') ? `\n\nHaddat stops dead in front of it. Then she puts out her hand and traces the wavy line with one finger, and the arrow after it. "Water-sellers' marks," she says, very quietly. "Hissar's. I watched them cut, when I was small. Not these ones. Ones like them." She traces the circle. "This one is *the road is firm*. This is *a day's walk*. This is *water*."` : `\n\nThe newer marks have been cut by somebody who came this way often, and wanted to come back.`}${b45Say({rasp:`\n\nRasp runs her thumb along the old cuts. "Chisel," she says. "A good one. Whoever cut these meant them to outlast the road."`, _:''})}`,
       ch:[{t:'Learn to read the marks, and the ground they read. (the Sea-Bed Road)', check:['wits', 16], trick:'b4_c5_seabed', req:()=>!S.f.b4_c5_roadTried, fx:()=>{ S.f.b4_c5_roadTried = 1; },
             edges:id=>[id === 'haddat' && ['her mother cut marks like these', 3], id === 'orvas' && ['the Khundryl read the ground of the Odhan', 1], id === 'tebbet' && ['the far view, and the hills', 1], id === 'darrut' && ['the Guard kept old maps of the desert', 1], id === 'rasp' && ['sappers read ground for a living', 1], id === 'yorin' && ['he can find the sun through the haze, and north with it', 1], id === 'tallow' && ['he has never read anything but cards', -1], id === 'hessa' && ['a temple door has no use for roads', -1]],
-            near:{t:()=>`Yes, but it takes the whole halt, bent over the stone in the sun with the dust in the eyes, and ${NAME(ROLL().who || 'sgt')} comes back to the column with a head like a drum. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but it takes the whole halt, bent over the stone in the sun with the dust in the eyes, and ${NAME(ROLL().who || 'sgt')} comes back to the column with a head like a drum. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c5_marker_ok', fail:'b4_c5_marker_no'},
           {t:'Walk on.', go:()=>startExplore()}]}),
     b4_c5_marker_ok:()=>({sp:'A marker stone on the old road', scene:'b4_c5_seabed', txt:
@@ -61925,7 +61926,7 @@ At the top of the ramps there are trenches, earth thrown up in a long bank with 
 ${b4Was('b2_ilhar') === 'lost' && b4In('haddat') ? `Haddat comes up to the rock beside you, and stands there a long breath, looking at the trenches, at the men behind the bank, one after another, as far as an eye can pick them out at this distance, which is not far. Then she makes herself stop. "The green cloths that went over to Dom," she says. "At the end. Some of them would be there." She does not say a name. She has not said it since the river.` : b4Was('b2_ilhar') === 'parted' && b4In('haddat') ? `Haddat comes up to the rock beside you and looks at the trenches a long breath. "Ilhar went back to Dom," she says. "With our mother's skins. If Dom is here, his water-carts are here." She does not look away from the fires, and she does not say anything else.` : b46Say({haddat:`Haddat comes up to the rock beside you and looks. "Hissar is that way," she says, south, behind her, without turning. "And this is where it went." She means the rebellion, or the ash, or both.`, _:`The dust comes and goes across the basin. When it comes, the trenches are not there. When it goes, they are closer.`})}${b4In('yorin') ? `\n\nYorin comes up beside the rock and does not look at the trenches at all. He looks above them, where the dust goes up over the oasis in a slow wall and turns. "That's not wind," he says, quietly. "Wind goes somewhere."` : ''}`,
       ch:[{t:'Count the ramps and the trenches through the dust. (at three bowshots, in failing light)', check:['wits', 14], req:()=>!S.f.b4_c6_counted && !S.f.b4_c6_countNo,
             edges:id=>[id === 'tebbet' && ['the far view is his', 2], id === 'darrut' && ['he counted the Whirlwind from the Aren walls', 1], id === 'orvas' && ['he reads ground for a living', 1], id === 'haddat' && ['she knows how Dom\'s people dig', 1], id === 'yorin' && ['he reads dust in the air for a living', 1], id === 'tallow' && ['he keeps looking at the helms', -1]],
-            near:{t:()=>`Yes, but a gust comes up the basin full of grit and ${NAME(ROLL().who || 'sgt')} takes it in the eyes at the notch, and sees the rest of the evening through tears. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but a gust comes up the basin full of grit and ${NAME(ROLL().who || 'sgt')} takes it in the eyes at the notch, and sees the rest of the evening through tears. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c6_lookout_ok', fail:'b4_c6_lookout_no'},
           {t:'Come down off the rock.', go:()=>startExplore()}]}),
     b4_c6_lookout_ok:()=>({sp:'The lookout rock', scene:'b4_c6_trenches', fx:()=>{ S.f.b4_c6_counted = 1; }, txt:
@@ -62205,7 +62206,7 @@ Keth, his own voice again, small: "She doesn't know what. She never knows what."
 "Listen," he says, very low. "Not look. You can't see anything out there. Listen." He breathes through his mouth. "Two wars, Sergeant, and the picket that lived was the one that listened. Lie down. Ear to the rock. Hand over the other. Breathe through your mouth, your nose whistles." He shuts his eyes. "And then wait till the dark tells you something."${b46Say({darrut:`\n\nDarrut is already lying down beside him. "Gate nights at Aren," he says. "The old ones taught us this on the gate. You hear the cart before the drivers know they're coming."`, tebbet:`\n\nTebbet lies down along the rock without being asked, and goes so still that the regular beside him checks he is breathing.`, _:''})}`,
       ch:[{t:'Learn to hear the dark. (the Long Listen)', check:['wits', 15], trick:'b4_c6_listen', req:()=>!S.f.b4_c6_listenTried, fx:()=>{ S.f.b4_c6_listenTried = 1; },
             edges:id=>[id === 'tebbet' && ['a goat-herd listens for the dogs all day', 3], id === 'darrut' && ['gate nights at Aren', 1], id === 'sathi' && ['she hears horses before she sees them', 1], id === 'orvas' && ['he has kept night watch for a herd', 1], id === 'yorin' && ['he listens to the air for a living', 1], id === 'tallow' && ['his heart is louder than the basin', -1], id === 'hessa' && ['a temple door listens to footsteps, not the dark', -1]],
-            near:{t:()=>`Yes, but it takes half the night with a cheek on cold stone and the dust in the ear, and ${NAME(ROLL().who || 'sgt')} comes down off the rock stiff in every joint and half deaf on one side. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but it takes half the night with a cheek on cold stone and the dust in the ear, and ${NAME(ROLL().who || 'sgt')} comes down off the rock stiff in every joint and half deaf on one side. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c6_listen_ok', fail:'b4_c6_listen_no'},
           {t:'Leave Radde to it.', go:()=>startExplore()}]}),
     b4_c6_listen_ok:()=>({sp:'The lookout rock at night', scene:'b4_c6_eve', txt:
@@ -62847,7 +62848,7 @@ B4DECK[7] = {scene:'b4_coral', where:'a flat of pale coral, wet with the mist, s
  
 { const _sf = showFinale;
   showFinale = function(i = 0){ const r = _sf(i); try { if (!b4On()) return r; const P = finPages(), pg = P[clamp(i|0, 0, P.length - 1)];
-      if (pg && pg.k === 'gone' && pg.g && pg.g.riders) { const k = document.querySelector('.fin-k'); if (k) k.textContent = 'Among the riders'; const m = document.querySelector('.fin-mark'); if (m) m.textContent = '†'; const w = document.querySelector('.fin-who .pips'); if (w) w.textContent = 'The Barrow · Raraku, the night before the battle'; } } catch(e) {}
+      if (pg && pg.k === 'gone' && pg.g && pg.g.riders) { const k = document.querySelector('.fin-k'); if (k) k.textContent = 'Among the riders'; const m = document.querySelector('.fin-mark'); if (m) m.textContent = '\u2020'; const w = document.querySelector('.fin-who .pips'); if (w) w.textContent = 'The Barrow · Raraku, the night before the battle'; } } catch(e) {}
     return r; }; }
 
 const B4CH7 = {
@@ -63148,7 +63149,7 @@ ${b47Say({haddat:`Haddat crouches down by the girl. "In Hissar they say: never b
 "They're moving about," the regular says, low. "Behind the trenches. Lot of moving about, for men who've dug in."`,
       ch:[{t:'Get a proper look at the trenches. (in the dust, at the far side of a basin)', check:['wits', 15], req:()=>!S.f.b4_c7_look,
             edges:id=>[id === 'tebbet' && ['the far view is his, even in this', 2], id === 'sathi' && ['she has watched camps in the dark all her life', 1], id === 'darrut' && ['he watched the Whirlwind from the Aren walls', 1], b47Close() && ['the Third went forward last night and knows the ramps', 2], id === 'tallow' && ['he keeps looking at the oasis instead', -1], id === 'yorin' && ['he reads the dust in the air for a living', 1]],
-            near:{t:()=>`Yes, but the dust comes up the rock in a gust and ${NAME(ROLL().who || 'sgt')} takes it in the eyes, and sees the rest of the night through grit. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the dust comes up the rock in a gust and ${NAME(ROLL().who || 'sgt')} takes it in the eyes, and sees the rest of the night through grit. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c7_lookout_ok', fail:'b4_c7_lookout_no'},
           {t:'Leave the sentry to it.', go:()=>startExplore()}]}),
     b4_c7_lookout_ok:()=>({sp:'The lookout rock', fx:()=>{ S.f.b4_c7_look = 'ok'; }, txt:
@@ -63431,7 +63432,7 @@ He says something to the Adjunct's people as he goes. It does not carry to the p
 There are weapons on the sand. Hundreds, lying where they fell or were dropped or were thrown, at the foot of the ramp and along it: swords and spears and shields, Malazan-made, the regimental marks filed off the hilts. There are no men lying with them. Whatever happened, it happened up in the trenches, and the Red Blades are up there now, and they are not talking either. Above, along the trench lip, nothing moves but the flies.${b47Say({tangle:`\n\nTangle picks up a sword and turns it over. "Dogslayer," he says. "Look. Badges cut off. Marks filed." He puts it down very carefully, the blade away from him.`, haddat:`\n\nHaddat does not go near the trenches. She stands at the ramp's foot with her back to them and picks up what Radde wants and does not look up the slope.`, _:''})}${b47Nw({mirrel:`Mirrel does not go up the slope either. "Nothing up there for me," she says. It is a professional opinion.`, rasp:`Rasp walks the ramp's foot looking at the ground, not the trenches. "Nothing buried," she says. "They never had the time." She sounds disappointed, and then not.`})}`,
       ch:[{t:'Take a good sword off the sand. (one that has been looked after)', check:['wits', 14], req:()=>!S.f.b4_c7_sword,
             edges:id=>[id === 'darrut' && ['he knows a Guard blade looked after', 2], id === 'tangle' && ['he knows good iron from bad', 1], id === 'hessa' && ['a temple guard keeps her own', 1], id === 'redblade' && ['the Red Blades know Dom\'s men\'s kit', 1], id === 'tallow' && ['he has never chosen a sword', -1], id === 'rasp' && ['a sapper knows iron that has been kept', 1]],
-            near:{t:()=>`Yes, but the one worth having is half under a dead man's shield further up the ramp than anybody meant to go, and ${NAME(ROLL().who || 'sgt')} goes up for it and comes back down very white and very quiet. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+            near:{t:()=>`Yes, but the one worth having is half under a dead man's shield further up the ramp than anybody meant to go, and ${NAME(ROLL().who || 'sgt')} goes up for it and comes back down very white and very quiet. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
             go:'b4_c7_sword_ok', fail:'b4_c7_sword_no'},
           {t:'Fill Radde\'s sack and go back up.', fx:()=>{ S.f.b4_c7_ramps = 1; }, go:()=>startExplore()},
           {t:'Not now.', go:()=>startExplore()}]}),
@@ -63542,7 +63543,7 @@ ${b47Say({marrow:`Marrow puts her hands on the squad one at a time, out of habit
 ${nm === 'sgt' ? 'You' : NAME(nm)} ${nm === 'sgt' ? 'stand' : 'stands'} at the edge a while looking at it. The face is still there, behind the eyes: the turn of the head, going by. The dust that was the riders is in the water now, and the water remembers it.`,
         ch:[{t:'Hold the face in mind, and call the dust. (the Dead Ride)', check:['wits', 16], trick:'b4_c7_deadride', req:()=>!!S.f.b4_c7_faceSeen && !S.f.b4_c7_rideTried, fx:()=>{ S.f.b4_c7_rideTried = 1; },
               edges:id=>[id === nm && ['the face turned toward them', 3], id === 'orvas' && ['the Khundryl dead rode with them', 1], id === 'warlock' && ['the grandmother saw every one', 2], id === 'sathi' && ['she saw the Weasels\' dead ride', 1], id === 'marrow' && ['the warren is clean this morning', 1], id === 'tebbet' && ['he would rather not', -1], id === 'yorin' && ['he has called things out of the air before', 1]],
-              near:{t:()=>`Yes, but the dust comes, and it comes with the night in it, and ${NAME(ROLL().who || 'sgt')} sees the ramps again and the light going up into the trenches, and sits down on the coral, shaking. Rattled: −1 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
+              near:{t:()=>`Yes, but the dust comes, and it comes with the night in it, and ${NAME(ROLL().who || 'sgt')} sees the ramps again and the light going up into the trenches, and sits down on the coral, shaking. Rattled: \u22121 on the next check.`, fx:()=>{ S.rattled ??= {}; S.rattled[ROLL().who || 'sgt'] = 1; }},
               go:'b4_c7_shore_ok', fail:'b4_c7_shore_no'},
             {t:'Back from the water.', go:()=>startExplore()}]}; },
     b4_c7_shore_ok:()=>({sp:'The shore of the new sea', scene:'b4_coral', txt:
@@ -64821,7 +64822,7 @@ const b4gPick = a => a[R(a.length)];
 function b4gRoll(stat, dc, who, edges){ const c = {check:[stat, dc, who], edges:id => (edges || []).filter(e => !e[2] || e[2] === id)};
   const r = check(stat, dc, who || roller(stat, null, c), c);
   S.lastRoll = {who:r.who, stat, tier:r.tier, ok:r.ok, pass:r.pass, margin:r.margin, nat:r.nat}; tally(r.pass ? 'checksOk' : 'checksFail'); if (r.tier === 'near') tally('checksNear'); if (r.tier === 'clean' || r.tier === 'crit') tally('checksClean');
-  r.line = `${NAME(r.who)} · ${STATN[stat]}${SET.dice ? ` ${r.nat} ${r.mod >= 0 ? '+' : '−'} ${Math.abs(r.mod)} against ${r.dc}` : ''} · ${TIERW[r.tier]}`; return r; }
+  r.line = `${NAME(r.who)} · ${STATN[stat]}${SET.dice ? ` ${r.nat} ${r.mod >= 0 ? '+' : '\u2212'} ${Math.abs(r.mod)} against ${r.dc}` : ''} · ${TIERW[r.tier]}`; return r; }
 const b4gRollHTML = r => r ? `<p class="fine">${esc(r.line)}</p>` : '';
 const b4gMates = () => SQUAD().filter(id => id !== 'sgt');
 
@@ -65002,7 +65003,7 @@ function playHands(opt = {}){
         : p === 'hide' ? `<button class="btn primary" data-h="0">The bone in your left</button><button class="btn primary" data-h="1">The bone in your right</button>`
         : p === 'steady' ? `<button class="btn primary" id="hgSteady" data-bot="1">Hold your face</button>` : `<span class="fine">${p === 'song' ? 'The song.' : 'She looks at your hands.'}</span>`}</div>
       <p class="fine">They hide: watch the fists as the song stops; the hand that settles last has often got the bone, but not always. You hide: pick a hand, then hold your face when the ring closes on the circle, or she reads you.</p>
-      <p class="hint keys"><kbd>←</kbd><kbd>→</kbd> a hand · <kbd>Space</kbd> go on / hold your face · <kbd>R</kbd> read her · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>\u2190</kbd><kbd>\u2192</kbd> a hand · <kbd>Space</kbd> go on / hold your face · <kbd>R</kbd> read her · <kbd>Esc</kbd> leave</p>`);
     if ($('#hgGo')) $('#hgGo').onclick = () => { AUDIO.play('click'); next(); };
     document.querySelectorAll('#mgPanel [data-g]').forEach(b => b.onclick = () => guess(+b.dataset.g));
     document.querySelectorAll('#mgPanel [data-h]').forEach(b => b.onclick = () => hide(+b.dataset.h));
@@ -65052,7 +65053,7 @@ function playHands(opt = {}){
       ctx.strokeStyle = 'rgba(40,20,10,.5)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(fx - s * .22 + i * s * .15, fy - s * .3); ctx.lineTo(fx - s * .24 + i * s * .15, fy); ctx.stroke(); }
       if ((g.read === 'shown' && g.phase === 'guess' && h === g.bone) || (mineUp && h === g.myHand)) { ctx.fillStyle = '#c84a3a'; ctx.fillRect(fx - 2, fy - s * .5, 4, s * .2); }
       if (open && h === g.bone) { ctx.fillStyle = '#efe6c8'; ctx.fillRect(fx - s * .18, fy - 3, s * .36, 6); ctx.fillStyle = '#c84a3a'; ctx.fillRect(fx - 2, fy - 3, 4, 6); }
-      if (g.phase === 'guess' || g.phase === 'hide') b4gText(ctx, h ? '→' : '←', fx, fy + s * .75, 14, 'rgba(232,192,115,.6)'); }
+      if (g.phase === 'guess' || g.phase === 'hide') b4gText(ctx, h ? '\u2192' : '\u2190', fx, fy + s * .75, 14, 'rgba(232,192,115,.6)'); }
     if (g.phase === 'steady') { const k = ring(); ctx.strokeStyle = 'rgba(159,224,184,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, H * .3, s * .35 * 2, 0, 7); ctx.stroke(); ctx.strokeStyle = '#e8c073'; ctx.beginPath(); ctx.arc(W / 2, H * .3, Math.max(1, s * 2 * Math.max(0, k)), 0, 7); ctx.stroke(); }
   };
   const theyHideLast = () => (g.turn - 1) % 2 === 0;
@@ -65373,13 +65374,13 @@ Object.assign(TPL, {
 Object.assign(VERB, {tobet:'looses an arrow at', thegg:'cuts at', perrit:'slashes a knife at', ammet:'jabs a surgeon\'s knife at', ruuk:'throws a spear at', brune:'drives the fish-spear at', pessa:'swings the boathook at'});
 Object.assign(STATUP, {tobet:['guile', 'wits'], thegg:['might', 'wits'], perrit:['wits', 'guile'], ammet:['wits', 'might'], ruuk:['guile', 'might'], brune:['might', 'guile'], pessa:['guile', 'might']});
 Object.assign(PICKS[3], {
-  tobet:[['quickshot', 'Two Before One', 'Once a fight: two arrows at one target within reach (three from level 6). The holder\'s birds never sat still for the second.'], ['ghost', 'Small Target', 'Enemies take −2 to hit Tobet. An Indebted boy learns early to be somewhere the blow is not.']],
+  tobet:[['quickshot', 'Two Before One', 'Once a fight: two arrows at one target within reach (three from level 6). The holder\'s birds never sat still for the second.'], ['ghost', 'Small Target', 'Enemies take \u22122 to hit Tobet. An Indebted boy learns early to be somewhere the blow is not.']],
   thegg:[['shieldwall', 'Behind Me', 'Squadmates standing next to Thegg get +2 armour. There is a great deal of him to stand behind.'], ['holdline', 'Like a Hill', 'Thegg\'s free swings are unlimited and hit +2. Going round him takes a long time, and he is not idle while you do it.']],
   perrit:[['b4_stormeye', 'The Long Tile', 'The cadre\'s lightning reaches 6 tiles and strikes at +3. The school taught distance first, because the army asked for it.'], ['b4_squall', 'The Hold Breathes Out', 'The Hold\'s Shove throws one tile further, and does 1d6 instead of 1d4. She has learned to lean on it.']],
   ammet:[['triage', 'Field Surgery', 'Needle and Gut heals +3 and reaches 4 tiles. Nineteen years of crawling to whoever is screaming loudest.'], ['argument', 'Hot Iron', 'Once a fight: a downed squadmate within 2 stands up at 6 health. Strain 3. Smelling salts, a hot iron, and a voice they cannot ignore.']],
-  ruuk:[['ghost', 'Faraed Feet', 'Enemies take −2 to hit Ruuk. In the hills a boy who is where you aimed does not grow up.'], ['sappers_eye', 'Reads the Ground', 'The squad rolls +2 initiative, and Ruuk\'s free swings hit +2. He saw the way in before you did, and the way out.']],
-  brune:[['ghost', 'Wet Sand', 'Enemies take −2 to hit Brune. She moves like the tide does: never quite where you left it.'], ['holdline', 'The Tide Line', 'Brune\'s free swings are unlimited and hit +2. Whatever comes past the fish-spear comes past it slowly.']],
-  pessa:[['snare', 'The Mooring Twist', 'Whatever the boathook hauls in is tangled: −2 to hit and −2 armour through its next turn. She has moored a barge in a gale.'], ['ghost', 'Keeps Low', 'Enemies take −2 to hit Pessa. On the road south she learned to be small.']],
+  ruuk:[['ghost', 'Faraed Feet', 'Enemies take \u22122 to hit Ruuk. In the hills a boy who is where you aimed does not grow up.'], ['sappers_eye', 'Reads the Ground', 'The squad rolls +2 initiative, and Ruuk\'s free swings hit +2. He saw the way in before you did, and the way out.']],
+  brune:[['ghost', 'Wet Sand', 'Enemies take \u22122 to hit Brune. She moves like the tide does: never quite where you left it.'], ['holdline', 'The Tide Line', 'Brune\'s free swings are unlimited and hit +2. Whatever comes past the fish-spear comes past it slowly.']],
+  pessa:[['snare', 'The Mooring Twist', 'Whatever the boathook hauls in is tangled: \u22122 to hit and \u22122 armour through its next turn. She has moored a barge in a gale.'], ['ghost', 'Keeps Low', 'Enemies take \u22122 to hit Pessa. On the road south she learned to be small.']],
 });
 
 
@@ -65940,20 +65941,20 @@ function startTitleMT(cv){
 
 const B5TILES = {
   b5t_throne:{name:'The Empty Throne', house:'The Empty Hold', hue:'#c8b47a', b5fx:'hit', txt:'A high seat cut from one stone, and empty. It has always been empty.', fx:'+1 to the squad\'s attacks this chapter.'},
-  b5t_watcher:{name:'The Watcher', house:'The Empty Hold', hue:'#a8b0c8', b5fx:'ward', txt:'A figure at a high window, back turned, looking out at something the tile does not show.', fx:'Enemies are −1 to hit this chapter.'},
+  b5t_watcher:{name:'The Watcher', house:'The Empty Hold', hue:'#a8b0c8', b5fx:'ward', txt:'A figure at a high window, back turned, looking out at something the tile does not show.', fx:'Enemies are \u22121 to hit this chapter.'},
   b5t_walker:{name:'The Walker', house:'The Empty Hold', hue:'#9aa890', b5fx:'move', txt:'A figure walking away down a long road, and no prints behind it.', fx:'+1 move for every squadmate this chapter.'},
   b5t_saviour:{name:'The Saviour', house:'The Empty Hold', hue:'#d8c890', b5fx:'heal', txt:'A hand held out, open, from the edge of the tile. Whose hand, the tile does not say.', fx:'Every healing on the squad heals 2 more this chapter.'},
   b5t_betrayer:{name:'The Betrayer', house:'The Empty Hold', hue:'#a85a4a', b5fx:'finish', txt:'Two figures walking together, and one of them has a knife behind its back.', fx:'The squad\'s blows on an enemy at half health or less do +2.'},
   b5t_boneperch:{name:'Bone Perch', house:'The Beast Hold', hue:'#c8bca0', b5fx:'hp', txt:'A pole of bones lashed together, and nothing perched on it yet.', fx:'+4 health for every squadmate this chapter.'},
   b5t_hunter:{name:'The Hunter', house:'The Beast Hold', hue:'#8a7a4a', b5fx:'hit', txt:'A spear held low in long grass, and the grass not moving.', fx:'+1 to the squad\'s attacks this chapter.'},
-  b5t_seer:{name:'The Seer', house:'The Beast Hold', hue:'#9aa0b8', b5fx:'ward', txt:'An eye, open, in the middle of a tangle of antlers.', fx:'Enemies are −1 to hit this chapter.'},
+  b5t_seer:{name:'The Seer', house:'The Beast Hold', hue:'#9aa0b8', b5fx:'ward', txt:'An eye, open, in the middle of a tangle of antlers.', fx:'Enemies are \u22121 to hit this chapter.'},
   b5t_gate:{name:'The Gate', house:'The Dragon Hold', hue:'#c8703a', b5fx:'move', txt:'Two standing stones with fire between them, and the fire going somewhere.', fx:'+1 move for every squadmate this chapter.'},
   b5t_heartstone:{name:'Heartstone', house:'The Azath Hold', hue:'#8a9a7a', b5fx:'hp', txt:'A stone with a slow light in it, like a coal under ash.', fx:'+4 health for every squadmate this chapter.'},
   b5t_wall:{name:'The Wall', house:'The Azath Hold', hue:'#9a9080', b5fx:'armour', txt:'Courses of fitted stone, no gate in them, going up past the edge of the tile.', fx:'+1 armour for every squadmate this chapter.'},
   b5t_barrow:{name:'The Barrow', house:'The Azath Hold', hue:'#6a7a6a', b5fx:'finish', txt:'A long low mound, grassed over, with a stone at its head and the stone cut with nothing.', fx:'The squad\'s blows on an enemy at half health or less do +2.'},
   b5t_seed:{name:'The Seed', house:'The Hold of Ice', hue:'#a8d0e0', b5fx:'heal', txt:'A seed in ice, and in the seed a thread of green.', fx:'Every healing on the squad heals 2 more this chapter.'},
   b5t_axe:{name:'The Axe', house:'The Fulcra', hue:'#b0a090', b5fx:'finish', txt:'A short axe, stuck in a block, the haft worn pale by a hand.', fx:'The squad\'s blows on an enemy at half health or less do +2.'},
-  b5t_whitecrow:{name:'The White Crow', house:'The Fulcra', hue:'#e0e0d8', b5fx:'ward', txt:'A crow, white all over, on a branch nobody else is sitting on.', fx:'Enemies are −1 to hit this chapter.'},
+  b5t_whitecrow:{name:'The White Crow', house:'The Fulcra', hue:'#e0e0d8', b5fx:'ward', txt:'A crow, white all over, on a branch nobody else is sitting on.', fx:'Enemies are \u22121 to hit this chapter.'},
   b5t_dolmen:{name:'Dolmen', house:'The Holds', hue:'#8a8478', b5fx:'armour', txt:'Three standing stones and one laid across them, very old, very still.', fx:'+1 armour for every squadmate this chapter.'},
 };
 Object.assign(CARDS, B5TILES);
@@ -71668,7 +71669,7 @@ There is talk in the lines of a bounty from the King for every soldier who stand
           {t:'Not now.', go:()=>startExplore()}]}),
     b5_c5_regular:()=>({sp:'A Whitefinder of the Second', scene:'b5_c5_arrival', fx:()=>{ S.f.b5_c5_regular = 1; },
       again:()=>`The Whitefinder of the Second Company, painting his boss.`, txt:
-`A soldier of the battalion's Second Company is sitting on a cask outside his tent with a pot of white paint and a brush, touching up the fingertip on his shield-boss. He looks up as the Sixth goes past. "The Sixth," he says. "You were at High Fort. While we were—" He looks at the brush. "On the road."
+`A soldier of the battalion's Second Company is sitting on a cask outside his tent with a pot of white paint and a brush, touching up the fingertip on his shield-boss. He looks up as the Sixth goes past. "The Sixth," he says. "You were at High Fort. While we were\u2014" He looks at the brush. "On the road."
 
 He paints a while. "Why the finger? Nobody knows. My sergeant says it's for the Errant. His sergeant said it was for counting." He holds the shield up and looks at it. "I know what it's for this month. It's so you can tell us from the ones who did it, from a long way off. Except we're the ones who did it." He puts the shield down.${b55If('tobet', `\n\nTobet looks at the paint, and at his own boss, which is chipped. He holds out his shield. The man of the Second touches up the fingertip on it without a word, and gives it back.`)}`,
       ch:[{t:'Not now.', go:()=>startExplore()}]}),
@@ -73187,10 +73188,10 @@ function b57Listed(){ if (S.f.b5_c7_listed) return; const L = {};
 Object.assign(TRICKS, {
   b5_c7_dock:{name:'The Holed Dock', ch:7, use:'chapter', n:2, ab:'t_b5_c7_dock', where:'the Low Walk after the sorcery stopped, with the canal children',
     lore:'The canal children of the Drownings District drop a holed dock into the Quillas for the drowned, and keep its twin on a cord. The Errant, the Letherii say, remembers who keeps one. Spin it on its edge when a thing has gone wrong, and it may go the other way; it always wants paying for afterwards.',
-    get fx(){ return `${trickTimes('b5_c7_dock')} a chapter: spin the dock on its edge after a failed check and roll it again, or before an attack and roll twice, keeping the better. It wants paying for: the squad's next check is −2. One more use from level 5. Not sorcery.`; }},
+    get fx(){ return `${trickTimes('b5_c7_dock')} a chapter: spin the dock on its edge after a failed check and roll it again, or before an attack and roll twice, keeping the better. It wants paying for: the squad's next check is \u22122. One more use from level 5. Not sorcery.`; }},
 });
 Object.assign(AB, {
-  t_b5_c7_dock:{name:TRICKS.b5_c7_dock.name, trick:'b5_c7_dock', self:true, free:true, desc:()=>'Spin the holed dock: this turn\'s attack rolls twice and keeps the better. It wants paying for: the squad\'s next check is −2. Does not use the action.',
+  t_b5_c7_dock:{name:TRICKS.b5_c7_dock.name, trick:'b5_c7_dock', self:true, free:true, desc:()=>'Spin the holed dock: this turn\'s attack rolls twice and keeps the better. It wants paying for: the squad\'s next check is \u22122. Does not use the action.',
     ok:u=>!B.acted && u.luckyTurn !== B.turn,
     run(u){ u.luckyTurn = B.turn; S.push = 1; AUDIO.play('coin'); float(u, 'the dock spins', '#e8c073'); sparks(u.x, u.y, 10, '#e8c073', .4); blog(`${u.name} spins a holed dock on its edge on a thumbnail, and catches it, and does not look at which way it fell.`); }},
 });
@@ -73202,7 +73203,7 @@ Object.assign(AB, {
   trickLeft = function(k){ return _tl(dock(k) ? 'b5_c7_dock' : k); };
   spendTrick = function(k){ if (!dock(k)) return _sp(k); _sp('b5_c7_dock'); S.tricks.pull = {who:S.tricks.b5_c7_dock.who, ch:7, b57:1}; };
   rollDice = function(r, done, spun){ if (S && S.tricks && S.tricks.pull && S.tricks.pull.b57) delete S.tricks.pull; return _rd(r, done, spun); };
-  note = function(t, c){ if (b5On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(−2\)\./, 'spins the holed dock on its edge. It comes down the other way; the next check pays for it (−2).'); return _nt(t, c); };
+  note = function(t, c){ if (b5On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(\u22122\)\./, 'spins the holed dock on its edge. It comes down the other way; the next check pays for it (\u22122).'); return _nt(t, c); };
   blog = function(m){ if (b5On() && typeof m === 'string') m = m.replace('<em>The Lady pulls.</em>', '<em>The dock spins.</em>'); return _bl(m); };
  
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') { const mo = new MutationObserver(() => { if (!b5On()) return; const b = document.getElementById('dPull'); if (b && !b.dataset.b57) { b.dataset.b57 = 1; b.textContent = `Spin the dock · The Holed Dock (${trickLeft('pull')} left)`; } });
@@ -75021,7 +75022,7 @@ const b5gText = (ctx, s, x, y, sz, col = 'rgba(232,192,115,.9)', al = 'center', 
 function b5gRoll(stat, dc, who, edges){ const c = {check:[stat, dc, who], edges:id => (edges || []).filter(e => !e[2] || e[2] === id)};
   const r = check(stat, dc, who || roller(stat, null, c), c);
   S.lastRoll = {who:r.who, stat, tier:r.tier, ok:r.ok, pass:r.pass, margin:r.margin, nat:r.nat}; tally(r.pass ? 'checksOk' : 'checksFail'); if (r.tier === 'near') tally('checksNear'); if (r.tier === 'clean' || r.tier === 'crit') tally('checksClean');
-  r.line = `${NAME(r.who)} · ${STATN[stat]}${SET.dice ? ` ${r.nat} ${r.mod >= 0 ? '+' : '−'} ${Math.abs(r.mod)} against ${r.dc}` : ''} · ${TIERW[r.tier]}`; return r; }
+  r.line = `${NAME(r.who)} · ${STATN[stat]}${SET.dice ? ` ${r.nat} ${r.mod >= 0 ? '+' : '\u2212'} ${Math.abs(r.mod)} against ${r.dc}` : ''} · ${TIERW[r.tier]}`; return r; }
 const b5gRollHTML = r => r ? `<p class="fine">${esc(r.line)}</p>` : '';
 
 
@@ -75051,7 +75052,7 @@ function playWager(opt = {}){
         : g.pick == null ? B5G_WORDS.map(([w], wi) => `<button class="btn" data-w="${wi}" data-bot="1">${w} · ${odds(li, wi)} to 1</button>`).join('') + `<button class="btn" id="wgPass" data-bot="1">Nothing on this line</button>${!g.read && li === 0 && !g.staked ? `<button class="btn" id="wgRead" data-bot="1">Read the board first</button>` : ''}`
         : [1, 2, 3].map(n => `<button class="btn ${n === 1 ? 'primary' : ''}" data-st="${n}" ${S.silver >= n ? '' : 'disabled'} data-bot="1">${b5Coin(n)}</button>`).join('') + `<button class="btn" id="wgBack" data-bot="1">Another word</button>`}</div>
       <p class="fine">Tomorrow's Special Drownings, by the weight of the fine. Put one stake, 1 to 3 docks, on one word for each line, or nothing. When all three lines are done the book closes, and the morning's chalk pays at the odds written. The board pays at most ${b5Coin(B5G_WAGERCAP)} over what you put down, once.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>6</kbd> a word · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> a stake · <kbd>0</kbd> nothing on this line · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>6</kbd> a word · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> a stake · <kbd>0</kbd> nothing on this line · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-w]').forEach(b => b.onclick = () => { AUDIO.play('click'); word(+b.dataset.w); });
     document.querySelectorAll('#mgPanel [data-st]').forEach(b => b.onclick = () => { AUDIO.play('coin'); stake(+b.dataset.st); });
     if ($('#wgPass')) $('#wgPass').onclick = () => { AUDIO.play('click'); pass(); };
@@ -75137,14 +75138,14 @@ function playHarbourTiles(opt = {}){
       <div class="row mgbtns">${g.over ? `<button class="btn primary" id="htDone" data-bot="1">Back to the fire</button>`
         : [['h', 1], ['h', 2], ['l', 1], ['l', 2]].map(([c, n]) => `<button class="btn ${n === 1 ? 'primary' : ''}" data-c="${c}${n}" ${purse() >= n ? '' : 'disabled'} data-bot="1">${c === 'h' ? 'Higher' : 'Lower'} · ${b5Coin(n)}</button>`).join('') + (g.counted ? '' : `<button class="btn" id="htCount" data-bot="1">Count the bag (once)</button>`)}</div>
       <p class="fine">The docker turns a tile. Call the next one higher or lower, for a dock or two; a tile the same is the docker's. Eight calls. Every tile turned stays face up, so you can count what is left. The tiles pay at most ${b5Coin(B5G_TILESCAP)} over what you sat down with, once.</p>
-      <p class="hint keys"><kbd>↑</kbd> higher · <kbd>↓</kbd> lower (a dock) · <kbd>Shift</kbd> with it for two · <kbd>C</kbd> count · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>\u2191</kbd> higher · <kbd>\u2193</kbd> lower (a dock) · <kbd>Shift</kbd> with it for two · <kbd>C</kbd> count · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-c]').forEach(b => b.onclick = () => { AUDIO.play('click'); call(b.dataset.c[0], +b.dataset.c[1]); });
     if ($('#htCount')) $('#htCount').onclick = () => { AUDIO.play('click'); count(); };
     if ($('#htDone')) $('#htDone').onclick = () => { AUDIO.play('click'); close(); }; };
   const count = () => { if (g.counted || g.over) return; g.counted = true;
     const r = g.roll = b5gRoll('wits', 13, null, [['she counts for pleasure', 2, 'perrit'], ['you count debts to the dock', 1, 'sgt'], ['she grew up on the Shake beaches, where the dockers play', 1, 'brune'], ['he counts arrows, then debts, then arrows', 1, 'tobet']]);
     if (r.ok) g.talk = mgSay(r.who === 'sgt' ? '' : NAME(r.who), r.who === 'sgt' ? 'You count the row of turned tiles, and take it from eighteen, and know what is in the bag as well as the docker does.' : `${NAME(r.who)} looks along the row of turned tiles, lips moving. "Eighteen to start, two of each," ${b5He(r.who)} says, very quietly. "So the bag's got this in it." And it does.`);
-    else if (r.tier === 'near') { g.net -= 1; g.talk = mgSay('The docker', `"Counting, soldier?" He grins, and holds out his hand for a dock. "Docker's manners. You pay for the lesson." You pay. You have the count. <span class="dim">(−1)</span>`); }
+    else if (r.tier === 'near') { g.net -= 1; g.talk = mgSay('The docker', `"Counting, soldier?" He grins, and holds out his hand for a dock. "Docker's manners. You pay for the lesson." You pay. You have the count. <span class="dim">(\u22121)</span>`); }
     else { g.counted = 'tried'; g.talk = mgSay('', `${NAME(r.who)} tries to count the row and loses it at eleven, when the docker turns a tile over to straighten it.`); }
     draw(); };
   const call = (c, n) => { if (g.over || purse() < n) return; const next = g.bag.pop(), right = c === 'h' ? next > g.face : next < g.face;
@@ -75337,7 +75338,7 @@ function playTokens(opt = {}){
         : B5G_TOKENS.map(n => `<button class="btn ${n === 10 ? 'primary' : ''}" data-bid="${n}" ${room(g.who, n) ? '' : 'disabled'} data-bot="1">A token for ${n}</button>`).join('') + `<button class="btn" id="tkPass" data-bot="1">No token on this lot</button>`
           + (walkers().length > 1 ? `<button class="btn" id="tkWho" data-bot="1">Whose line: ${esc(g.who === 'sgt' ? 'yours' : NAME(g.who) + '\'s')}</button>` : '') + (!g.read ? `<button class="btn" id="tkRead" data-bot="1">Watch the tokens go in (once)</button>` : '')}</div>
       <p class="fine">Sealed bids, the old army way: a figure on a clay token, in docks written against a soldier's line in the paybook, not docks in hand. The highest token takes the lot; a tie goes to the token in the pot first. No token may take a soldier past the line where the collectors come. The tokens are written as the table closes.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>4</kbd> a token · <kbd>0</kbd> no token · <kbd>W</kbd> whose line · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>4</kbd> a token · <kbd>0</kbd> no token · <kbd>W</kbd> whose line · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-bid]').forEach(b => b.onclick = () => { AUDIO.play('coin'); bid(+b.dataset.bid); });
     if ($('#tkPass')) $('#tkPass').onclick = () => { AUDIO.play('click'); bid(0); };
     if ($('#tkWho')) $('#tkWho').onclick = () => { AUDIO.play('click'); who(); };
@@ -75349,7 +75350,7 @@ function playTokens(opt = {}){
     if (g.bidsFor == null || g.bidsFor !== g.lot) { g.rb = rivals[g.lot].map(() => rivalBid(L)); g.bidsFor = g.lot; }
     const r = g.roll = b5gRoll('wits', 13, null, [['she counts the tokens as they go in', 2, 'perrit'], ['you know a quartermaster\'s pot to the dock', 1, 'sgt'], ['she has watched canal-men bid for a cargo', 1, 'pessa'], ['he counts everything', 1, 'tobet']]);
     if (r.ok) { g.peek[g.lot] = Math.max(...g.rb); g.talk = mgSay(r.who === 'sgt' ? '' : NAME(r.who), r.who === 'sgt' ? `You watch the tokens go into the pot the way you watched the bookmakers' chalk on the tiers at nine years old, and you see the scratches on the top one before it drops: ${g.peek[g.lot]}.` : `${NAME(r.who)} watches the two soldiers drop their tokens in, and leans to you. "The top one's a ${g.peek[g.lot]}," ${b5He(r.who)} says, very quietly.`); }
-    else if (r.tier === 'near') { g.peek[g.lot] = Math.max(...g.rb); if ((S.silver || 0) > 0) { S.silver -= 1; updSilver(); } g.talk = mgSay('The quartermaster', `"Watching my pot, Sergeant?" He holds out his hand. "A dock, for my trouble. You've seen it now." You have: the top token says ${g.peek[g.lot]}. <span class="dim">(−1 dock)</span>`); }
+    else if (r.tier === 'near') { g.peek[g.lot] = Math.max(...g.rb); if ((S.silver || 0) > 0) { S.silver -= 1; updSilver(); } g.talk = mgSay('The quartermaster', `"Watching my pot, Sergeant?" He holds out his hand. "A dock, for my trouble. You've seen it now." You have: the top token says ${g.peek[g.lot]}. <span class="dim">(\u22121 dock)</span>`); }
     else g.talk = mgSay('', `${NAME(r.who)} watches the tokens go in, and they are clay, and they go in.`);
     draw(); };
   const bid = n => { if (g.closed || (n && !room(g.who, n))) return; const L = LOTS[g.lot];
@@ -75516,8 +75517,8 @@ const ixSpend = k => { if (B) (B.used ??= {})[k] = 1; };
  
 const IX_SPECIAL = {
   houndtooth:'+1 initiative.',
-  lampchip:'Once a fight, the first blow it lands dazzles the target: −3 to hit through the round.',
-  fetemask:'In the first round of a fight, enemies take −2 to hit whoever wears it.',
+  lampchip:'Once a fight, the first blow it lands dazzles the target: \u22123 to hit through the round.',
+  fetemask:'In the first round of a fight, enemies take \u22122 to hit whoever wears it.',
   tyrantmap:'+1 to Wits checks in the Gadrobi Hills (Book One, Chapter Five). Roughly right.',
   b2_dogtooth:'Once a fight, the first blow aimed at whoever wears it meets +2 armour.',
   b2_crowfeather:'Once a fight, the first attack it misses is rolled again.',
@@ -77659,7 +77660,7 @@ const b6Fevered = id => !!(b6On() && S.fever && S.fever[id] && !(S.dead && S.dea
 const b6FeverList = () => b6On() ? (S.squad || []).filter(b6Fevered) : [];
 function b6Catch(id, why = ''){ if (!b6On() || !TPL[id] || (S.dead && S.dead[id]) || b6Fevered(id)) return false;
   S.fever ??= {}; S.fever[id] = S.chapter || 1; tally('b6Caught');
-  note(`${id === 'sgt' ? 'You have' : NAME(id) + ' has'} the fever${why ? ` (${why})` : ''}. −4 health and −1 to hit until it is treated.`, 'bad'); save(); return true; }
+  note(`${id === 'sgt' ? 'You have' : NAME(id) + ' has'} the fever${why ? ` (${why})` : ''}. \u22124 health and \u22121 to hit until it is treated.`, 'bad'); save(); return true; }
 function b6Cure(id, how = ''){ if (!b6Fevered(id)) return false; delete S.fever[id]; tally('b6Cured');
   note(`${id === 'sgt' ? 'Your' : NAME(id) + '\'s'} fever breaks${how ? ` (${how})` : ''}.`, 'good'); save(); return true; }
 const b6CanCure = () => !!(b6On() && (HEALER() || (S.f && S.f.b6_soliel)));
@@ -77698,10 +77699,10 @@ Object.assign(TPL, {
 Object.assign(VERB, {mehet:'slings a shot at', ottar:'brings the long sword down on', brannoc:'swings a boarding axe at', ressa:'cuts at'});
  
 Object.assign(PICKS[3], {
-  mehet:[['quickshot', 'Potter\'s Aim', 'Once a fight: two sling-shots at one target within range (three from level 6). He threw clay at a mark for thirty years before he threw it at people.'], ['ghost', 'Nobody\'s Townsman', 'Enemies take −2 to hit Mehet. A man who has walked out of one burning city knows where not to stand in the next.']],
+  mehet:[['quickshot', 'Potter\'s Aim', 'Once a fight: two sling-shots at one target within range (three from level 6). He threw clay at a mark for thirty years before he threw it at people.'], ['ghost', 'Nobody\'s Townsman', 'Enemies take \u22122 to hit Mehet. A man who has walked out of one burning city knows where not to stand in the next.']],
   ottar:[['shieldwall', 'Shield of the Wolves', 'Squadmates standing next to Ottar get +2 armour. The Perish fight in a line, and the line is the point.'], ['holdline', 'The Wolf Holds', 'Ottar\'s free swings are unlimited and hit +2. What comes past a Grey Helm comes past bleeding.']],
-  brannoc:[['holdline', 'Repel Boarders', 'Brannoc\'s free swings are unlimited and hit +2. Anything that crosses his rail is cut on the way.'], ['snare', 'Fouled Line', 'Whatever the Boarding line hauls in is tangled in it: −2 to hit and −2 armour through its next turn.']],
-  ressa:[['twoblades', 'Both Knives', 'Ressa strikes twice a turn, the second with the off hand (1d4). She carries two for a reason.'], ['ghost', 'Already Buried Once', 'Enemies take −2 to hit Ressa. The fever looked straight at her and went past.']]});
+  brannoc:[['holdline', 'Repel Boarders', 'Brannoc\'s free swings are unlimited and hit +2. Anything that crosses his rail is cut on the way.'], ['snare', 'Fouled Line', 'Whatever the Boarding line hauls in is tangled in it: \u22122 to hit and \u22122 armour through its next turn.']],
+  ressa:[['twoblades', 'Both Knives', 'Ressa strikes twice a turn, the second with the off hand (1d4). She carries two for a reason.'], ['ghost', 'Already Buried Once', 'Enemies take \u22122 to hit Ressa. The fever looked straight at her and went past.']]});
 Object.assign(STATUP, {mehet:['guile', 'wits'], ottar:['might', 'wits'], brannoc:['might', 'guile'], ressa:['guile', 'wits']});
 Object.assign(TPL_ROLES, {mehet:['light', 'ranged', 'blade'], ottar:['heavy', 'mail', 'shield', 'blade', 'heavyweapon'], brannoc:['heavy', 'mail', 'blade', 'heavyweapon'], ressa:['light', 'blade']});
  
@@ -79880,7 +79881,7 @@ After a while the door opens a hand's width. An old man, a woman, a boy behind h
 
 ${b62Say({ohl:`Ohl stands back from the door, as the captain said, and looks at the three of them the way he looks at a wound. "They're clean," he says, low. "So far. If they go out on the road with the rest of the country, they won't be by morning."`, brisk:`Brisk stands back from the door with her shield and waits for the order. Either order.`, _:'The squad stands back from the door, and waits for you.'})}${b62If('brannoc', `\n\nBrannoc has taken his helm off, in the rain, without seeming to notice.`)}${b62If('kettle', `\n\nKettle has a burner in her hand. She has not cracked the timer.`)}`,
         ch:[{t:'"The Fist says fire it. Get out, up the hill path, now. Then we burn it."', fx:()=>{ S.f.b6_c2_key = 'burn'; S.f.b6_c2_ph = 4; S.f.b6_c2_family = 'fled';
-              b62L('brisk', 1); b62L('ohl', -1); b62L('brannoc', -1); if (b6In('kettle') && (S.inv.burner || 0) > 0) { S.inv.burner -= 1; S.f.b6_c2_burner = 1; note('−1 burner.', 'bad'); } }, go:'b6_c2_burn'},
+              b62L('brisk', 1); b62L('ohl', -1); b62L('brannoc', -1); if (b6In('kettle') && (S.inv.burner || 0) > 0) { S.inv.burner -= 1; S.f.b6_c2_burner = 1; note('\u22121 burner.', 'bad'); } }, go:'b6_c2_burn'},
             {t:'"We go round. The roofs stay. Shut the door, and keep it shut."', fx:()=>{ S.f.b6_c2_key = 'pass'; S.f.b6_c2_ph = 4; S.f.b6_c2_family = 'roofs';
               b62L('ohl', 1); b62L('brannoc', 1); b62L('brisk', -1); const w = b62Carrier(); if (w) { b6Catch(w, 'the family in the last house'); S.f.b6_c2_passWho = w; } }, go:'b6_c2_pass'},
             {t:'Not yet.', go:()=>startExplore()}]}; },
@@ -81360,7 +81361,7 @@ const b64Next = () => { const f = S.f;
 Object.assign(TRICKS, {
   b6_c4_vinegar:{name:'The Surgeons\' Vinegar', ch:4, use:'fight', ab:'t_b6_c4_vinegar', where:'the surgeons\' tents before G\'danisban, from an orderly at the bedding pits',
     lore:'Behind the surgeons\' tents the orderlies burn the bedding of the dead in pits, damped down with vinegar so it smokes instead of flaring. The smoke lies low and yellow and stings the eyes of anyone who stands in it, and it hides everything behind it. An orderly with a scarf over his face and a pot on a pole showed the squad how to carry a smoulder of it and tip it out where it is wanted.',
-    get fx(){ return `Once a fight: a 3×3 of bedding-smoke within 5, for ${2 + lvAt(5)} rounds. Nothing shoots into it, out of it or through it, and enemies standing in it are −2 to hit, coughing. Not sorcery: the plague in the warrens does not touch it.`; }},
+    get fx(){ return `Once a fight: a 3×3 of bedding-smoke within 5, for ${2 + lvAt(5)} rounds. Nothing shoots into it, out of it or through it, and enemies standing in it are \u22122 to hit, coughing. Not sorcery: the plague in the warrens does not touch it.`; }},
 });
 Object.assign(AB, {
   t_b6_c4_vinegar:{name:TRICKS.b6_c4_vinegar.name, trick:'b6_c4_vinegar', aoe:1, range:5, smoke:true, darkness:true, desc:()=>TRICKS.b6_c4_vinegar.fx,
@@ -82831,7 +82832,7 @@ An old man from one of the coast villages is squatting beside it, changing the w
       ch:[{t:'Leave something at the cairn.', req:()=>!S.f.b6_c5_left, fx:()=>{ S.f.b6_c5_left = 1; b65L('haddat', 1); b65L('marrow', 1); b65L('sathi', 1); b65L('warlock', 1); }, go:'b6_c5_shrine_left'},
           {t:'Ask him what the coast says about the fleet. (an old man, wary of soldiers)', check:['guile', 15], req:()=>!S.f.b6_c5_coast,
             edges:id=>[id === 'haddat' && ['Haddat speaks the coast tongue', 2], id === 'mehet' && ['Mehet is of Seven Cities', 2], id === 'sgt' && ['you walked the Chain', 1]],
-            near:{t:()=>`Yes, but he answers in a long stream of coast dialect, and ${b65Nm(b65Who())} has to work for every word of it, and comes away with a headache. Rattled: −1 on the next check.`, fx:()=>b65Rattle(b65Who())},
+            near:{t:()=>`Yes, but he answers in a long stream of coast dialect, and ${b65Nm(b65Who())} has to work for every word of it, and comes away with a headache. Rattled: \u22121 on the next check.`, fx:()=>b65Rattle(b65Who())},
             fx:()=>{ S.f.b6_c5_coast = 1; }, go:'b6_c5_shrine_coast', fail:'b6_c5_shrine_no'},
           {t:'Not now.', go:()=>startExplore()}]}),
     b6_c5_shrine_left:()=>({sp:'A cairn by the road', scene:'b6_c5_road', txt:
@@ -82947,7 +82948,7 @@ They are not from this village. The village is not going anywhere.${b65Say({hess
       ch:[{t:'"Put it down. All of it."', req:()=>!S.f.b6_c5_villageDone, go:()=>startBattle('b6_c5_village', {})},
           {t:'Get round behind them through the houses. (shut doors, and what is behind them)', check:['guile', 15], req:()=>!S.f.b6_c5_villageDone,
             edges:id=>[id === 'mehet' && ['Mehet knows these houses', 2], id === 'tebbet' && ['Tebbet moves quiet', 1]],
-            near:{t:()=>`Yes, but the way through the houses is through the houses, and ${b65Nm(b65Who())} will not forget one of the rooms. Rattled: −1 on the next check.`, fx:()=>b65Rattle(b65Who())},
+            near:{t:()=>`Yes, but the way through the houses is through the houses, and ${b65Nm(b65Who())} will not forget one of the rooms. Rattled: \u22121 on the next check.`, fx:()=>b65Rattle(b65Who())},
             go:()=>startBattle('b6_c5_village', nearMiss() ? {} : {surprise:'p'}), fail:'b6_c5_houses_seen'},
           {t:'Not now.', go:()=>startExplore()}]}),
     b6_c5_houses_seen:()=>({sp:'The houses', scene:'b6_c5_village', txt:
@@ -83107,7 +83108,7 @@ ${b65Say({marrow:`Marrow sits in the sand and has them come to her, and stops at
 
 It takes a long time. The fire burns down and somebody builds it up again. Then the shaking stops, and the sweat goes cold, and the fevered sleep, properly, for the first time in days.
 
-${h ? `${NAME(h)} sits back on ${h === 'sgt' ? 'your' : 'her'} heels grey to the lips and does not get up for a while. Rattled: −1 on the next check.` : ''}`,
+${h ? `${NAME(h)} sits back on ${h === 'sgt' ? 'your' : 'her'} heels grey to the lips and does not get up for a while. Rattled: \u22121 on the next check.` : ''}`,
         ch:[{t:'Back to the fire.', go:'b6_c5_fire'}]}; },
     b6_c5_fire_talk:()=>{ const ln = [];
       if (b6In('haddat')) ln.push(`Haddat is cleaning the blue shield with sand, slowly, the way she does when she is thinking. "Hissar is behind us," she says. "And Aren, and Raraku, and that city." She works the sand round the rim. "I was born in Seven Cities, Sergeant. I am going to be the first of my mother's people to leave it on a ship." She looks at the sea. "I thought I would mind more. I mind enough."`);
@@ -84651,7 +84652,7 @@ if (typeof ART !== 'undefined') { ART['item/b6_c7_greyhelmshield'] ??= ART['item
 Object.assign(TRICKS, {
   b6_c7_wall:{name:'The Grey Helms\' Wall', ch:7, use:'chapter', n:2, ab:'t_b6_c7_wall', where:'the Grey Helms\' drill on a transport\'s waist, at sea',
     lore:'The Perish fight in a wall of tall shields with the wolf on them, and the wall does not stand still: on a word it goes forward at a run, four paces, and whatever is in front of it goes down or goes over. The Grey Helms drilled it on the transport\'s waist every morning, and one of the squad learned the word.',
-    get fx(){ return `${trickTimes('b6_c7_wall')} a chapter: call the wall, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: −3 to hit through the next round. Grows with level. Not sorcery.`; }},
+    get fx(){ return `${trickTimes('b6_c7_wall')} a chapter: call the wall, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: \u22123 to hit through the next round. Grows with level. Not sorcery.`; }},
 });
 Object.assign(AB, {
   t_b6_c7_wall:{name:TRICKS.b6_c7_wall.name, trick:'b6_c7_wall', aoe:1, range:4, desc:()=>TRICKS.b6_c7_wall.fx,
@@ -85576,7 +85577,7 @@ B6CH7.finale = {
         return {nm, role, loyv, title, txt, where}; });
       if (sgt) sgt4Layer();
       body = `<div class="fin-k">${sgt ? 'The Fourth\'s sergeant' : gone ? (pg.dead ? 'The Fourth · the fallen' : 'The Fourth · waiting') : 'The Fourth'}</div>
-      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? `<span class="fin-mark ${pg.dead ? '' : 'away'}">${pg.dead ? '†' : 'gone'}</span>` : ''}</div>
+      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? `<span class="fin-mark ${pg.dead ? '' : 'away'}">${pg.dead ? '\u2020' : 'gone'}</span>` : ''}</div>
         <div class="fin-who"><h2>${esc(info.nm)}</h2><div class="r">${esc(info.role)}</div>${sgt ? '' : gone ? (info.where ? `<div class="pips">${esc(info.where)}</div>` : '') : `<div class="pips">${info.loyv}</div>`}</div></div>
       <h3 class="fin-h">${esc(info.title)}</h3><div class="narr fin-txt">${fmt(info.txt || '')}</div>`;
       finAnim = t => { const cv = $('#fpc'); if (!cv) { finAnim = null; return; }
@@ -86656,7 +86657,7 @@ function playB6Bones(opt = {}){
   const call = () => { if (!g.callReady) return; g.callReady = false; g.callUsed = true; AUDIO.play('click');
     const r = g.check = b6gRoll('guile', 13, null, [['she has cheated at bones since she could walk', 2, 'sathi'], ['he counts the faces as they fall', 1, 'tangle'], ['you have heard every argument a blanket can hold', 1, 'sgt']]);
     if (r.ok) { g.turn = g.lastTurn; say('', `${r.who === 'sgt' ? 'You pick' : `${NAME(r.who)} picks`} the bone up and turns it in the firelight. "Cocked," ${r.who === 'sgt' ? 'you say' : b6gHe(r.who) + ' says'}. "Landed on the blanket's edge." The recruit looks at the edge, and at your stripes, and lets it be thrown again.`); }
-    else if (r.tier === 'near') { g.turn = g.lastTurn; g.net -= 1; say('The recruits\' corporal', `"Fine. Throw it again." She holds out a hand. "A silver for the argument, Sergeant. We have a lot of argument in the draft, and it all costs." <span class="dim">(−1)</span>`); }
+    else if (r.tier === 'near') { g.turn = g.lastTurn; g.net -= 1; say('The recruits\' corporal', `"Fine. Throw it again." She holds out a hand. "A silver for the argument, Sergeant. We have a lot of argument in the draft, and it all costs." <span class="dim">(\u22121)</span>`); }
     else { say('The recruit', '"It landed flat, Sergeant. Everyone saw." Everyone did.'); T(pass, 700); } };
   const tumble = cb => { g.busy = true; g.roll = performance.now(); AUDIO.play('shuffle'); draw();
     T(() => { const a = 1 + R(6), b = 1 + R(6); g.dice = [a, b]; g.roll = 0; AUDIO.play('dice', !(a === 1 || b === 1)); cb(a, b); }, REDUCE() ? 150 : 600); };
@@ -86809,7 +86810,7 @@ function playWhosNext(opt = {}){
         : g.busy ? `<button class="btn" disabled data-bot="1">The corporal's hand is in the helmet</button>`
         : B6G_SQUADS.map((s, i) => `<button class="btn ${g.mark === i ? 'on' : ''}" data-sq="${i}" data-bot="1">${s}</button>`).join('') + `<button class="btn primary" id="wnDraw" data-bot="1" ${g.mark == null ? 'disabled' : ''}>Draw</button>` + (g.counted ? '' : `<button class="btn" id="wnCount" data-bot="1">Count the stones (once)</button>`)}</div>
       <p class="fine">Chalk your mark against the squad you think is next, then the corporal draws. A squad with fewer tallies has more stones in the helmet. Two of three right and the corporal owes you.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>6</kbd> a squad · <kbd>Space</kbd> draw · <kbd>C</kbd> count · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>6</kbd> a squad · <kbd>Space</kbd> draw · <kbd>C</kbd> count · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-sq]').forEach(b => b.onclick = () => { AUDIO.play('click'); mark(+b.dataset.sq); });
     if ($('#wnDraw')) $('#wnDraw').onclick = () => drawLot();
     if ($('#wnCount')) $('#wnCount').onclick = () => count();
@@ -86946,7 +86947,7 @@ function playSigns(opt = {}){
         : g.phase === 'show' ? `<button class="btn" disabled data-bot="1">Watching</button>`
         : B6G_SIGNS.map(([n], i) => `<button class="btn" data-sg="${i}" data-bot="1">${n}</button>`).join('') + (!g.asked ? `<button class="btn" id="sgAgain" data-bot="1">Ask for it again, slower (once)</button>` : '')}</div>
       <p class="fine">Watch the run of signs, then give it back in order: ${B6G_SIGNS.map(([n, w]) => `${n}, ${w}`).join('; ')}. One wrong and the run is over.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>4</kbd> a sign · <kbd>Space</kbd> next · <kbd>A</kbd> again · <kbd>Esc</kbd> step back</p>`),
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>4</kbd> a sign · <kbd>Space</kbd> next · <kbd>A</kbd> again · <kbd>Esc</kbd> step back</p>`),
     bind = () => { document.querySelectorAll('#mgPanel [data-sg]').forEach(b => b.onclick = () => give(+b.dataset.sg)); if ($('#sgGo')) $('#sgGo').onclick = () => { AUDIO.play('click'); next(); }; if ($('#sgAgain')) $('#sgAgain').onclick = () => again(); if ($('#sgDone')) $('#sgDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; },
     redraw = () => { draw(); bind(); };
   const show = () => { g.phase = 'show'; g.show = -1; g.at = 0; redraw(); let i = 0;
@@ -87164,7 +87165,7 @@ const b7Open = () => b7Rising() >= 3, b7Guides = () => b7Rising() >= 6;
 function b7Rise(n, why = ''){ if (!b7On() || !n) return b7Rising(); const st = b7S(), was = st.rise, t0 = b7RiseTier(was);
   st.rise = clamp(was + n, 0, B7_RISEMAX); const d = st.rise - was; if (!d) return st.rise; st.hi = Math.max(st.hi || 0, st.rise);
   tally(d > 0 ? 'b7Rose' : 'b7Fell', Math.abs(d));
-  note(`The Rising ${d > 0 ? '+' : '−'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.rise} of ${B7_RISEMAX}.`, d > 0 === (b7Thread() === 't') ? 'good' : 'bad');
+  note(`The Rising ${d > 0 ? '+' : '\u2212'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.rise} of ${B7_RISEMAX}.`, d > 0 === (b7Thread() === 't') ? 'good' : 'bad');
   const t1 = b7RiseTier(st.rise); if (t1 !== t0) note(`${B7_RISEW[t1]}.`, d > 0 ? 'good' : 'bad');
   if (typeof updChain === 'function') updChain(); save(); return st.rise; }
 const b7File = () => b7S().file || 0;
@@ -87244,8 +87245,8 @@ Object.assign(STATUP, {doss:['might', 'wits'], wenna:['guile', 'wits'], ilsa:['w
 Object.assign(TPL_ROLES, {doss:['heavy', 'mail', 'blade', 'heavyweapon'], wenna:['light', 'blade', 'reach', 'ranged'], ilsa:['light', 'blade'], sorvan:['heavy', 'mail', 'shield', 'blade', 'reach']});
 Object.assign(PICKS[3], {
   doss:[['holdline', 'The Long Row', 'Doss\'s free swings are unlimited and hit +2. Twenty-six harvests taught him to keep swinging until the row is done.'], ['shieldwall', 'Stand Behind the Flail', 'Squadmates standing next to Doss get +2 armour. Nothing gets close to a man swinging that.']],
-  wenna:[['snare', 'The Gaff Twist', 'Whatever the gaff hauls in is tangled: −2 to hit and −2 armour through its next turn. She has landed bigger, and wetter.'], ['ghost', 'Low Tide', 'Enemies take −2 to hit Wenna. She is never quite where the water was.']],
-  ilsa:[['ghost', 'Nobody Notices a Clerk', 'Enemies take −2 to hit Ilsa. Six years of being looked through.'], ['sappers_eye', 'Read the File', 'The squad rolls +2 initiative, and Ilsa\'s free swings hit +2. She has read what they will do before they do it.']],
+  wenna:[['snare', 'The Gaff Twist', 'Whatever the gaff hauls in is tangled: \u22122 to hit and \u22122 armour through its next turn. She has landed bigger, and wetter.'], ['ghost', 'Low Tide', 'Enemies take \u22122 to hit Wenna. She is never quite where the water was.']],
+  ilsa:[['ghost', 'Nobody Notices a Clerk', 'Enemies take \u22122 to hit Ilsa. Six years of being looked through.'], ['sappers_eye', 'Read the File', 'The squad rolls +2 initiative, and Ilsa\'s free swings hit +2. She has read what they will do before they do it.']],
   sorvan:[['holdline', 'The Lance Line', 'Sorvan\'s free swings are unlimited and hit +2. A lancer on foot is still a lancer.'], ['shieldwall', 'Bluerose Scale', 'Squadmates standing next to Sorvan get +2 armour. The company rode knee to knee. He stands that way still.']],
 });
 
@@ -91922,7 +91923,7 @@ const b75Told = () => !S.f.b7_c5_bailiffDone;
 Object.assign(TRICKS, {
   b7_c5_square:{name:'Hold the Square', ch:5, use:'chapter', n:2, ab:'t_b7_c5_square', where:'the square of a mill village on the river, at noon, with the shutters closed',
     lore:'The old legions fought in a square when they were caught in the open: four shields facing out, the corners locked, nobody looking behind because somebody else is. Most soldiers learn that much. The rest of it is older, and fewer know it: on a word, the square does not stand. It steps, all four faces at once, three paces, and what is in front of the shields meets the whole weight of the squad at the same heartbeat.',
-    get fx(){ return `${trickTimes('b7_c5_square')} a chapter: call the square, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: −3 to hit through the next round. Grows with level. Not sorcery.`; }},
+    get fx(){ return `${trickTimes('b7_c5_square')} a chapter: call the square, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: \u22123 to hit through the next round. Grows with level. Not sorcery.`; }},
 });
 Object.assign(AB, {
   t_b7_c5_square:{name:TRICKS.b7_c5_square.name, trick:'b7_c5_square', aoe:1, range:4, desc:()=>TRICKS.b7_c5_square.fx,
@@ -93007,7 +93008,7 @@ const b76TeachNm = () => ({perrit:'Perrit', ammet:'Ammet', escort:'The old escor
 Object.assign(TRICKS, {
   b7_c6_ward:{name:'The Cadre\'s Ward', ch:6, use:'fight', ab:'t_b7_c6_ward', where:'the line below the cadre\'s ridge, at dawn, with something being built over everyone\'s heads',
     lore:'The cadre is taught to put a ward of the Holds over a stretch of the line before a battle: a grey that sits on the ground and that no archer on the other side can see through, so the bows lose the line and shoot at nothing. It is the first thing a cadre mage learns that is any use, and the last thing the army thanks them for. The surgeons\' tents learned the soldier\'s version of it long ago: a pot of wet bedding on a fire makes a smoke that lies low and hides a stretcher party. Either way the trick is the same. Put the grey where the bows are looking.',
-    get fx(){ return `Once a fight: a 3×3 of grey within 5, for ${2 + lvAt(5)} rounds, a ward of the Holds or a pot of wet bedding, whichever the bearer knows. Nothing shoots into it, out of it or through it, and enemies standing in it are −2 to hit. Grows with level.`; }},
+    get fx(){ return `Once a fight: a 3×3 of grey within 5, for ${2 + lvAt(5)} rounds, a ward of the Holds or a pot of wet bedding, whichever the bearer knows. Nothing shoots into it, out of it or through it, and enemies standing in it are \u22122 to hit. Grows with level.`; }},
 });
 Object.assign(AB, {
   t_b7_c6_ward:{name:TRICKS.b7_c6_ward.name, trick:'b7_c6_ward', aoe:1, range:5, smoke:true, darkness:true, desc:()=>TRICKS.b7_c6_ward.fx,
@@ -94187,10 +94188,10 @@ const b77LethRoad = () => B7_LETHROADS.includes(S.f.b7_lethRoad) ? S.f.b7_lethRo
 Object.assign(TRICKS, {
   b7_c7_luck:{name:'The Crowd\'s Luck', ch:7, use:'chapter', n:2, ab:'t_b7_c7_luck', where:'a bridge in Letheras on the city\'s last day, with the crowd on it',
     lore:'The poor of Letheras spin a dock on its edge on a thumbnail when the bread is short, or the bailiff is at the end of the street, and catch it, and do not look at which face came up. The crowd, they say, always wins in the end, because there are more of it. It is not the Errant\'s coin. It is the crowd\'s. It wants paying for afterward, like everything in Lether.',
-    get fx(){ return `${trickTimes('b7_c7_luck')} a chapter: spin the coin after a failed check and roll it again, or before an attack and roll twice, keeping the better. The crowd wants paying: the squad's next check is −2. One more use from level 5. Not sorcery.`; }},
+    get fx(){ return `${trickTimes('b7_c7_luck')} a chapter: spin the coin after a failed check and roll it again, or before an attack and roll twice, keeping the better. The crowd wants paying: the squad's next check is \u22122. One more use from level 5. Not sorcery.`; }},
 });
 Object.assign(AB, {
-  t_b7_c7_luck:{name:TRICKS.b7_c7_luck.name, trick:'b7_c7_luck', self:true, free:true, desc:()=>'Spin the crowd\'s coin: this turn\'s attack rolls twice and keeps the better. The crowd wants paying: the squad\'s next check is −2. Does not use the action.',
+  t_b7_c7_luck:{name:TRICKS.b7_c7_luck.name, trick:'b7_c7_luck', self:true, free:true, desc:()=>'Spin the crowd\'s coin: this turn\'s attack rolls twice and keeps the better. The crowd wants paying: the squad\'s next check is \u22122. Does not use the action.',
     ok:u=>!B.acted && u.luckyTurn !== B.turn,
     run(u){ u.luckyTurn = B.turn; S.push = 1; AUDIO.play('coin'); float(u, 'the crowd\'s coin', '#e8c073'); sparks(u.x, u.y, 10, '#e8c073', .4); blog(`${u.name} spins a dock on a thumbnail, the way the poor of Letheras do, and catches it, and does not look.`); }},
 });
@@ -94202,7 +94203,7 @@ Object.assign(AB, {
   trickLeft = function(k){ return _tl(luck(k) ? 'b7_c7_luck' : k); };
   spendTrick = function(k){ if (!luck(k)) return _sp(k); _sp('b7_c7_luck'); S.tricks.pull = {who:S.tricks.b7_c7_luck.who, ch:7, b77:1}; };
   rollDice = function(r, done, spun){ if (S && S.tricks && S.tricks.pull && S.tricks.pull.b77) delete S.tricks.pull; return _rd(r, done, spun); };
-  note = function(t, c){ if (b7On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(−2\)\./, 'spins a dock on a thumbnail, the crowd\'s way. It comes down the other way; the crowd wants paying on the next check (−2).'); return _nt(t, c); };
+  note = function(t, c){ if (b7On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(\u22122\)\./, 'spins a dock on a thumbnail, the crowd\'s way. It comes down the other way; the crowd wants paying on the next check (\u22122).'); return _nt(t, c); };
   blog = function(m){ if (b7On() && typeof m === 'string') m = m.replace('<em>The Lady pulls.</em>', '<em>The crowd\'s coin spins.</em>'); return _bl(m); };
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') { const mo = new MutationObserver(() => { if (!b7On() || !(S && S.tricks && S.tricks.b7_c7_luck && !S.tricks.pull)) return; const b = document.getElementById('dPull'); if (b && !b.dataset.b77) { b.dataset.b77 = 1; b.textContent = `Spin the crowd's coin · The Crowd's Luck (${trickLeft('pull')} left)`; } });
     const go = () => { const sh = document.getElementById('sheet'); if (sh) mo.observe(sh, {childList:true, subtree:true}); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); } }
@@ -94772,7 +94773,7 @@ A man near the Third sees you watching, and grins, and puts his finger on the si
       ch:[{t:'Back to the street.', go:()=>startExplore()}]}),
  
     b7_c7_broadsheet:()=>({sp:'A torn broadsheet', scene:'b7_city_burning', txt:
-`A broadsheet pasted on a shop's shutter, half torn off, the black letters still clear on what is left: *THE LOYAL AND THE DISLOYAL. Citizens are reminded that the Invigilator* … and the rest is gone. Someone has drawn a rat over the Invigilator's name, and somebody else has drawn a better one beside it.${b77Say({doss:' Doss cannot read it. He asks what it says, and when he is told, he tears off the rest of it and puts it in his shirt.', _:''})}`,
+`A broadsheet pasted on a shop's shutter, half torn off, the black letters still clear on what is left: *THE LOYAL AND THE DISLOYAL. Citizens are reminded that the Invigilator* \u2026 and the rest is gone. Someone has drawn a rat over the Invigilator's name, and somebody else has drawn a better one beside it.${b77Say({doss:' Doss cannot read it. He asks what it says, and when he is told, he tears off the rest of it and puts it in his shirt.', _:''})}`,
       ch:[{t:'Back to the street.', go:()=>startExplore()}]}),
 
  
@@ -95123,7 +95124,7 @@ B7CH7.finale = {
       const where = gone && h.dead && h.dead[id] ? [h.dead[id].where, h.dead[id].ch ? `Chapter ${h.dead[id].ch}` : ''].filter(Boolean).join(' · ') : '';
       if (sgt) sgtLLayer();
       body = `<div class="fin-k">${sgt ? 'The Sixth\'s sergeant' : gone ? 'The Sixth · the fallen' : L.label === 'Waiting' ? 'The Sixth · waiting' : 'The Sixth'}</div>
-      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">†</span>' : ''}</div>
+      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">\u2020</span>' : ''}</div>
         <div class="fin-who"><h2>${esc(nm)}</h2><div class="r">${esc(role)}</div>${sgt ? '' : gone ? (where ? `<div class="pips">${esc(where)}</div>` : '') : `<div class="pips">${loyLabel(L.loy || 0)}</div>`}</div></div>
       <h3 class="fin-h">${esc(L.title || '')}</h3><div class="narr fin-txt">${fmt(L.txt || '')}</div>`;
       finAnim = t => { const cv = $('#fpc'); if (!cv) { finAnim = null; return; }
@@ -96115,7 +96116,7 @@ function playB7Ships(opt = {}){
   const call = () => { if (g.phase !== 'call') return; g.callUsed = true; AUDIO.play('click');
     const r = g.check = b7gRoll('guile', 13, null, [['she has argued dice off every blanket from Hissar to here', 2, 'sathi'], ['he counts the faces as they fall', 1, 'tangle'], ['you have heard every argument a dice game can hold', 1, 'sgt']]);
     if (r.ok) { g.me.throws = 2; g.phase = 'me'; say('', `${b7gWho(r)} ${b7gV(r, 'point', 'points')} at the sand by the shield's rim, where a die is half buried and leaning. "Cocked," ${b7gV(r, 'you say', b7gHe(r.who) + ' says')}. The marine looks at it, and at the ships burning, and shrugs. "Throw it again, then. Tonight of all nights."`); }
-    else if (r.tier === 'near') { g.me.throws = 2; g.phase = 'me'; g.net -= 1; say('The marine', `"Fine. Throw it." He holds out a hand. "A silver for my rum, heavy, for the argument. We burned the rum with the boats." <span class="dim">(−1)</span>`); }
+    else if (r.tier === 'near') { g.me.throws = 2; g.phase = 'me'; g.net -= 1; say('The marine', `"Fine. Throw it." He holds out a hand. "A silver for my rum, heavy, for the argument. We burned the rum with the boats." <span class="dim">(\u22121)</span>`); }
     else { say('The marine', '"Flat as a plank. Everyone saw." Everyone did.'); T(finish, 700); } };
   const finish = () => { if (g.phase === 'over' || g.phase === 'stake') return; g.phase = 'over'; g.games++; const a = score(g.me), b = score(g.opp);
     if (a > b) { g.net += g.stake; g.won++; mgDeed('b7ShipsWon'); AUDIO.play('coin'); say('The marine', `You take ${g.stake} silver. ${b7gPick(['"Heavies," he says, to his squad. "They float, apparently."', '"There goes my pay. Not that there is anywhere to spend it now."'])}`); }
@@ -96325,7 +96326,7 @@ function playB7Horse(opt = {}){
   const result = () => ({bought:g.bought.length, spent:g.spent, won:g.over && g.bought.length === 3 && g.spent <= B7G_PURSE, done:g.over});
   mgOpen({kick:'Kravos Hill · the horse lines', title:'The Horse-Trade', leaveText:'Leave the lines', done:r => opt.after && opt.after(r), leave:() => mgClose(Object.assign(result(), {left:true, done:false, won:false}))}); on = b7gOn();
   const offers = () => [...new Set([2, 4, 7, 10].map(d => g.ask - d))].filter(o => o >= 1 && o < g.ask);
-  const draw = () => mgPanel(`<div class="cpbar"><span>${g.over ? 'The lines are quiet' : `Horse ${g.i + 1} of 3`}</span><span>Purse left <b>${b7Coin(B7G_PURSE - g.spent)}</b></span><span>${g.phase === 'haggle' ? `Patience ${'●'.repeat(g.pat)}${'○'.repeat(3 - g.pat)}` : ''}</span></div>
+  const draw = () => mgPanel(`<div class="cpbar"><span>${g.over ? 'The lines are quiet' : `Horse ${g.i + 1} of 3`}</span><span>Purse left <b>${b7Coin(B7G_PURSE - g.spent)}</b></span><span>${g.phase === 'haggle' ? `Patience ${'\u25CF'.repeat(g.pat)}${'\u25CB'.repeat(3 - g.pat)}` : ''}</span></div>
       ${g.talk}${b7gRollHTML(g.check)}
       ${g.phase === 'haggle' && g.known ? `<p class="fine">He will take ${b7Coin(g.floor)} for this one, not a dock under.</p>` : ''}
       <div class="row mgbtns">${g.over ? `<button class="btn primary" id="htDone" data-bot="1">Back to the fire</button>`
@@ -96333,7 +96334,7 @@ function playB7Horse(opt = {}){
         : g.busy ? `<button class="btn" disabled data-bot="1">He is thinking about it</button>`
         : `${g.pat > 0 ? offers().map(o => `<button class="btn" data-of="${o}" data-bot="1">Offer ${b7Coin(o)}</button>`).join('') : ''}<button class="btn primary" id="htPay" data-bot="1">Pay ${b7Coin(g.ask)}${g.pat > 0 ? '' : ', his last price'}</button>${!g.looked && g.pat > 0 ? `<button class="btn" id="htLook" data-bot="1">Look in its mouth (once)</button>` : ''}`}</div>
       <p class="fine">Three pack horses on ${b7Coin(B7G_PURSE)} of the company's money. Offer at or above his floor and he takes it; under it he comes down a little and loses a little patience. Out of patience, his price is his last.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>4</kbd> an offer · <kbd>Space</kbd> pay · <kbd>L</kbd> look · <kbd>Esc</kbd> leave</p>`),
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>4</kbd> an offer · <kbd>Space</kbd> pay · <kbd>L</kbd> look · <kbd>Esc</kbd> leave</p>`),
     bind = () => { document.querySelectorAll('#mgPanel [data-of]').forEach(b => b.onclick = () => offer(+b.dataset.of));
       if ($('#htGo')) $('#htGo').onclick = () => { AUDIO.play('click'); lead(); }; if ($('#htPay')) $('#htPay').onclick = () => buy(g.ask); if ($('#htLook')) $('#htLook').onclick = () => look();
       if ($('#htDone')) $('#htDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; },
@@ -96392,7 +96393,7 @@ function b7HorsePay(r){ if (!r) return; S.f.b7_horse = {bought:r.bought, spent:r
 
 const B7G_WAGERCAP = 8, B7G_WORDS = [['King', 2], ['Emperor', 3], ['Liberator', 4], ['Saviour', 5], ['Free Lether', 6], ['The Errant', 8]];
 const B7G_CROWD = ['Saviour', 'Emperor'];
-const B7G_FRAG = {Saviour:['…our…', 'Sa…', '…viour'], Emperor:['Em…', '…ror…', '…peror'], King:['…ing…'], Liberator:['…tor…'], 'Free Lether':['…ee…'], 'The Errant':['…rant…']};
+const B7G_FRAG = {Saviour:['\u2026our\u2026', 'Sa\u2026', '\u2026viour'], Emperor:['Em\u2026', '\u2026ror\u2026', '\u2026peror'], King:['\u2026ing\u2026'], Liberator:['\u2026tor\u2026'], 'Free Lether':['\u2026ee\u2026'], 'The Errant':['\u2026rant\u2026']};
 function playB7Wager(opt = {}){
   let on = () => true; const T = (f, ms) => setTimeout(() => { if (on()) f(); }, ms * b7gSp());
   const word = opt.word || B7G_CROWD[R(2)];
@@ -96414,7 +96415,7 @@ function playB7Wager(opt = {}){
         : g.phase === 'word' ? `<button class="btn primary" id="wgWord" data-bot="1">The crowd's word</button>`
         : `<button class="btn" disabled data-bot="1">Listening</button>`}</div>
       <p class="fine">After each gust, chalk one marker (a silver) on a word at the odds of the moment, or hold. When the crowd gives its word, as you hear it from this corner, markers on it pay their odds. The slate pays at most ${B7G_WAGERCAP} silver over what you staked, once.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>6</kbd> a marker · <kbd>Space</kbd> listen / hold · <kbd>W</kbd> the wall · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>6</kbd> a marker · <kbd>Space</kbd> listen / hold · <kbd>W</kbd> the wall · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-wd]').forEach(b => b.onclick = () => mark(+b.dataset.wd));
     if ($('#wgListen')) $('#wgListen').onclick = () => listen(); if ($('#wgClimb')) $('#wgClimb').onclick = () => climb();
     if ($('#wgHold')) $('#wgHold').onclick = () => hold(); if ($('#wgWord')) $('#wgWord').onclick = () => crowd();
@@ -96624,7 +96625,7 @@ const b8ConTier = (c = b8Contract()) => c >= 10 ? 'grandmaster' : c >= 8 ? 'vete
 function b8Con(n, why = ''){ if (!b8On() || !n) return b8Contract(); const st = b8S(), was = st.con, t0 = b8ConTier(was);
   st.con = clamp(was + n, 0, B8_CONMAX); const d = st.con - was; if (!d) return st.con; st.hi = Math.max(st.hi ?? was, st.con); st.lo = Math.min(st.lo ?? was, st.con);
   tally(d > 0 ? 'b8ConUp' : 'b8ConDown', Math.abs(d));
-  note(`The Contract ${d > 0 ? '+' : '−'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.con} of ${B8_CONMAX}.`, d > 0 ? 'bad' : 'good');
+  note(`The Contract ${d > 0 ? '+' : '\u2212'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.con} of ${B8_CONMAX}.`, d > 0 ? 'bad' : 'good');
   const t1 = b8ConTier(st.con); if (t1 !== t0) note(`The Fourth is ${B8_CONW[t1]} now.`, d > 0 ? 'bad' : 'good');
   if (typeof updChain === 'function') updChain(); save(); return st.con; }
 const B8_ROOFS = [[0, []], [2, ['b8_knife', 'b8_knife']], [4, ['b8_knife', 'b8_knife', 'b8_knife']], [6, ['b8_knife', 'b8_knife', 'b8_veteran']],
@@ -96672,7 +96673,7 @@ Object.assign(VERB, {vasso:'puts a Guild knife into', edrem:'brings the mace dow
 Object.assign(STATUP, {vasso:['guile', 'wits'], edrem:['might', 'wits']});
 Object.assign(TPL_ROLES, {vasso:['light', 'blade'], edrem:['heavy', 'mail', 'shield', 'blade', 'heavyweapon']});
 Object.assign(PICKS[3], {
-  vasso:[['ropeswing', 'The Guild\'s Lines', 'Once a turn, without using his action: swing to any open tile within 3 (further as the squad levels). No free swings. Six years on the roofs.'], ['ghost', 'Nobody Saw the Knife', 'Enemies take −2 to hit Vasso. The Guild teaches you to be where nobody looked.']],
+  vasso:[['ropeswing', 'The Guild\'s Lines', 'Once a turn, without using his action: swing to any open tile within 3 (further as the squad levels). No free swings. Six years on the roofs.'], ['ghost', 'Nobody Saw the Knife', 'Enemies take \u22122 to hit Vasso. The Guild teaches you to be where nobody looked.']],
   edrem:[['holdline', 'The Pilgrims\' Road', 'Edrem\'s free swings are unlimited and hit +2. Nothing gets past him to the people behind.'], ['shieldwall', 'Old Grey Scale', 'Squadmates standing next to Edrem get +2 armour. The Domin drilled it into him. He has kept it.']],
 });
 const B8_DONE = {vasso:'b8_vassoDone', edrem:'b8_edremDone'};
@@ -96720,7 +96721,7 @@ const PATRON_KRUL = {sig:'krul', god:'K\'rul', title:'K\'rul, the old god of the
   Object.defineProperty(PATRONS, 'sgt', {configurable:true, enumerable:true, get(){ return S && S.book === 'tth' ? PATRON_TREACH : prev.get ? prev.get() : prev.value; }, set(v){  }}); }
 PATRONS.vasso = PATRON_KRUL;
 Object.assign(BOONS, {
-  'the dead':                 {key:'b8dead', name:'The dead march past', txt:'Every squadmate starts the fight with a ward of a tenth of their health, and enemies are −1 to hit.'},
+  'the dead':                 {key:'b8dead', name:'The dead march past', txt:'Every squadmate starts the fight with a ward of a tenth of their health, and enemies are \u22121 to hit.'},
   'the Guardians of the Gate':{key:'b8gate', name:'The Gate is held',     txt:'The first time each squadmate would go down, they stay up at 1 health and take a ward of a tenth of their health.'},
   'K\'rul':                   {key:'krul',   name:'The bell hums',        txt:'+1 to hit, and every squadmate heals 1 at the start of their turn.'},
 });
@@ -96748,7 +96749,7 @@ Object.entries(BOONS).forEach(([god, b]) => { BOON_BY_KEY[b.key] ??= Object.assi
 { const _startBattle = startBattle;
   startBattle = function(id, opt = {}){ const r = _startBattle(id, opt); if (!b8On() || !B) return r;
     if (boon('b8dead')) { party().filter(p => !p.ally).forEach(p => { const w = Math.round(p.maxhp * .1); if (w > (p.ward || 0)) p.ward = w; }); blog('<em>The dead march past.</em> Something grey stays with each of the squad, a ward against the next blow.'); }
-    if (B.def && B.def.pollen) blog('<em>The pollen is thick here.</em> It pulls at the mind: the squad is −1 to hit for the first three rounds.');
+    if (B.def && B.def.pollen) blog('<em>The pollen is thick here.</em> It pulls at the mind: the squad is \u22121 to hit for the first three rounds.');
     if (B.log && CARDS[S.card] && CARDS[S.card].fx) blog(`<em>${CARDS[S.card].name}:</em> ${CARDS[S.card].fx}`);
     return r; }; }
 
@@ -96780,10 +96781,10 @@ if (typeof ART !== 'undefined' && ART['item/hoodrep']) { ART['item/b8_hoodcharm'
 
 ITEMS.b8_kelykjug = {name:'A jug of kelyk', slot:'trinket', role:'any', who:null,
   line:'A stoppered clay jug, sticky at the neck, that smells of fruit gone over and something underneath the fruit. The pilgrims drink it and stop being frightened. Then they stop being much of anything. Ohl says it is a poor trade at any price, and he has seen most of the prices.'};
-ITEM_SPECIAL.b8_kelykjug = 'Drink, on its wearer\'s first turn of a fight: heal 2d6 and +2 to hit for that fight; afterwards the kelyk-sickness (−1 to hit) until the next fire';
+ITEM_SPECIAL.b8_kelykjug = 'Drink, on its wearer\'s first turn of a fight: heal 2d6 and +2 to hit for that fight; afterwards the kelyk-sickness (\u22121 to hit) until the next fire';
 INJURIES.kelyk = {name:'the kelyk-sickness', word:'the kelyk-sickness', hit:1, sev:0};
 { const _gi = giveInjury; giveInjury = function(u, pick){ if (!pick) { const ks = Object.keys(INJURIES).filter(k => k !== 'kelyk'); pick = ks[R(ks.length)]; } return _gi(u, pick); }; }
-AB.b8_drink = {name:'Drink the kelyk', self:true, free:true, desc:()=>`On your first turn of a fight, and it does not use the action: heal 2d6+${lvB()} and +2 to hit for the rest of the fight. Afterwards, the kelyk-sickness: −1 to hit until the next fire.`,
+AB.b8_drink = {name:'Drink the kelyk', self:true, free:true, desc:()=>`On your first turn of a fight, and it does not use the action: heal 2d6+${lvB()} and +2 to hit for the rest of the fight. Afterwards, the kelyk-sickness: \u22121 to hit until the next fire.`,
   ok:u=>!!(B && u && (B.round || 1) <= 1 && !B.used['b8drink_' + u.id] && wears(u, 'b8_kelykjug')),
   run(u){ B.used['b8drink_' + u.id] = 1; u.b8kelyk = true; heal(u, roll(2, 6, lvB())); AUDIO.play('heal'); sparks(u.x, u.y, 10, '#8a4a6a', .4); float(u, '+2 to hit', '#c8a0b8');
     blog(`${u.name} drinks from the jug. It is sweet, and then it is not.${b8In('ohl') && u.id !== 'ohl' ? ' Ohl watches, and says nothing, which is worse than anything he could have said.' : ''}`);
@@ -103700,10 +103701,10 @@ const b87Bell = () => (S.kit || []).includes('b8_c7_bell');
 Object.assign(TRICKS, {
   b8_c7_toll:{name:'The Toll Count', ch:7, use:'chapter', n:2, ab:'t_b8_c7_toll', where:'the lake shore in Darujhistan, the evening after every bell in the city rang for one death',
     lore:'Soldiers count. At every halt they count the squad, get the number, and check it. The day the whole city rang for one death, the Fourth sat on the shingle and counted the strokes the way it counts heads, twice, and found the second count comes out where you need it more often than the first. It is not a prayer. It is what you do with your hands while the bells go on.',
-    get fx(){ return `${trickTimes('b8_c7_toll')} a chapter: count it again after a failed check and roll it again, or before an attack and roll twice, keeping the better. The bell rings on after: the squad's next check is −2. One more use from level 5. Not sorcery. It does not use the action (one free trick a turn).`; }},
+    get fx(){ return `${trickTimes('b8_c7_toll')} a chapter: count it again after a failed check and roll it again, or before an attack and roll twice, keeping the better. The bell rings on after: the squad's next check is \u22122. One more use from level 5. Not sorcery. It does not use the action (one free trick a turn).`; }},
 });
 Object.assign(AB, {
-  t_b8_c7_toll:{name:TRICKS.b8_c7_toll.name, trick:'b8_c7_toll', self:true, free:true, desc:()=>'Count it again: this turn\'s attack rolls twice and keeps the better. The bell rings on: the squad\'s next check is −2. It does not use the action (one free trick a turn).',
+  t_b8_c7_toll:{name:TRICKS.b8_c7_toll.name, trick:'b8_c7_toll', self:true, free:true, desc:()=>'Count it again: this turn\'s attack rolls twice and keeps the better. The bell rings on: the squad\'s next check is \u22122. It does not use the action (one free trick a turn).',
     ok:u=>!B.acted && u.luckyTurn !== B.turn,
     run(u){ u.luckyTurn = B.turn; S.push = 1; AUDIO.play('coin'); float(u, 'counted twice', '#c8c0b0'); sparks(u.x, u.y, 10, '#c8c0b0', .4); blog(`${u.name} counts under ${u.id === 'sgt' ? 'their' : b87His(u.id)} breath, the way the Fourth counts at a halt, and counts it again.`); }},
 });
@@ -103715,7 +103716,7 @@ Object.assign(AB, {
   trickLeft = function(k){ return _tl(toll(k) ? 'b8_c7_toll' : k); };
   spendTrick = function(k){ if (!toll(k)) return _sp(k); _sp('b8_c7_toll'); S.tricks.pull = {who:S.tricks.b8_c7_toll.who, ch:7, b87:1}; };
   rollDice = function(r, done, spun){ if (S && S.tricks && S.tricks.pull && S.tricks.pull.b87) delete S.tricks.pull; return _rd(r, done, spun); };
-  note = function(t, c){ if (b8On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(−2\)\./, 'counts it again, the way the Fourth counts at a halt. The second count comes out; the bell rings on into the next check (−2).'); return _nt(t, c); };
+  note = function(t, c){ if (b8On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(\u22122\)\./, 'counts it again, the way the Fourth counts at a halt. The second count comes out; the bell rings on into the next check (\u22122).'); return _nt(t, c); };
   blog = function(m){ if (b8On() && typeof m === 'string') m = m.replace('<em>The Lady pulls.</em>', '<em>Counted twice.</em>'); return _bl(m); };
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') { const mo = new MutationObserver(() => { if (!b8On() || !(S && S.tricks && S.tricks.b8_c7_toll && !S.tricks.pull)) return; const b = document.getElementById('dPull'); if (b && !b.dataset.b87) { b.dataset.b87 = 1; b.textContent = `Count it again · The Toll Count (${trickLeft('pull')} left)`; } });
     const go = () => { const sh = document.getElementById('sheet'); if (sh) mo.observe(sh, {childList:true, subtree:true}); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); } }
@@ -105264,7 +105265,7 @@ function playB8Cup(opt = {}){
   const call = () => { if (g.phase !== 'call') return; g.argued = true; AUDIO.play('click');
     const r = g.check = b8gRoll('guile', B8G_DC, null, [['she has counted dice as they fall since the Pale', 2, 'kettle'], ['he knows how Orsa\'s cups throw', 1, 'vasso'], ['he learned his hands on the Guild\'s roofs', 1, 'vell'], ['you have sat at worse tables than this one', 1, 'sgt']]);
     if (r.ok) { g.phase = 'me'; say('', `${b8gWho(r)} ${b8gV(r, 'point', 'points')} at the scuff on the wall at the table's end, fresh, at about the height a die would hit it. Orsa looks at the scuff, and at ${r.who === 'sgt' ? 'you' : NAME(r.who)}. "Throw it again," she says. "And mind my wall."`); }
-    else if (r.tier === 'near') { g.phase = 'me'; g.net -= 1; say('Orsa', `"Throw it again, then." She holds out her hand. "A silver for the house, for the argument. The house always has a wall." <span class="dim">(−1)</span>`); }
+    else if (r.tier === 'near') { g.phase = 'me'; g.net -= 1; say('Orsa', `"Throw it again, then." She holds out her hand. "A silver for the house, for the argument. The house always has a wall." <span class="dim">(\u22121)</span>`); }
     else { say('Orsa', '"It hit the table, friend. Everybody saw it hit the table." Everybody did.'); T(() => bust('me'), 700); } };
   const finish = mine => { g.phase = 'over'; g.won = mine; g.run = 0;
     if (mine) { g.net += g.stake; mgDeed('b8CupWon'); AUDIO.play('win'); g.talk = mgSay('Orsa', `${g.me} to ${g.opp}. She counts ${g.stake} silver across the table. "Malazans," she says. "You never know when to stop. Sometimes it pays."`) +
@@ -105320,7 +105321,7 @@ function playB8Peg(opt = {}){
         : mine ? `${[1, 2, 3].map(k => `<button class="btn ${k === 1 ? 'primary' : ''}" data-pg="${k}" data-bot="1" ${k <= g.n ? '' : 'disabled'}>Take ${numw(k)}</button>`).join('')}${!g.palmed && g.n > 4 ? `<button class="btn" id="pgPalm" data-bot="1">Palm a fourth (once)</button>` : ''}`
         : `<button class="btn" disabled data-bot="1">The carter is counting</button>`}</div>
       <p class="fine">Take one, two or three pegs in turn. Whoever takes the last peg stands the dog watch. Best of three; you start the first round and the third, he starts the second.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>3</kbd> take · <kbd>P</kbd> palm · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>3</kbd> take · <kbd>P</kbd> palm · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-pg]').forEach(b => b.onclick = () => take('me', +b.dataset.pg));
     if ($('#pgGo')) $('#pgGo').onclick = () => { AUDIO.play('click'); start(); }; if ($('#pgPalm')) $('#pgPalm').onclick = () => palm();
     if ($('#pgDone')) $('#pgDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; };
@@ -105383,7 +105384,7 @@ function playB8Lamp(opt = {}){
   const result = () => ({mine:g.mine, lost:g.lost, rounds:g.round, won:g.over && g.mine >= B8G_LAMPWIN, done:g.over});
   mgOpen({kick:'Black Coral · the room over the chandler\'s', title:'Lamp and Stone', leaveText:'Leave the cloth', done:r => opt.after && opt.after(r), leave:() => mgClose(g.over ? result() : Object.assign(result(), {left:true, done:false, won:false}))}); on = b8gOn();
   const cell = i => { const st = g.stones.includes(i), f = g.found.includes(i), m = g.miss.includes(i), lit = g.phase === 'show' && st;
-    return `<button class="btn${f ? ' on' : ''}" data-cl="${i}" data-bot="1" style="min-width:0;width:100%;padding:0;height:46px;font-size:20px" ${g.phase === 'dark' && !f && !m ? '' : 'disabled'}>${lit || (f) ? '●' : m ? '×' : (g.phase === 'over' || g.phase === 'between') && st ? '○' : '·'}</button>`; };
+    return `<button class="btn${f ? ' on' : ''}" data-cl="${i}" data-bot="1" style="min-width:0;width:100%;padding:0;height:46px;font-size:20px" ${g.phase === 'dark' && !f && !m ? '' : 'disabled'}>${lit || (f) ? '\u25CF' : m ? '×' : (g.phase === 'over' || g.phase === 'between') && st ? '\u25CB' : '·'}</button>`; };
   const draw = () => { mgPanel(`<div class="cpbar"><span>${g.over ? 'The lamp is open' : `Round ${g.round + 1} of 3: <b>${g.stones.length || B8G_LAMPN[g.round]}</b> stones`}</span><span>Rounds <b>${g.mine}</b> · Thessaly <b>${g.lost}</b></span><span>${g.phase === 'dark' ? `Found ${g.found.length} · wrong ${g.miss.length}` : ''}</span></div>
       ${g.talk}${b8gRollHTML(g.check)}
       ${g.phase !== 'intro' ? `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:280px;margin:6px auto;box-sizing:border-box">${Array.from({length:B8G_GRID}, (_, i) => cell(i)).join('')}</div>` : ''}
@@ -105769,7 +105770,7 @@ const b9Hungry = () => ['hungry', 'starving'].includes(b9RatTier());
 function b9Ration(n, why = ''){ if (!b9On() || !n) return b9Rations(); const st = b9R(), was = st.n, t0 = b9RatTier(was);
   st.n = clamp(was + n, 0, B9_RATMAX); const d = st.n - was; if (!d) return st.n; st.hi = Math.max(st.hi ?? was, st.n); st.lo = Math.min(st.lo ?? was, st.n);
   tally(d > 0 ? 'b9RatUp' : 'b9RatDown', Math.abs(d));
-  note(`Rations ${d > 0 ? '+' : '−'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.n} of ${B9_RATMAX}.`, d > 0 ? 'good' : 'bad');
+  note(`Rations ${d > 0 ? '+' : '\u2212'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.n} of ${B9_RATMAX}.`, d > 0 ? 'good' : 'bad');
   const t1 = b9RatTier(st.n); if (t1 !== t0) note(`${b9Unit() === 'the Third' ? 'The Third' : 'The squad'} is on ${B9_RATW[t1]} now.`, d > 0 ? 'good' : 'bad');
   if (typeof updChain === 'function') updChain(); save(); return st.n; }
 const B9_RATHP = {short:.05, hungry:.1, starving:.15};
@@ -105877,9 +105878,9 @@ Object.assign(STATUP, {brask:['might', 'wits'], tegra:['might', 'wits'], brennet
 Object.assign(TPL_ROLES, {brask:['heavy', 'mail', 'blade', 'heavyweapon'], tegra:['light', 'blade', 'reach', 'ranged'], brennet:['heavy', 'blade', 'heavyweapon'], kaedra:['light', 'blade', 'ranged']});
 Object.assign(PICKS[3], {
   brask:[['holdline', 'The Heavies\' Wall', 'Brask\'s free swings are unlimited and hit +2. The heavies do not give ground. That is the whole of the job.'], ['shieldwall', 'Shoulder to Shoulder', 'Squadmates standing next to Brask get +2 armour. Six years in the heavies\' line, and he still closes up without being told.']],
-  tegra:[['snare', 'The Plains Cord', 'Whatever Tegra catches is tangled: −2 to hit and −2 armour through its next turn. Her clan hunts with cord before it hunts with iron.'], ['ghost', 'Out of the Grass', 'Enemies take −2 to hit Tegra. On the plains, standing still is a way of hiding.']],
+  tegra:[['snare', 'The Plains Cord', 'Whatever Tegra catches is tangled: \u22122 to hit and \u22122 armour through its next turn. Her clan hunts with cord before it hunts with iron.'], ['ghost', 'Out of the Grass', 'Enemies take \u22122 to hit Tegra. On the plains, standing still is a way of hiding.']],
   brennet:[['holdline', 'The Long Haul', 'Brennet\'s free swings are unlimited and hit +2. Nine years of keeping a wagon moving teaches you to keep moving whatever is in the way.'], ['shieldwall', 'Behind the Tailboard', 'Squadmates standing next to Brennet get +2 armour. He has stood behind a wagon in a raid before, and knows where the arrows go.']],
-  kaedra:[['sappers_eye', 'Border Eyes', 'The squad rolls +2 initiative, and Kaedra\'s free swings hit +2. Seven years of seeing riders before they see the fort.'], ['ghost', 'Low in the Scrub', 'Enemies take −2 to hit Kaedra. The forts\' scouts who lived were the ones nobody saw.']],
+  kaedra:[['sappers_eye', 'Border Eyes', 'The squad rolls +2 initiative, and Kaedra\'s free swings hit +2. Seven years of seeing riders before they see the fort.'], ['ghost', 'Low in the Scrub', 'Enemies take \u22122 to hit Kaedra. The forts\' scouts who lived were the ones nobody saw.']],
 });
  
 if (typeof FIGX !== 'undefined') Object.assign(FIGX, {
@@ -108872,7 +108873,7 @@ There are fewer than there should be. He says so, more than once. "The Moranth s
 
 One cart he does not unload. It stands a little off, under its own tilt, with a thin Letherii with stained fingers and no eyebrows fretting round it, and when ${sp ? NAME(sp) : 'one of the Third'} drifts toward it the sapper says, without looking, "Not that one. That one's mine." That is all he says about it.${sp ? `\n\nLater, at the end of the row, he looks at ${NAME(sp)}'s satchel and the way ${b93He(sp)} carries it, and grunts. "Who taught you to tie a satchel like that?" ${NAME(sp)} tells him. "Hm," he says. "Not bad. Wrong, but not bad." He shows ${b93Him(sp)} the right way, twice, fast, and seems pleased when ${b93He(sp)} gets it the second time.` : ''}
 
-"My company," he says once, to the Third, watching his Letherii set a crate down like glass. "My —" and Sweetlard coughs, loudly, and he grins. "My company. Good lads. Terrified. They'll do."${b93Say({tangle:`\n\nTangle has worked it out by the second crate. "That's Hedge," he says, under his breath, to you. "The one who came back." He hands down a sharper flat, like a baby. "No one said he'd be like this."`, rasp:`\n\nRasp has worked it out by the second crate. "That's Hedge," she says, under her breath, to you. "The one who came back." She lays a burner down with its straw clear of her sleeve. "I thought he'd be taller."`, brask:`\n\nBrask carries two crates at once until Hedge sees him do it and shouts, and then carries one, very carefully, with an expression of injury.`, _:''})}
+"My company," he says once, to the Third, watching his Letherii set a crate down like glass. "My \u2014" and Sweetlard coughs, loudly, and he grins. "My company. Good lads. Terrified. They'll do."${b93Say({tangle:`\n\nTangle has worked it out by the second crate. "That's Hedge," he says, under his breath, to you. "The one who came back." He hands down a sharper flat, like a baby. "No one said he'd be like this."`, rasp:`\n\nRasp has worked it out by the second crate. "That's Hedge," she says, under her breath, to you. "The one who came back." She lays a burner down with its straw clear of her sleeve. "I thought he'd be taller."`, brask:`\n\nBrask carries two crates at once until Hedge sees him do it and shouts, and then carries one, very carefully, with an expression of injury.`, _:''})}
 
 Near midnight the last crate is down in its row on the grass, and Rumjugs walks the length of it with the jug and gives every heavy one swallow. "Long way," she says, to the Third. ${S.f.b9_c1_ladies ? 'It is still the only thing she says.' : 'It is the only thing she says all night.'}
 
@@ -110749,7 +110750,7 @@ const b95KenebOut = () => !!(S.f.b9_c5_keneb || S.f.b9_c5_orders2 || S.f.b9_c5_r
 Object.assign(TRICKS, {
   b9_c5_witness:{name:'Our Own Witness', ch:5, use:'fight', ab:'t_b9_c5_witness', where:'a dung-fire deep in the Wastes, from an old marine, on short rations',
     lore:'Some of the old hands say it at the halts, when the ration is cut again: we shall be our own witness. The story is that the Adjunct said it once to her officers, on a ship, before the landing. The old marine was not there and says it does not matter who said it first. What matters is that you say it to the soldier next to you, and they say it back, and then the both of you know somebody is watching. Said out loud in a fight, it makes a line stand where it is.',
-    get fx(){ return `Once a fight: the bearer says it, and the squad beside them says it back. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are −3 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery. It does not use the action (one free trick a turn).`; }},
+    get fx(){ return `Once a fight: the bearer says it, and the squad beside them says it back. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are \u22123 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery. It does not use the action (one free trick a turn).`; }},
 });
 Object.assign(AB, {
   t_b9_c5_witness:{name:TRICKS.b9_c5_witness.name, trick:'b9_c5_witness', self:true, free:true, desc:()=>TRICKS.b9_c5_witness.fx,
@@ -111793,7 +111794,7 @@ const b96Ready = () => !!S.f.b9_c6_orders && !!S.f.b9_c6_scale;
 Object.assign(TRICKS, {
   b9_c6_dust:{name:'Raise the Dust', ch:6, use:'fight', ab:'t_b9_c6_dust', where:'the supply train at the back of the escort\'s line, on the day the dust came',
     lore:'The train\'s drovers have a way with raiders on dry ground. A thornbush dragged on a rope behind a team, the oxen driven round in a short ring, the tilt-poles beating the ground, and the dust goes up off the plain in a wall the bowmen on the far side cannot see through. It was how the carting houses got wagons past the border forts\' archers, back when the carting houses did not want to be counted. The drovers say it is not a trick. It is just what the ground does when you ask it.',
-    get fx(){ return `Once a fight: a 3×3 of dust within 5, for ${2 + lvAt(5)} rounds, raised off the ground the drovers' way. Nothing shoots into it, out of it or through it, and enemies standing in it are −2 to hit. Grows with level. Not sorcery: it never sputters. It does not use the action (one free trick a turn).`; }},
+    get fx(){ return `Once a fight: a 3×3 of dust within 5, for ${2 + lvAt(5)} rounds, raised off the ground the drovers' way. Nothing shoots into it, out of it or through it, and enemies standing in it are \u22122 to hit. Grows with level. Not sorcery: it never sputters. It does not use the action (one free trick a turn).`; }},
 });
 Object.assign(AB, {
   t_b9_c6_dust:{name:TRICKS.b9_c6_dust.name, trick:'b9_c6_dust', aoe:1, range:5, smoke:true, darkness:true, free:true, desc:()=>TRICKS.b9_c6_dust.fx,
@@ -113689,7 +113690,7 @@ B9CH7.finale = {
       const where = gone && h.dead && h.dead[id] ? [h.dead[id].where, h.dead[id].from ? '' : (h.dead[id].ch ? `Chapter ${h.dead[id].ch}` : '')].filter(Boolean).join(' · ') : '';
       if (sgt) sgtLLayer();
       body = `<div class="fin-k">${sgt ? 'The Sixth\'s sergeant' : gone ? 'The Sixth · the fallen' : L.label === 'Waiting' ? 'The Sixth · waiting' : 'The Sixth'}</div>
-      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">†</span>' : ''}</div>
+      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">\u2020</span>' : ''}</div>
         <div class="fin-who"><h2>${esc(nm)}</h2><div class="r">${esc(role)}</div>${sgt ? '' : gone ? (where ? `<div class="pips">${esc(where)}</div>` : '') : `<div class="pips">${loyLabel(L.loy || 0)}</div>`}</div></div>
       <h3 class="fin-h">${esc(L.title || '')}</h3><div class="narr fin-txt">${fmt(L.txt || '')}</div>`;
       finAnim = t => { const cv = $('#fpc'); if (!cv) { finAnim = null; return; }
@@ -114451,7 +114452,7 @@ function playB9Sack(opt = {}){
   const side = s => g.pans.map((p, i) => p === s ? i : -1).filter(i => i >= 0);
   const canWeigh = () => g.phase === 'load' && g.left > 0 && side(1).length && side(1).length === side(2).length;
   const cell = i => { const p = g.pans[i], done = g.phase === 'between' || g.phase === 'over', sh = done && i === g.short, nm = i === g.named;
-    return `<button class="btn${p || nm ? ' on' : ''}" data-sk="${i}" data-bot="1" style="min-width:0;width:100%;padding:0;height:42px;font-size:15px" ${g.phase === 'load' || g.phase === 'name' ? '' : 'disabled'}>${sh ? '✕ ' : ''}${i + 1}${p === 1 ? ' ◂' : p === 2 ? ' ▸' : ''}</button>`; };
+    return `<button class="btn${p || nm ? ' on' : ''}" data-sk="${i}" data-bot="1" style="min-width:0;width:100%;padding:0;height:42px;font-size:15px" ${g.phase === 'load' || g.phase === 'name' ? '' : 'disabled'}>${sh ? '\u2715 ' : ''}${i + 1}${p === 1 ? ' \u25C2' : p === 2 ? ' \u25B8' : ''}</button>`; };
   const draw = () => { mgPanel(`<div class="cpbar"><span>${g.over ? 'The scale is put away' : `Lot ${g.lot + 1} of 3: <b>${g.n || B9G_SACKLOTS[g.lot]}</b> sacks`}</span><span>Weighings left <b>${g.left}</b></span><span>You <b>${g.mine}</b> · the quartermaster <b>${g.lost}</b></span></div>
       ${g.talk}${b9gRollHTML(g.check)}${g.log.length ? `<p class="fine">${g.log.join('<br>')}</p>` : ''}
       ${g.phase !== 'intro' ? `<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;max-width:340px;margin:6px auto;box-sizing:border-box">${Array.from({length:g.n}, (_, i) => cell(i)).join('')}</div>` : ''}
@@ -114530,7 +114531,7 @@ function playB9Locks(opt = {}){
   const dieOf = () => { if (g.forceDie) { const d = g.forceDie; g.forceDie = 0; return d; } return 1 + R(6); };
   const home = a => a.every(p => p >= B9G_LOCKHOME);
   const where = p => p <= 0 ? 'the quay' : p >= B9G_LOCKHOME ? 'the basin' : `lock ${p}${B9G_LOCKSAFE.includes(p) ? ' (a lock-house)' : ''}`;
-  const draw = () => { mgPanel(`<div class="cpbar"><span>Your boats: <b>${g.me.map(p => p >= B9G_LOCKHOME ? '⌂' : p).join(' · ')}</b></span><span>Saffa: <b>${g.opp.map(p => p >= B9G_LOCKHOME ? '⌂' : p).join(' · ')}</b></span><span>${g.die ? `Thrown <b>${g.die}</b>` : 'Twelve locks'}</span></div>
+  const draw = () => { mgPanel(`<div class="cpbar"><span>Your boats: <b>${g.me.map(p => p >= B9G_LOCKHOME ? '\u2302' : p).join(' · ')}</b></span><span>Saffa: <b>${g.opp.map(p => p >= B9G_LOCKHOME ? '\u2302' : p).join(' · ')}</b></span><span>${g.die ? `Thrown <b>${g.die}</b>` : 'Twelve locks'}</span></div>
       ${g.talk}${b9gRollHTML(g.check)}
       <div class="row mgbtns">${g.over ? `<button class="btn primary" id="lkDone" data-bot="1">Back to the fire</button>`
         : g.phase === 'intro' ? `<button class="btn primary" id="lkGo" data-bot="1">Boats on the quay</button>`
@@ -114620,7 +114621,7 @@ function playB9Tally(opt = {}){
         : g.phase === 'answer' ? g.opts.map((n, k) => `<button class="btn" data-tl="${n}" data-bot="1">${n} sacks</button>`).join('')
         : `<button class="btn" disabled data-bot="1">${showing ? 'Yelt is calling' : 'Yelt checks the book'}</button>`}</div>
       <p class="fine">Yelt says what the wagon held, then calls sacks on and sacks off, one at a time. Keep the count. Give him the total when he stops. Two wagons right of three take it.</p>
-      <p class="hint keys"><kbd>Space</kbd> call the wagon · <kbd>S</kbd> the stick · <kbd>1</kbd>–<kbd>4</kbd> a total · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>Space</kbd> call the wagon · <kbd>S</kbd> the stick · <kbd>1</kbd>\u2013<kbd>4</kbd> a total · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-tl]').forEach(b => b.onclick = () => answer(+b.dataset.tl));
     if ($('#tlGo')) $('#tlGo').onclick = () => start(); if ($('#tlStick')) $('#tlStick').onclick = () => stick();
     if ($('#tlDone')) $('#tlDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; };
@@ -114651,7 +114652,7 @@ function playB9Tally(opt = {}){
     for (let i = 0; i < 5; i++) { const x = W*(.02 + i*.2); ctx.fillStyle = '#1e1812'; ctx.fillRect(x, H*.34, W*.16, H*.1); ctx.fillStyle = '#2a221a'; ctx.beginPath(); ctx.ellipse(x + W*.08, H*.34, W*.08, H*.05, 0, Math.PI, 0); ctx.fill(); }
     b7gFire(ctx, W*.5, H*.6, t, H);
     const lx = W*.78, ly = H*.66; glow(ctx, lx, ly - 10, H*.12, '#ffd890', .3); ctx.fillStyle = '#ffd890'; ctx.fillRect(lx - 3, ly - 14, 6, 8); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(lx - 22, ly - 2, 18, 12); ctx.fillStyle = '#2a1a10'; ctx.fillRect(lx - 13, ly - 2, 1, 12);
-    if (g.phase === 'calling') { const s = g.i < 0 ? `${g.base}` : `${g.calls[g.i].n > 0 ? '+' : '−'}${Math.abs(g.calls[g.i].n)}`; b9gText(ctx, s, W*.5, H*.24, Math.min(40, W*.1), g.i < 0 ? 'rgba(232,220,192,.95)' : g.calls[g.i].n > 0 ? 'rgba(159,208,232,.95)' : 'rgba(232,160,112,.95)'); }
+    if (g.phase === 'calling') { const s = g.i < 0 ? `${g.base}` : `${g.calls[g.i].n > 0 ? '+' : '\u2212'}${Math.abs(g.calls[g.i].n)}`; b9gText(ctx, s, W*.5, H*.24, Math.min(40, W*.1), g.i < 0 ? 'rgba(232,220,192,.95)' : g.calls[g.i].n > 0 ? 'rgba(159,208,232,.95)' : 'rgba(232,160,112,.95)'); }
     for (let k = 0; k < g.mine; k++) ell(ctx, W*.08 + k*10, H*.96, 3, 3, '#9fd0e8'); for (let k = 0; k < g.lost; k++) ell(ctx, W*.92 - k*10, H*.96, 3, 3, '#e8c073');
     const fs = clamp(H/100, 1.4, 3); drawFigure(ctx, 'b5_c1_clerk', W*.88, H*.86, fs, t, {still:g.phase !== 'calling', dir:-1}); drawFigure(ctx, 'sgt', W*.14, H*.88, fs, t, {still:true, dir:1});
     const mate = ['tobet', 'perrit', 'brennet'].find(k => b9In(k)); if (mate) drawFigure(ctx, mate, W*.28, H*.88, fs*.92, t, {still:true, dir:1, phase:2}); };
@@ -114691,7 +114692,7 @@ function playB9Helm(opt = {}){
         : my ? `${[2, 3, 4, 5, 6].map(f => { const c = minFor(f); return `<button class="btn" data-hf="${f}" data-bot="1" ${c > B9G_HELMD*2 ? 'disabled' : ''}>${bidW({c, f})}</button>`; }).join('')}${g.bid && (!g.mustBid || !canBid()) ? `<button class="btn primary" id="hmLiar" data-bot="1">A lie. Lift the helmets</button>` : ''}${g.bid && !g.used ? `<button class="btn" id="hmRead" data-bot="1">Read his face (once)</button>` : ''}`
         : `<button class="btn" disabled data-bot="1">${g.phase === 'his' ? 'The heavy thinks about it' : 'The helmets come up'}</button>`}</div>
       <p class="fine">Four dice each, under helmets. Bid what is under both: more dice, or the same number of a higher face. Or call the last bid a lie: if there are that many, the bidder takes the hand. Ones count as nothing. Two hands of three take it.</p>
-      <p class="hint keys"><kbd>2</kbd>–<kbd>6</kbd> bid a face · <kbd>L</kbd> a lie · <kbd>R</kbd> read his face · <kbd>Esc</kbd> leave</p>`);
+      <p class="hint keys"><kbd>2</kbd>\u2013<kbd>6</kbd> bid a face · <kbd>L</kbd> a lie · <kbd>R</kbd> read his face · <kbd>Esc</kbd> leave</p>`);
     document.querySelectorAll('#mgPanel [data-hf]').forEach(b => b.onclick = () => bid(+b.dataset.hf));
     if ($('#hmGo')) $('#hmGo').onclick = () => deal(); if ($('#hmLiar')) $('#hmLiar').onclick = () => liar('me'); if ($('#hmRead')) $('#hmRead').onclick = () => read();
     if ($('#hmDone')) $('#hmDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; };
@@ -115014,7 +115015,7 @@ const b10Hollow = () => b10WitTier() === 'hollow';
 function b10Witness(n, why = ''){ if (!b10On() || !n) return b10Wit(); const st = b10W(), was = st.n, t0 = b10WitTier(was);
   st.n = clamp(was + n, 0, B10_WITMAX); const d = st.n - was; if (!d) return st.n; st.hi = Math.max(st.hi ?? was, st.n); st.lo = Math.min(st.lo ?? was, st.n);
   tally(d > 0 ? 'b10WitUp' : 'b10WitDown', Math.abs(d));
-  note(`Witness ${d > 0 ? '+' : '−'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.n} of ${B10_WITMAX}.`, d > 0 ? 'good' : 'bad');
+  note(`Witness ${d > 0 ? '+' : '\u2212'}${Math.abs(d)}${why ? ` (${why})` : ''}: ${st.n} of ${B10_WITMAX}.`, d > 0 ? 'good' : 'bad');
   const t1 = b10WitTier(st.n); if (t1 !== t0) note(`${b10Unit() === 'the Third' ? 'The Third' : 'The squad'}: ${B10_WITW[t1]}.`, d > 0 ? 'good' : 'bad');
   if (typeof updChain === 'function') updChain(); save(); return st.n; }
 const b10Beats = () => { if (!S) return {}; S.b10 ??= {beat:{}}; S.b10.beat ??= {}; return S.b10.beat; };
@@ -115037,7 +115038,7 @@ const b10RoadOpen = (r, t = b10Thread()) => !B10_ROADNEED[r] || B10_TIERS.indexO
     if (k) { u.atk += k; u.b10wit = k; } return u; }; }
 { const _startBattle = startBattle;
   startBattle = function(id, opt = {}){ const r = _startBattle(id, opt); if (!b10On() || !B) return r;
-    const k = B10_WITFIGHT[b10WitTier()] || 0; if (k) blog(`<em>${k > 0 ? 'Their own witness.' : 'Nothing to march for.'}</em> Every squadmate is ${k > 0 ? '+' : '−'}${Math.abs(k)} to hit this fight.`);
+    const k = B10_WITFIGHT[b10WitTier()] || 0; if (k) blog(`<em>${k > 0 ? 'Their own witness.' : 'Nothing to march for.'}</em> Every squadmate is ${k > 0 ? '+' : '\u2212'}${Math.abs(k)} to hit this fight.`);
     if (B.log && CARDS[S.card] && CARDS[S.card].fx) blog(`<em>${CARDS[S.card].name}:</em> ${CARDS[S.card].fx}`);
     return r; }; }
  
@@ -115142,7 +115143,7 @@ Object.assign(STATUP, {pruss:['might', 'wits'], tirren:['might', 'wits']});
 Object.assign(TPL_ROLES, {pruss:['heavy', 'mail', 'shield', 'blade', 'heavyweapon'], tirren:['light', 'blade', 'heavyweapon']});
 Object.assign(PICKS[3], {
   pruss:[['holdline', 'Into the Traces', 'Pruss\'s free swings are unlimited and hit +2. A carter\'s son leans into a load and does not stop until it moves.'], ['shieldwall', 'Shoulder to the Wheel', 'Squadmates standing next to Pruss get +2 armour. He has stood beside a wagon in a bad place before, and knows which side takes the weight.']],
-  tirren:[['snare', 'The Twitch', 'Whatever Tirren catches is tangled: −2 to hit and −2 armour through its next turn. A farrier knows how to hold something that would rather kick.'], ['ghost', 'In the Horse-Lines', 'Enemies take −2 to hit Tirren. Among the horses, the one who stays calm is the one nobody notices.']],
+  tirren:[['snare', 'The Twitch', 'Whatever Tirren catches is tangled: \u22122 to hit and \u22122 armour through its next turn. A farrier knows how to hold something that would rather kick.'], ['ghost', 'In the Horse-Lines', 'Enemies take \u22122 to hit Tirren. Among the horses, the one who stays calm is the one nobody notices.']],
 });
  
 if (typeof FIGX !== 'undefined') Object.assign(FIGX, {
@@ -115938,7 +115939,7 @@ const b101Night = () => b101Ph() >= 2;
 Object.assign(TRICKS, {
   b10_c1_roll:{name:'Every Name', ch:1, use:'fight', ab:'t_b10_c1_roll', where:'the burial lines in the camp after the short-tails, from a sergeant of the heavies',
     lore:'The heavies call the roll over a trench before the earth goes in: every name of the squad that is in it, and for each one the soldier beside answers "here", because somebody has to. Then the names of the living, and each answers for themselves. The old hands say the dead hear the first half and the living need the second. In a fight, the bearer calls the squad\'s names the same way, and every soldier within reach of a shoulder answers, and the line remembers it is a line.',
-    get fx(){ return `Once a fight: the bearer calls the roll, and the squad beside them answers. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are −3 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery. It does not use the action (one free trick a turn).`; }},
+    get fx(){ return `Once a fight: the bearer calls the roll, and the squad beside them answers. The bearer and squadmates next to them are +2 to hit until the bearer's next turn; enemies within 2 of the bearer are \u22123 to hit this round, and ${lvT() >= 2 ? 'the nearest of them loses its nerve for a turn' : 'falter'}. Not sorcery. It does not use the action (one free trick a turn).`; }},
 });
 Object.assign(AB, {
   t_b10_c1_roll:{name:TRICKS.b10_c1_roll.name, trick:'b10_c1_roll', self:true, free:true, desc:()=>TRICKS.b10_c1_roll.fx,
@@ -116931,10 +116932,10 @@ const b102Rumour = () => b10TRoad() === 'south'
 Object.assign(TRICKS, {
   b10_c2_ledger:{name:'The Water Ledger', ch:2, use:'chapter', n:2, ab:'t_b10_c2_ledger', where:'Yelt\'s tailboard, on the rise above the glass, the day the army split',
     lore:'Yelt counts every barrel twice. The first count is for the book. The second is for the barrel, and the second, he says, is the one that is true, because by then you know what you are looking at. Clerks laugh at him for it. Clerks have never had to make one barrel last a company a day on a road nobody has mapped. The squad learned to count his way, and found that a thing looked at twice is a different thing.',
-    get fx(){ return `${trickTimes('b10_c2_ledger')} a chapter: count it again after a failed check and roll it again, or before an attack and roll twice, keeping the better. The ledger wants balancing after: the squad's next check is −2. One more use from level 5. Not sorcery. It does not use the action (one free trick a turn).`; }},
+    get fx(){ return `${trickTimes('b10_c2_ledger')} a chapter: count it again after a failed check and roll it again, or before an attack and roll twice, keeping the better. The ledger wants balancing after: the squad's next check is \u22122. One more use from level 5. Not sorcery. It does not use the action (one free trick a turn).`; }},
 });
 Object.assign(AB, {
-  t_b10_c2_ledger:{name:TRICKS.b10_c2_ledger.name, trick:'b10_c2_ledger', self:true, free:true, desc:()=>'Count it again: this turn\'s attack rolls twice and keeps the better. The ledger wants balancing: the squad\'s next check is −2. It does not use the action (one free trick a turn).',
+  t_b10_c2_ledger:{name:TRICKS.b10_c2_ledger.name, trick:'b10_c2_ledger', self:true, free:true, desc:()=>'Count it again: this turn\'s attack rolls twice and keeps the better. The ledger wants balancing: the squad\'s next check is \u22122. It does not use the action (one free trick a turn).',
     ok:u=>!B.acted && u.luckyTurn !== B.turn,
     run(u){ u.luckyTurn = B.turn; S.push = 1; AUDIO.play('coin'); float(u, 'counted twice', '#c8c0a8'); sparks(u.x, u.y, 10, '#c8c0a8', .4); blog(`${u.name} counts it once for the book and again for the barrel, Yelt's way, and believes the second.`); }},
 });
@@ -116946,7 +116947,7 @@ Object.assign(AB, {
   trickLeft = function(k){ return _tl(ledger(k) ? 'b10_c2_ledger' : k); };
   spendTrick = function(k){ if (!ledger(k)) return _sp(k); _sp('b10_c2_ledger'); S.tricks.pull = {who:S.tricks.b10_c2_ledger.who, ch:2, b102:1}; };
   rollDice = function(r, done, spun){ if (S && S.tricks && S.tricks.pull && S.tricks.pull.b102) delete S.tricks.pull; return _rd(r, done, spun); };
-  note = function(t, c){ if (b10On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(−2\)\./, 'counts it again, Yelt\'s way, and believes the second count. The ledger wants balancing on the next check (−2).'); return _nt(t, c); };
+  note = function(t, c){ if (b10On() && typeof t === 'string' && /spins the coin\. The Lady pulls/.test(t)) t = t.replace(/spins the coin\. The Lady pulls; the Lord will push back on the next check \(\u22122\)\./, 'counts it again, Yelt\'s way, and believes the second count. The ledger wants balancing on the next check (\u22122).'); return _nt(t, c); };
   blog = function(m){ if (b10On() && typeof m === 'string') m = m.replace('<em>The Lady pulls.</em>', '<em>Counted twice.</em>'); return _bl(m); };
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') { const mo = new MutationObserver(() => { if (!b10On() || !(S && S.tricks && S.tricks.b10_c2_ledger && !S.tricks.pull)) return; const b = document.getElementById('dPull'); if (b && !b.dataset.b102) { b.dataset.b102 = 1; b.textContent = `Count it again · The Water Ledger (${trickLeft('pull')} left)`; } });
     const go = () => { const sh = document.getElementById('sheet'); if (sh) mo.observe(sh, {childList:true, subtree:true}); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); } }
@@ -119345,7 +119346,7 @@ If the tail loses the column in the dark, it loses the water, and the halt, and 
 The Bolkando are pulling away from the brigades. If the train loses sight of them in the heat, it loses the road.${b104If('kaedra', `\n\nKaedra has a hand up to shade her eyes. "They're not waiting," she says. "The grey knights. They've never waited."`)}`,
         ch:[{t:adj ? 'Keep the column in sight, every hour, whatever the horses are doing.' : 'Keep the Bolkando\'s tail in sight through the glare, so the train does not lose the road.', check:['wits', 17], req:()=>!S.f.b10_c4_lookTried, fx:()=>{ S.f.b10_c4_lookTried = 1; },
               edges:id=>[id === 'kaedra' && ['a scout keeps the column in sight; that is the work', 2], id === 'tobet' && ['he watched the holder\'s birds out of sight for years', 2], id === 'ruuk' && ['he walks ahead and looks, for a living', 1], id === 'sorvan' && ['a Bluerose outrider rides by the dust of the main body', 1], id === 'perrit' && ['she has her eyes on a page more than on a road', -1], id === 'pessa' && ['she looks at the ground; it is the flattest thing out here', -1]],
-              near:{t:()=> adj ? `Yes, but by grey light the column is a smudge ahead, going away, and ${b104Nm(b104Who())} ${b104V(b104Who(), 'say', 'says')} what everybody is thinking: they are not slowing for anybody. Witness −1.` : `Yes, but by the time ${b104Nm(b104Who())} ${b104V(b104Who(), 'have', 'has')} the Bolkando's tail, the Grey Helms' dust is a smudge, going away, and somebody says what everybody is thinking: nobody up there is waiting for Lether. Witness −1.`, fx:()=>b10Witness(-1, adj ? 'the column did not wait' : 'nobody waited for Lether')},
+              near:{t:()=> adj ? `Yes, but by grey light the column is a smudge ahead, going away, and ${b104Nm(b104Who())} ${b104V(b104Who(), 'say', 'says')} what everybody is thinking: they are not slowing for anybody. Witness \u22121.` : `Yes, but by the time ${b104Nm(b104Who())} ${b104V(b104Who(), 'have', 'has')} the Bolkando's tail, the Grey Helms' dust is a smudge, going away, and somebody says what everybody is thinking: nobody up there is waiting for Lether. Witness \u22121.`, fx:()=>b10Witness(-1, adj ? 'the column did not wait' : 'nobody waited for Lether')},
               go:'b10_c4_look_ok', fail:'b10_c4_look_no'},
             {t:'Not now.', go:()=>startExplore()}]}; },
     b10_c4_look_ok:()=>({sp:b104Adj() ? 'The column\'s tail' : 'The east side of the road', scene:b104Scene2(), fx:()=>{ b104Looked('seen'); }, txt: b104Adj() ?
@@ -120712,7 +120713,7 @@ const b106Third = () => { const give = (b10Key(5) || 'give') !== 'hold', ts = b1
 Object.assign(TRICKS, {
   b10_c6_square:{name:'The Letherii Square', ch:6, use:'chapter', n:2, ab:'t_b10_c6_square', where:'the sand by the King\'s ships at first light, before the feint',
     lore:'The old brigades fought in a square before there were Edur in Letheras: spears out on all four faces, the corners locked, the sergeant in the middle calling it. The brigades stopped drilling it when the Edur came, because the Edur did not fight in the open. An old drill-sergeant or two still remember. On the word the square does not wait to be hit. All four faces take one step out together, spears level, and whatever is closest finds every point at once.',
-    get fx(){ return `${trickTimes('b10_c6_square')} a chapter: call the square, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: −3 to hit through the next exchange. It uses the action. Grows with level. Not sorcery.`; }},
+    get fx(){ return `${trickTimes('b10_c6_square')} a chapter: call the square, range 4. 2d6${lvDmg() ? '+' + lvDmg() : ''} to everything in a 3×3, squad included (stand clear of it), and everything caught is reeling: \u22123 to hit through the next exchange. It uses the action. Grows with level. Not sorcery.`; }},
 });
 Object.assign(AB, {
   t_b10_c6_square:{name:TRICKS.b10_c6_square.name, trick:'b10_c6_square', aoe:1, range:4, desc:()=>TRICKS.b10_c6_square.fx,
@@ -122913,7 +122914,7 @@ B10FIN.extra = () => { if (!b10On()) return []; const add = [];
       const where = gone && h.dead && h.dead[id] ? [h.dead[id].where, h.dead[id].from ? '' : (h.dead[id].ch ? `Chapter ${h.dead[id].ch}` : '')].filter(Boolean).join(' · ') : '';
       if (sgt) sgtLLayer();
       body = `<div class="fin-k">${sgt ? 'The Sixth\'s sergeant' : gone ? 'The Sixth · the fallen' : L.label === 'Waiting' ? 'The Sixth · waiting' : 'The Sixth'}</div>
-      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">†</span>' : ''}</div>
+      <div class="fin-card"><div class="fin-por ${gone ? 'gone' : ''}"><canvas id="fpc" width="400" height="520" aria-hidden="true"></canvas>${gone ? '<span class="fin-mark">\u2020</span>' : ''}</div>
         <div class="fin-who"><h2>${esc(nm)}</h2><div class="r">${esc(role)}</div>${sgt ? '' : gone ? (where ? `<div class="pips">${esc(where)}</div>` : '') : `<div class="pips">${loyLabel(L.loy || 0)}</div>`}</div></div>
       <h3 class="fin-h">${esc(L.title || '')}</h3><div class="narr fin-txt">${fmt(L.txt || '')}</div>`;
       finAnim = t => { const cv = $('#fpc'); if (!cv) { finAnim = null; return; }
@@ -123724,7 +123725,7 @@ function playB10Measures(opt = {}){
         : g.phase === 'pour' ? `<button class="btn" data-ms="fa" data-bot="1">Fill the skin</button><button class="btn" data-ms="fb" data-bot="1">Fill the jug</button><button class="btn" data-ms="ab" data-bot="1">Skin into jug</button><button class="btn" data-ms="ba" data-bot="1">Jug into skin</button><button class="btn" data-ms="ea" data-bot="1">Empty the skin</button><button class="btn" data-ms="eb" data-bot="1">Empty the jug</button>${!g.used && g.left === g.left0 ? `<button class="btn" id="msSums" data-bot="1">Do the sums first (once)</button>` : ''}`
         : `<button class="btn" disabled data-bot="1">Yelt checks it</button>`}</div>
       <p class="fine">Fill from the barrel, empty back into it, or pour one into the other until the one is empty or the other full. Get the measure Yelt asks for into either, within the pours. Two measures of three take it.</p>
-      <p class="hint keys"><kbd>1</kbd>–<kbd>6</kbd> pour · <kbd>S</kbd> sums · <kbd>Space</kbd> go on · <kbd>Esc</kbd> leave</p>`),
+      <p class="hint keys"><kbd>1</kbd>\u2013<kbd>6</kbd> pour · <kbd>S</kbd> sums · <kbd>Space</kbd> go on · <kbd>Esc</kbd> leave</p>`),
     bind = () => { document.querySelectorAll('#mgPanel [data-ms]').forEach(b => b.onclick = () => pour(b.dataset.ms));
       if ($('#msGo')) $('#msGo').onclick = () => deal(); if ($('#msSums')) $('#msSums').onclick = () => sums(); if ($('#msDone')) $('#msDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; },
     redraw = () => { draw(); bind(); };
@@ -123868,7 +123869,7 @@ function playB10Fists(opt = {}){
         : g.phase === 'show' ? `<button class="btn primary" id="fsNext" data-bot="1">Another hand</button>`
         : `<button class="btn" disabled data-bot="1">Fists open</button>`}</div>
       <p class="fine">Hide nought to three docks in your fist, then call the total of both fists. Whoever calls it right takes the hand; both right, or neither, and the hand is nobody's. First to three.</p>
-      <p class="hint keys"><kbd>0</kbd>–<kbd>6</kbd> hide, then call · <kbd>K</kbd> knuckles · <kbd>Space</kbd> go on · <kbd>Esc</kbd> leave</p>`),
+      <p class="hint keys"><kbd>0</kbd>\u2013<kbd>6</kbd> hide, then call · <kbd>K</kbd> knuckles · <kbd>Space</kbd> go on · <kbd>Esc</kbd> leave</p>`),
     bind = () => { document.querySelectorAll('#mgPanel [data-fh]').forEach(b => b.onclick = () => hide(+b.dataset.fh)); document.querySelectorAll('#mgPanel [data-fc]').forEach(b => b.onclick = () => callT(+b.dataset.fc));
       if ($('#fsGo')) $('#fsGo').onclick = () => deal(); if ($('#fsNext')) $('#fsNext').onclick = () => deal(); if ($('#fsRead')) $('#fsRead').onclick = () => read(); if ($('#fsDone')) $('#fsDone').onclick = () => { AUDIO.play('click'); mgClose(result()); }; },
     redraw = () => { draw(); bind(); };
@@ -124311,7 +124312,7 @@ Object.assign(AB, {
   gatedrive:{name:'Gate drive', desc:()=>`An adjacent enemy: 1d6+${2 + lvDmg()} on a hit, and it is driven straight back ${shoveDist() > 1 ? `up to ${shoveDist()} tiles` : '1 tile'}. Every squadmate it is driven out of reach of gets a free swing. Into a wall or a body: +1d6${lvDmg() ? '+' + lvDmg() : ''} instead of the ground. Toward a pit, a roof's edge or the water: it goes over two times in three (a leader one in three), or catches the lip and goes down prone. Then he may follow through into the tile it left: one step, no free swings. The very heavy don't move; a leader braces and holds about half the time. Recharges after ${kitCd()} round${kitCd() > 1 ? 's' : ''}. Grows with level.`,
     ok:u=>AB.shove.ok(u), tiles:u=>AB.shove.tiles(u), run(u,x,y){ return AB.shove.run(u,x,y); }},
  
-  wolfhowl:{name:'The Wolves\' Howl', self:true, desc:()=>`Enemies within 2 take −2 to hit until Ottar's next turn. Recharges after 3 rounds.`,
+  wolfhowl:{name:'The Wolves\' Howl', self:true, desc:()=>`Enemies within 2 take \u22122 to hit until Ottar's next turn. Recharges after 3 rounds.`,
     ok:u=>!(u.cdHowl >= B.round),
     run(u){ u.cdHowl = B.round + 3; AUDIO.play('shadow'); const near = foes().filter(f => cheb(u, f) <= 2);
       near.forEach(f => { f.kitHowlUntil = B.round + 1; float(f, 'cowed', '#c8d4e0'); });
@@ -124611,14 +124612,14 @@ const ANS_FAM = {};
  
 const ANS_OWN = {
   b2_inside:() => `Once a fight: that blow is +${2 + lvT()} to hit, and the shaft is broken: no more reach for that enemy this fight. Grows with level.`,
-  b2_breath:() => `Once a fight: the breath goes out. Every enemy beside the bearer takes 1d6+${1 + lvT()} cold and is −2 to hit until the bearer's next turn. Squadmates are not caught. Grows with level. Elder sorcery: otataral does not touch it.`,
+  b2_breath:() => `Once a fight: the breath goes out. Every enemy beside the bearer takes 1d6+${1 + lvT()} cold and is \u22122 to hit until the bearer's next turn. Squadmates are not caught. Grows with level. Elder sorcery: otataral does not touch it.`,
   b3_c6_knot:() => 'Once a fight: a weighted line. That enemy is hauled up to two steps toward the bearer, past any squadmate\'s free swing on the way, and knocked down: no move on its next turn (a boss shakes the knot off on 12+, but is still hauled). Grows with level.',
   b4_c5_seabed:() => 'Every fight: the bearer reads the ground for the squad. For the first two rounds every squadmate ignores the dust\'s range penalty and moves +1. Not sorcery: it never sputters.'};
 if (ansOn()) Object.entries(ANS).forEach(([fam, ks]) => ks.forEach(k => { const t = TRICKS[k], a = t && t.ab && AB[t.ab]; if (!a) return; ANS_FAM[k] = fam; a.passive = true; a.answer = fam;
   const d = Object.getOwnPropertyDescriptor(t, 'fx'); const base = d && d.get ? d.get : (() => d ? d.value : '');
   t._fxBase = () => String(base.call(t) || '');
-  Object.defineProperty(t, 'fx', {configurable:true, enumerable:true, get(){ let s = ANS_OWN[k] ? ANS_OWN[k]() : fam === 'coin' ? `${trickTimes(k)} a chapter: a failed check is rolled again, and in a fight the bearer's first miss is struck again. It wants paying for: the squad's next check is −2. Not sorcery.` : String(base.call(t) || '');
-    s = s.replace(/ It does not use the action \(one free trick a turn\)\./, '').replace(/, and it does not use the bearer's action/, '').replace(/ It uses the action, and leaves no ward\./, ' It leaves no ward.').replace(/ It takes the bearer's action\./, '').replace(/They are slowed, and −2/, 'They are −2');
+  Object.defineProperty(t, 'fx', {configurable:true, enumerable:true, get(){ let s = ANS_OWN[k] ? ANS_OWN[k]() : fam === 'coin' ? `${trickTimes(k)} a chapter: a failed check is rolled again, and in a fight the bearer's first miss is struck again. It wants paying for: the squad's next check is \u22122. Not sorcery.` : String(base.call(t) || '');
+    s = s.replace(/ It does not use the action \(one free trick a turn\)\./, '').replace(/, and it does not use the bearer's action/, '').replace(/ It uses the action, and leaves no ward\./, ' It leaves no ward.').replace(/ It takes the bearer's action\./, '').replace(/They are slowed, and \u22122/, 'They are \u22122');
     return `Works by itself, ${ANS_WHEN[fam]}. Nothing to press. ${s}`; }}); }));
 let ansBusy = 0;
  
@@ -124664,7 +124665,7 @@ if (ansOn()) { const _attack = attack;
         later(() => { if (t.hp > 0) { t.rng = 1; t.sk = (t.sk || []).filter(q => q !== 'reach'); float(t, 'shaft broken', '#c8b08a'); blog(`${t.name}'s shaft is in two pieces.`); } }, pace(320)); });
     } catch (e) { console.warn('answers', e); }
     let r = _attack(a, t, o);
-    try { if (r && !r.hit && oursHits && !o.aoo && !o.dmg && t.hp > 0) ansEach('coin', (k, u) => { if (u !== a || r.hit || !ansTake(k, u.x, u.y, true)) return; S.push = 1; AUDIO.play('coin'); blog(`<em>The coin spins.</em> ${a.name} strikes again. The squad's next check is −2.`); r = _attack(a, t, o); });
+    try { if (r && !r.hit && oursHits && !o.aoo && !o.dmg && t.hp > 0) ansEach('coin', (k, u) => { if (u !== a || r.hit || !ansTake(k, u.x, u.y, true)) return; S.push = 1; AUDIO.play('coin'); blog(`<em>The coin spins.</em> ${a.name} strikes again. The squad's next check is \u22122.`); r = _attack(a, t, o); });
       if (foeHits && cheb(a, t) > 1) ansEach('shot', (k, u) => { if (u !== t || !ansTake(k, a.x, a.y)) return; const e = a;
         later(async () => { if (e.hp <= 0) return; let x = e.x, y = e.y; for (let i = 0; i < 2; i++) { const nx = x + Math.sign(u.x - x), ny = y + Math.sign(u.y - y); if (cheb({x:nx, y:ny}, u) < 1 || !free(nx, ny, e)) break; x = nx; y = ny; }
           AUDIO.play('step'); blog(`${u.name} throws the weighted line, and the knot runs. ${e.name} comes across the ground at the end of it.`); if (x !== e.x || y !== e.y) await forcedMove(e, {x, y}, 'is hauled past');

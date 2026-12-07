@@ -2,10 +2,28 @@
 about a tenth of what a player downloads was comments. Line numbers stay exactly as in src/ (a comment that held line breaks
 leaves the same line breaks), so an error's line number still points at the right line of src/. Strings, template literals and
 regular expressions are kept whole, so code that reads a function's own text (030's ONWARD_RE, 988's armour notes) sees the
-same code. After changing this file, compare the token streams of src/ and the built files (tools/strip_check.mjs)."""
+same code. Since v13.101.18 a character past U+00FF inside a string, template or regular expression is written as a \\u escape
+(latin1 below), so every built file is held one byte a character. After changing this file, compare the token streams of src/
+and the built files (tools/strip_check.mjs, also run by CI)."""
 import re
 _KW = {'return','typeof','instanceof','in','of','new','delete','void','throw','case','do','else','yield','await'}
 _ID = re.compile(r'[A-Za-z0-9_$\u0080-￿]')
+def latin1(t):
+    """The text of one string, template piece or regular expression, with every character past U+00FF written as a \\u escape
+    (v13.101.18). It means the same; a file with no such character is held by the browser one byte a character, not two.
+    A backslash before such a character (an escape that means the character itself) goes with it."""
+    if all(ord(c) < 256 for c in t): return t
+    r = []; k = 0
+    def u(c):
+        o = ord(c)
+        if o > 0xFFFF: o -= 0x10000; return '\\u%04X\\u%04X' % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF))
+        return '\\u%04X' % o
+    while k < len(t):
+        c = t[k]
+        if c == '\\' and k + 1 < len(t):
+            d = t[k+1]; r.append(u(d) if ord(d) > 255 else c + d); k += 2; continue
+        r.append(u(c) if ord(c) > 255 else c); k += 1
+    return ''.join(r)
 def strip_js_comments(s):
     """Drop every comment from JavaScript source s. A comment that holds line breaks leaves the same line breaks, so line numbers
     stay as in src/; any other comment leaves one space, so tokens never join. The spaces just before a comment go with it."""
@@ -16,10 +34,10 @@ def strip_js_comments(s):
     def tpl(i):  # scan a template literal's text from i (just after ` or }), return (index after it, finished?)
         while i < n:
             c = s[i]
-            if c == '\\': out.append(s[i:i+2]); i += 2; continue
+            if c == '\\': out.append(latin1(s[i:i+2])); i += 2; continue
             if c == '`': out.append(c); return i + 1, True
             if c == '$' and i + 1 < n and s[i+1] == '{': out.append('${'); stack.append(0); return i + 2, False
-            out.append(c); i += 1
+            out.append(latin1(c)); i += 1
         raise ValueError('unterminated template')
     while i < n:
         c = s[i]
@@ -36,7 +54,7 @@ def strip_js_comments(s):
                 if s[j] == '\\': j += 1
                 elif s[j] == '\n': raise ValueError('newline in string at %d' % i)
                 j += 1
-            out.append(s[i:j+1]); i = j + 1; last = 'str'; continue
+            out.append(latin1(s[i:j+1])); i = j + 1; last = 'str'; continue
         if c == '`':
             out.append(c); i, done = tpl(i + 1)
             if done: last = 'tpl'
@@ -67,7 +85,7 @@ def strip_js_comments(s):
                     j += 1
                 j += 1
                 while j < n and _ID.match(s[j]): j += 1
-                out.append(s[i:j]); i = j; last = 're'; continue
+                out.append(latin1(s[i:j])); i = j; last = 're'; continue
             out.append(c); i += 1; last = '/'; continue
         if _ID.match(c):
             j = i + 1
