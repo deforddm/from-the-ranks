@@ -167,6 +167,10 @@ const AUDIO = (() => {
     let h, o; const steps = [() => { h = ir(2.6, 6.5, .43); }, () => { hall.buffer = h; }, () => { o = ir(.9, 9, .3); }, () => { open.buffer = o; }];
     const run = s => { try { s(); } catch(e) { warn('room', 'a space could not be made: ' + e); } };
     if (offline) { steps.forEach(run); roomy = true; return; }
+    /* v13.101.6: the noise beds the first ambience lies on (four and a half seconds of stereo noise each) were made inside the step that
+       started the sound, after the echoes: about 40 ms on a desktop without a graphics chip, several times that on a phone. They are now made
+       here first, one channel to a piece, so the ambience finds them ready. The rest are made when the page is idle, as before */
+    steps.push(() => { firstBeds().forEach(k => steps.push(...bedSteps(k))); });
     roomy = false; const c = ac; let i = 0, go = false;
     const next = () => { if (c !== ac) return; run(steps[i++]); if (i < steps.length) setTimeout(next, 0); else { roomy = true; sync(); beds(c); } };
     const start = () => { if (!go) { go = true; next(); } };
@@ -181,23 +185,26 @@ const AUDIO = (() => {
   function setSpace(s, sec = 1.5){ if (s === space || !ac) { space = s; return; } space = s; glide(gHall.gain, s === 'hall' ? 1 : 0, sec); glide(gOpen.gain, s === 'open' ? 1 : 0, sec); }
   /* noise: w white, b brown, p pink. Mono two-second buffers for one-shots (started at a random point, so no two are
      alike); stereo beds for ambience, whose tail is cross-faded into the head so the loop has no seam. */
-  function noiseBuf(kind, ch, sec){
-    const sr = ac.sampleRate, n = Math.floor(sr * sec), x = Math.floor(sr * .3), b = ac.createBuffer(ch, n, sr), tmp = new Float32Array(n + x);
-    for (let c = 0; c < ch; c++) {
-      const d = b.getChannelData(c); let l = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, ss = 0;
-      for (let i = 0; i < n + x; i++) { const w = Math.random() * 2 - 1; let y;
-        if (kind === 'b') { l = (l + .02 * w) / 1.02; y = l; }
-        else if (kind === 'p') { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; y = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362; b6 = w * .115926; }
-        else y = w;
-        tmp[i] = y; ss += y * y; }
-      const k = (kind === 'w' ? .577 : kind === 'b' ? .2 : .3) / Math.sqrt(ss / (n + x));
-      for (let i = x; i < n; i++) d[i] = tmp[i] * k;
-      for (let i = 0; i < x; i++) { const u = i / x; d[i] = (tmp[i] * Math.sqrt(u) + tmp[n + i] * Math.sqrt(1 - u)) * k; }
-    }
-    return b;
+  function noiseBuf(kind, ch, sec){ const b = ac.createBuffer(ch, Math.floor(ac.sampleRate * sec), ac.sampleRate); for (let c = 0; c < ch; c++) noiseFill(b, kind, c); return b; }
+  function noiseFill(b, kind, c){ // one channel of a noise buffer (v13.101.6: a channel at a time, so a stereo bed can be made in two pieces)
+    const sr = b.sampleRate, n = b.length, x = Math.floor(sr * .3), tmp = new Float32Array(n + x);
+    const d = b.getChannelData(c); let l = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, ss = 0;
+    for (let i = 0; i < n + x; i++) { const w = Math.random() * 2 - 1; let y;
+      if (kind === 'b') { l = (l + .02 * w) / 1.02; y = l; }
+      else if (kind === 'p') { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; y = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362; b6 = w * .115926; }
+      else y = w;
+      tmp[i] = y; ss += y * y; }
+    const k = (kind === 'w' ? .577 : kind === 'b' ? .2 : .3) / Math.sqrt(ss / (n + x));
+    for (let i = x; i < n; i++) d[i] = tmp[i] * k;
+    for (let i = 0; i < x; i++) { const u = i / x; d[i] = (tmp[i] * Math.sqrt(u) + tmp[n + i] * Math.sqrt(1 - u)) * k; }
   }
   const mono = k => bufs[k] || (bufs[k] = noiseBuf(k, 1, 2));
   const wide = k => bufs[k + '2'] || (bufs[k + '2'] = noiseBuf(k, 2, 4.5));
+  /* a stereo bed in two pieces, a channel each; kept only once both are in */
+  function bedSteps(k){ if (bufs[k + '2']) return []; let b; return [() => { b = ac.createBuffer(2, Math.floor(ac.sampleRate * 4.5), ac.sampleRate); noiseFill(b, k, 0); }, () => { noiseFill(b, k, 1); if (!bufs[k + '2']) bufs[k + '2'] = b; }]; }
+  /* which beds the ambience the game wants now lies on: its recipe run with bed() only noting the noise (no sound is made) */
+  let noting = null;
+  function firstBeds(){ const got = []; try { const c = want ? cue(want) : null; if (!c) return got; noting = got; (AMB[c.amb] || AMB.wind)({ev:[], keep:new Set()}); } catch(e) {} finally { noting = null; } return [...new Set(got)]; }
   /* v13.93.0: each noise was made the first time a sound asked for it, so the first place with a new kind of air paid for its four-and-a-half
      seconds of stereo noise in the middle of its change of scene (about 7 ms on a computer, several times that on a phone). Once the echoes are
      in, the rest are made one at a time when the page is idle, so a change of scene finds them ready. The noise is the same noise. */
@@ -565,12 +572,13 @@ const AUDIO = (() => {
 
   /* ---- ambience: stereo noise beds and drones, plus events at random intervals ---- */
   function bed(L, {buf = 'b', type = 'bandpass', f: fr = 400, q = .7, v = .3, drift = 0, rate = .07}){
+    if (noting) { noting.push(buf); return {v, f:fr}; }
     const s = ac.createBufferSource(), fl = F(type, fr, q), g = gn(v, L.near); s.buffer = wide(buf); s.loop = true; s.playbackRate.value = rnd(.94, 1.06);
     s.connect(fl); fl.connect(g); s.start(now(), Math.random() * 3); L.keep.add(s);
     if (drift) { const o = ac.createOscillator(); o.frequency.value = rate * rnd(.8, 1.25); o.connect(gn(drift, fl.frequency)); o.start(); L.keep.add(o); }
     return {g, fl, v, f:fr};
   }
-  function drone(L, fr, v, cut, type = 'sine'){ const o = ac.createOscillator(); o.type = type; o.frequency.value = fr; let h = o; if (cut) { h = F('lowpass', cut, .7); o.connect(h); } h.connect(gn(v, L.near)); o.start(); L.keep.add(o); }
+  function drone(L, fr, v, cut, type = 'sine'){ if (noting) return; const o = ac.createOscillator(); o.type = type; o.frequency.value = fr; let h = o; if (cut) { h = F('lowpass', cut, .7); o.connect(h); } h.connect(gn(v, L.near)); o.start(); L.keep.add(o); }
   const on = (L, spec) => Object.keys(spec).forEach(k => L.ev.push({fn:EV[k], m:spec[k]}));
   const EV = {
     gust(L, t){ const w = L.wind; if (!w) return; const hold = rnd(1.5, 4); w.g.gain.setTargetAtTime(w.v * rnd(1.4, 2.2), t, rnd(.6, 1.4)); w.g.gain.setTargetAtTime(w.v, t + hold, rnd(1, 2.2)); w.fl.frequency.setTargetAtTime(w.f * rnd(1.2, 1.7), t, 1); w.fl.frequency.setTargetAtTime(w.f, t + hold, 1.8); },
@@ -823,7 +831,7 @@ const AUDIO = (() => {
   }
   function vis(){ if (!ac || offline) return; if (document.hidden) { if (ac.state === 'running') sus(); } else if (!muted()) res(); sync(); }
   document.addEventListener('visibilitychange', vis); window.addEventListener('pagehide', vis); window.addEventListener('pageshow', vis);
-  const _dev = {attach(c){ ac = c; offline = true; bufs = {}; recent = {}; ends = []; dropped = 0; codaTill = 0; mus = amb = null; fading = []; want = null; hush = false; build(); }, tick, sync, cue, placeAmb, battleAmb,
+  const _dev = {attach(c){ ac = c; offline = true; bufs = {}; recent = {}; ends = []; dropped = 0; codaTill = 0; mus = amb = null; fading = []; want = null; hush = false; build(); }, tick, sync, cue, placeAmb, battleAmb, firstBeds,
     force(m, a){ if (m) mus = startMusic(m, .01); if (a) amb = startAmb(a, .01); },
     advance(sec){ [mus, amb].forEach(L => { if (L && L.step) L.step(L, now(), now() + sec); }); }, // offline tests: schedule sec seconds of whatever is playing
     theme(bt = .7){ const t = now() + .1, L = sting(15); pad(L, t, [0, 4], 4.8, .055, 600); pad(L, t + 4.4, [-2, 2], 4, .05, 600); pad(L, t + 8, [0, 4], 6, .055, 600); themeLine(L, t + .3, 0, 8, bt, themeInst()); }, // the whole theme in the current voice, for listening
