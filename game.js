@@ -1,4 +1,4 @@
-const VERSION = '13.101.12';
+const VERSION = '13.101.13';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10531,6 +10531,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.13', ['On the last page of a finale, with a large text size on a small phone, the Back, The squad and Title buttons keep their words whole and on one line. Where they and the page count don\u2019t fit side by side, the page count moves to its own line above them.'], 'm'],
   ['13.101.12', ['With the text size at Large or Larger on a narrow phone, Settings no longer runs off the right edge. A row of choices such as Difficulty, Text size or Motion now drops under its name when the two don\u2019t fit side by side, and the Settings box no longer scrolls sideways. In the book picker for a new sergeant, Unwitnessed now breaks onto two lines inside its button instead of running past it.'], 'm'],
   ['13.101.11', ['On a narrow phone (375 pixels wide or less), the long book names on the shelf, such as The Chain of Dogs and Dust on the Boots, now go on two lines instead of losing a letter or two at each end. The small version button under the shelf is also easier to tap. Nothing else on the title moves.'], 'm'],
   ['13.101.10', ['From Book Two on, the first map after Continue opens about twice as fast. The soft light and shade on the ground is now worked out while the title screen waits, instead of after you press Continue. Nothing about play or how the maps look has changed.'], 'm'],
@@ -12450,9 +12451,18 @@ function showFinale(i = 0){
   $('#fBack').onclick = () => { AUDIO.play('click'); finGo(-1); };
   if (last) { $('#fSq').onclick = () => { AUDIO.play('click'); openChars(0); }; $('#fTitle').onclick = () => { AUDIO.play('click'); showTitle(); }; }
   else $('#fNext').onclick = () => { AUDIO.play('click'); finGo(1); };
+  if (last) finNavWatch();
   let sx = null, sy = null; const el = $('#fin'); el.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
   el.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { AUDIO.play('flip'); finGo(dx < 0 ? 1 : -1); } };
 }
+/* v13.101.13: the last finale page's footer (Back, the page count, The squad, Title) is one line where it fits; on a small phone at large text the page count
+   goes on its own line above the buttons (.tight), so no button loses part of its label. Checked again when the page resizes, the text size changes or a font arrives
+   (on the next frame, so the change in height isn't reported back to the observer inside its own callback). */
+let finRO = null;
+function finNavFit(){ const n = document.querySelector('#fin .fin-nav.last'); if (!n) return; n.classList.remove('tight'); const pg = n.querySelector('.fin-pg');
+  n.classList.toggle('tight', n.scrollWidth > n.clientWidth + 1 || !!(pg && pg.scrollWidth > pg.clientWidth + 1)); }
+function finNavWatch(){ finNavFit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(finNavFit);
+  if (window.ResizeObserver) { if (!finRO) finRO = new ResizeObserver(() => requestAnimationFrame(finNavFit)); finRO.disconnect(); finRO.observe($('#fin')); } }
 function finGo(d){ const i = (S.finPage || 0) + d, n = finPages().length; if (i < 0) { S.scene = 'chend'; save(); return showChapterEnd(); } if (i < n) showFinale(i); }
 window.addEventListener('keydown', e => { if (view !== 'finale' || !$('#chars').hidden || !$('#settings').hidden || !$('#modal').hidden) return; if (e.key === 'ArrowRight') finGo(1); else if (e.key === 'ArrowLeft') finGo(-1); });
 /* quest lines per area (chapter content sets flags; the engine reads them). An area's own quest() and a chapter's quests:{} win over these. */
@@ -115457,6 +115467,7 @@ function b10CreditsWords(n, more){ const shelf = shelfBooks().sort((a, b) => a.n
     $('#fBack').onclick = () => { AUDIO.play('click'); finGo(-1); };
     if (last) { $('#fSq').onclick = () => { AUDIO.play('click'); openChars(0); }; $('#fTitle').onclick = () => { AUDIO.play('click'); showTitle(); }; }
     else $('#fNext').onclick = () => { AUDIO.play('click'); finGo(1); };
+    if (last) finNavWatch(); // v13.101.13 (037)
     let sx = null, sy = null; const el = $('#fin'); el.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
     el.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { AUDIO.play('flip'); finGo(dx < 0 ? 1 : -1); } }; }; }
 
@@ -122911,6 +122922,7 @@ B10FIN.extra = () => { if (!b10On()) return []; const add = [];
     $('#fBack').onclick = () => { AUDIO.play('click'); finGo(-1); };
     if (last) { $('#fSq').onclick = () => { AUDIO.play('click'); openChars(0); }; $('#fTitle').onclick = () => { AUDIO.play('click'); showTitle(); }; }
     else $('#fNext').onclick = () => { AUDIO.play('click'); finGo(1); };
+    if (last) finNavWatch(); // v13.101.13 (037)
     let sx = null, sy = null; const el = $('#fin'); el.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
     el.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { AUDIO.play('flip'); finGo(dx < 0 ? 1 : -1); } }; }; }
 

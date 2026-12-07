@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.12'; // Settings fit a narrow phone at large text: a row of choices drops under its name; Unwitnessed fits its button in the book picker
+const CACHE = 'ftr-v13.101.13'; // the finale's last page keeps Back, The squad and Title whole on a small phone at large text (page count on its own line where needed)
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

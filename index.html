@@ -290,7 +290,11 @@ body.lowtitle .titleart svg *{animation:none!important} /* v13.97.1 (David, Dec 
 .fin-credit{text-align:center;margin:0 auto}
 .fin-nav{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,11,10,0),var(--ground) 38%);z-index:2}
 .fin-nav .btn{min-width:84px}
-.fin-nav.last .btn{min-width:0}
+.fin-nav.last .btn{min-width:0;flex:none}
+.fin-nav.last .fin-pg{min-width:0;overflow:hidden} /* v13.101.13: the buttons keep their whole labels; finNavFit (037) sees when the page count would be squeezed */
+.fin-nav.last.tight{flex-wrap:wrap;gap:4px 6px;padding-top:8px} /* v13.101.13: where Back, the page count, The squad and Title don't fit on one line (a small phone at large text), the page count goes on its own line above the three buttons */
+.fin-nav.last.tight .fin-pg{order:-1;flex:1 0 100%}
+.fin-nav.last.tight .btn{flex:0 1 auto;padding-left:10px;padding-right:10px}
 .fin-pg{font-family:var(--label);font-size:.8rem;color:var(--mute);letter-spacing:.1em;flex:1;text-align:center;white-space:nowrap}
 .fin .narr p + p{clear:left}
 @media (min-width:520px){.fin-card{flex-direction:row;align-items:flex-end;justify-content:center;gap:18px}.fin-who{text-align:left;padding-bottom:8px}}
@@ -725,8 +729,8 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.12'){sessionStorage.setItem('ftr-load','13.101.12');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.e35f013199.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.13'){sessionStorage.setItem('ftr-load','13.101.13');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.60a9f43b07.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.a66e0f16c8.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.adcdb64de1.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.4f5c812a9a.js" onerror="ftrMiss()"></script>
@@ -780,13 +784,13 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/031c_stakes.2d45f9faba.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.7b46485849.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.7d6ffbf184.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.ac4cafbc4f.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.9f616b25be.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.1820e5b29e.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.d5110c2e6a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.0cb5b4d90b.js" onerror="ftrMiss()"></script>
 <script src="js/036_minigames.217f61360c.js" onerror="ftrMiss()"></script>
 <script src="js/036b_visions.1c6f124087.js" onerror="ftrMiss()"></script>
-<script src="js/037_chapters.0b99ed977d.js" onerror="ftrMiss()"></script>
+<script src="js/037_chapters.dc73f76cb7.js" onerror="ftrMiss()"></script>
 <script src="js/037b_flyover.c3877bc271.js" onerror="ftrMiss()"></script>
 <script src="js/038_deeds.2ab7664fec.js" onerror="ftrMiss()"></script>
 <script src="js/038b_series.10d802a4fe.js" onerror="ftrMiss()"></script>
@@ -974,7 +978,7 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/168_b9_visions.9a51953f26.js" onerror="ftrMiss()"></script>
 <script src="js/168b_b9_visions_art.a82c7377fc.js" onerror="ftrMiss()"></script>
 <script src="js/169_b9_games.f4e46389c7.js" onerror="ftrMiss()"></script>
-<script src="js/180_book10.8573170b79.js" onerror="ftrMiss()"></script>
+<script src="js/180_book10.1151629c69.js" onerror="ftrMiss()"></script>
 <script src="js/180b_b10_title.037deba335.js" onerror="ftrMiss()"></script>
 <script src="js/180c_b10_read.a246c9e83a.js" onerror="ftrMiss()"></script>
 <script src="js/181_b10_ch1.52eafa9931.js" onerror="ftrMiss()"></script>
@@ -989,7 +993,7 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/185b_b10_ch5_art.788483dd7e.js" onerror="ftrMiss()"></script>
 <script src="js/186_b10_ch6.6d1f476cf4.js" onerror="ftrMiss()"></script>
 <script src="js/186b_b10_ch6_art.04ccc21706.js" onerror="ftrMiss()"></script>
-<script src="js/187_b10_ch7.8e2c4f9421.js" onerror="ftrMiss()"></script>
+<script src="js/187_b10_ch7.6c5e2a20fa.js" onerror="ftrMiss()"></script>
 <script src="js/187b_b10_ch7_art.a4656e8755.js" onerror="ftrMiss()"></script>
 <script src="js/188_b10_visions.40d3983e4e.js" onerror="ftrMiss()"></script>
 <script src="js/188b_b10_visions_art.0b5c8d0212.js" onerror="ftrMiss()"></script>

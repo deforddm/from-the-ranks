@@ -201,9 +201,18 @@ function showFinale(i = 0){
   $('#fBack').onclick = () => { AUDIO.play('click'); finGo(-1); };
   if (last) { $('#fSq').onclick = () => { AUDIO.play('click'); openChars(0); }; $('#fTitle').onclick = () => { AUDIO.play('click'); showTitle(); }; }
   else $('#fNext').onclick = () => { AUDIO.play('click'); finGo(1); };
+  if (last) finNavWatch();
   let sx = null, sy = null; const el = $('#fin'); el.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
   el.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { AUDIO.play('flip'); finGo(dx < 0 ? 1 : -1); } };
 }
+/* v13.101.13: the last finale page's footer (Back, the page count, The squad, Title) is one line where it fits; on a small phone at large text the page count
+   goes on its own line above the buttons (.tight), so no button loses part of its label. Checked again when the page resizes, the text size changes or a font arrives
+   (on the next frame, so the change in height isn't reported back to the observer inside its own callback). */
+let finRO = null;
+function finNavFit(){ const n = document.querySelector('#fin .fin-nav.last'); if (!n) return; n.classList.remove('tight'); const pg = n.querySelector('.fin-pg');
+  n.classList.toggle('tight', n.scrollWidth > n.clientWidth + 1 || !!(pg && pg.scrollWidth > pg.clientWidth + 1)); }
+function finNavWatch(){ finNavFit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(finNavFit);
+  if (window.ResizeObserver) { if (!finRO) finRO = new ResizeObserver(() => requestAnimationFrame(finNavFit)); finRO.disconnect(); finRO.observe($('#fin')); } }
 function finGo(d){ const i = (S.finPage || 0) + d, n = finPages().length; if (i < 0) { S.scene = 'chend'; save(); return showChapterEnd(); } if (i < n) showFinale(i); }
 window.addEventListener('keydown', e => { if (view !== 'finale' || !$('#chars').hidden || !$('#settings').hidden || !$('#modal').hidden) return; if (e.key === 'ArrowRight') finGo(1); else if (e.key === 'ArrowLeft') finGo(-1); });
 /* quest lines per area (chapter content sets flags; the engine reads them). An area's own quest() and a chapter's quests:{} win over these. */

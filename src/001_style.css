@@ -263,7 +263,11 @@ body.lowtitle .titleart svg *{animation:none!important} /* v13.97.1 (David, Dec 
 .fin-credit{text-align:center;margin:0 auto}
 .fin-nav{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,11,10,0),var(--ground) 38%);z-index:2}
 .fin-nav .btn{min-width:84px}
-.fin-nav.last .btn{min-width:0}
+.fin-nav.last .btn{min-width:0;flex:none}
+.fin-nav.last .fin-pg{min-width:0;overflow:hidden} /* v13.101.13: the buttons keep their whole labels; finNavFit (037) sees when the page count would be squeezed */
+.fin-nav.last.tight{flex-wrap:wrap;gap:4px 6px;padding-top:8px} /* v13.101.13: where Back, the page count, The squad and Title don't fit on one line (a small phone at large text), the page count goes on its own line above the three buttons */
+.fin-nav.last.tight .fin-pg{order:-1;flex:1 0 100%}
+.fin-nav.last.tight .btn{flex:0 1 auto;padding-left:10px;padding-right:10px}
 .fin-pg{font-family:var(--label);font-size:.8rem;color:var(--mute);letter-spacing:.1em;flex:1;text-align:center;white-space:nowrap}
 .fin .narr p + p{clear:left}
 @media (min-width:520px){.fin-card{flex-direction:row;align-items:flex-end;justify-content:center;gap:18px}.fin-who{text-align:left;padding-bottom:8px}}

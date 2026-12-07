@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.13', ['On the last page of a finale, with a large text size on a small phone, the Back, The squad and Title buttons keep their words whole and on one line. Where they and the page count don\u2019t fit side by side, the page count moves to its own line above them.'], 'm'],
   ['13.101.12', ['With the text size at Large or Larger on a narrow phone, Settings no longer runs off the right edge. A row of choices such as Difficulty, Text size or Motion now drops under its name when the two don\u2019t fit side by side, and the Settings box no longer scrolls sideways. In the book picker for a new sergeant, Unwitnessed now breaks onto two lines inside its button instead of running past it.'], 'm'],
   ['13.101.11', ['On a narrow phone (375 pixels wide or less), the long book names on the shelf, such as The Chain of Dogs and Dust on the Boots, now go on two lines instead of losing a letter or two at each end. The small version button under the shelf is also easier to tap. Nothing else on the title moves.'], 'm'],
   ['13.101.10', ['From Book Two on, the first map after Continue opens about twice as fast. The soft light and shade on the ground is now worked out while the title screen waits, instead of after you press Continue. Nothing about play or how the maps look has changed.'], 'm'],

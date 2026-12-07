@@ -600,5 +600,6 @@ function b10CreditsWords(n, more){ const shelf = shelfBooks().sort((a, b) => a.n
     $('#fBack').onclick = () => { AUDIO.play('click'); finGo(-1); };
     if (last) { $('#fSq').onclick = () => { AUDIO.play('click'); openChars(0); }; $('#fTitle').onclick = () => { AUDIO.play('click'); showTitle(); }; }
     else $('#fNext').onclick = () => { AUDIO.play('click'); finGo(1); };
+    if (last) finNavWatch(); // v13.101.13 (037)
     let sx = null, sy = null; const el = $('#fin'); el.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
     el.ontouchend = e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { AUDIO.play('flip'); finGo(dx < 0 ? 1 : -1); } }; }; }
