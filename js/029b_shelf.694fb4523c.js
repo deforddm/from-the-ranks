@@ -53,14 +53,17 @@ function shelfRoom(){ const r = $('#shelfT'), t = r && r.querySelector('#tTag');
   if (s) x += Math.max(0, s.offsetHeight - fs(s) * 1.4);
   if (a) x += Math.max(0, (parseFloat(getComputedStyle(a).minHeight) || 0) - 6.75 * rem);
   r.style.setProperty('--tx', Math.round(x) + 'px'); }
-/* each title as large as its spine allows; a long one that would shrink a lot goes on two lines, the way a narrow spine sets it */
-function shelfFit(){ shelfRoom(); document.querySelectorAll('#shelfT .bs-spine .bs-ttl').forEach(t => { const sp = t.firstChild; if (!sp || !sp.dataset) return;
-  sp.textContent = sp.dataset.one; sp.classList.remove('bs-two'); sp.style.fontSize = ''; const base = parseFloat(getComputedStyle(sp).fontSize); const room = t.clientHeight; let need = sp.offsetHeight;
-  if (!(need > room && room > 0)) return;
-  if (sp.dataset.two && room / need < .8) { const [x, y] = sp.dataset.two.split('|'); sp.replaceChildren(x, document.createElement('br'), y); sp.classList.add('bs-two');
-    need = sp.offsetHeight; if (need <= room && sp.offsetWidth <= t.clientWidth) return;
-    const k = Math.min(room / need, t.clientWidth / sp.offsetWidth) * .97; sp.style.fontSize = Math.max(7, parseFloat(getComputedStyle(sp).fontSize) * k) + 'px'; return; }
-  sp.style.fontSize = Math.max(7, base * room / need * .97) + 'px'; }); }
+/* each title as large as its spine allows; a long one that would shrink a lot goes on two lines, the way a narrow spine sets it.
+   v13.101.2: every spine is set back, then every spine measured, then each sized, so the shelf is laid out three times in all, not twice for every book
+   (each spine's room is fixed by its own size, so measuring them together gives the same sizes as one at a time) */
+function shelfFit(){ shelfRoom(); const L = [...document.querySelectorAll('#shelfT .bs-spine .bs-ttl')].map(t => ({t, sp:t.firstChild})).filter(o => o.sp && o.sp.dataset);
+  L.forEach(({sp}) => { sp.textContent = sp.dataset.one; sp.classList.remove('bs-two'); sp.style.fontSize = ''; });
+  L.forEach(o => { o.base = parseFloat(getComputedStyle(o.sp).fontSize); o.room = o.t.clientHeight; o.need = o.sp.offsetHeight; });
+  const two = L.filter(o => o.need > o.room && o.room > 0 && o.sp.dataset.two && o.room / o.need < .8);
+  L.forEach(o => { const {sp, room, need} = o; if (!(need > room && room > 0) || two.includes(o)) return; sp.style.fontSize = Math.max(7, o.base * room / need * .97) + 'px'; });
+  two.forEach(({sp}) => { const [x, y] = sp.dataset.two.split('|'); sp.replaceChildren(x, document.createElement('br'), y); sp.classList.add('bs-two'); });
+  two.forEach(o => { o.need = o.sp.offsetHeight; o.w = o.sp.offsetWidth; o.tw = o.t.clientWidth; o.fs = parseFloat(getComputedStyle(o.sp).fontSize); });
+  two.forEach(o => { if (o.need <= o.room && o.w <= o.tw) return; const k = Math.min(o.room / o.need, o.tw / o.w) * .97; o.sp.style.fontSize = Math.max(7, o.fs * k) + 'px'; }); }
 let shelfFitOn = false;
 function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return; const row = root.querySelector('.bs-row'), shelf = root.querySelector('.bs-shelf'), spines = [...row.querySelectorAll('.bs-spine')];
   let cur = null;

@@ -1,4 +1,4 @@
-const VERSION = '13.101.1';
+const VERSION = '13.101.2';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -8043,14 +8043,17 @@ function shelfRoom(){ const r = $('#shelfT'), t = r && r.querySelector('#tTag');
   if (s) x += Math.max(0, s.offsetHeight - fs(s) * 1.4);
   if (a) x += Math.max(0, (parseFloat(getComputedStyle(a).minHeight) || 0) - 6.75 * rem);
   r.style.setProperty('--tx', Math.round(x) + 'px'); }
-/* each title as large as its spine allows; a long one that would shrink a lot goes on two lines, the way a narrow spine sets it */
-function shelfFit(){ shelfRoom(); document.querySelectorAll('#shelfT .bs-spine .bs-ttl').forEach(t => { const sp = t.firstChild; if (!sp || !sp.dataset) return;
-  sp.textContent = sp.dataset.one; sp.classList.remove('bs-two'); sp.style.fontSize = ''; const base = parseFloat(getComputedStyle(sp).fontSize); const room = t.clientHeight; let need = sp.offsetHeight;
-  if (!(need > room && room > 0)) return;
-  if (sp.dataset.two && room / need < .8) { const [x, y] = sp.dataset.two.split('|'); sp.replaceChildren(x, document.createElement('br'), y); sp.classList.add('bs-two');
-    need = sp.offsetHeight; if (need <= room && sp.offsetWidth <= t.clientWidth) return;
-    const k = Math.min(room / need, t.clientWidth / sp.offsetWidth) * .97; sp.style.fontSize = Math.max(7, parseFloat(getComputedStyle(sp).fontSize) * k) + 'px'; return; }
-  sp.style.fontSize = Math.max(7, base * room / need * .97) + 'px'; }); }
+/* each title as large as its spine allows; a long one that would shrink a lot goes on two lines, the way a narrow spine sets it.
+   v13.101.2: every spine is set back, then every spine measured, then each sized, so the shelf is laid out three times in all, not twice for every book
+   (each spine's room is fixed by its own size, so measuring them together gives the same sizes as one at a time) */
+function shelfFit(){ shelfRoom(); const L = [...document.querySelectorAll('#shelfT .bs-spine .bs-ttl')].map(t => ({t, sp:t.firstChild})).filter(o => o.sp && o.sp.dataset);
+  L.forEach(({sp}) => { sp.textContent = sp.dataset.one; sp.classList.remove('bs-two'); sp.style.fontSize = ''; });
+  L.forEach(o => { o.base = parseFloat(getComputedStyle(o.sp).fontSize); o.room = o.t.clientHeight; o.need = o.sp.offsetHeight; });
+  const two = L.filter(o => o.need > o.room && o.room > 0 && o.sp.dataset.two && o.room / o.need < .8);
+  L.forEach(o => { const {sp, room, need} = o; if (!(need > room && room > 0) || two.includes(o)) return; sp.style.fontSize = Math.max(7, o.base * room / need * .97) + 'px'; });
+  two.forEach(({sp}) => { const [x, y] = sp.dataset.two.split('|'); sp.replaceChildren(x, document.createElement('br'), y); sp.classList.add('bs-two'); });
+  two.forEach(o => { o.need = o.sp.offsetHeight; o.w = o.sp.offsetWidth; o.tw = o.t.clientWidth; o.fs = parseFloat(getComputedStyle(o.sp).fontSize); });
+  two.forEach(o => { if (o.need <= o.room && o.w <= o.tw) return; const k = Math.min(o.room / o.need, o.tw / o.w) * .97; o.sp.style.fontSize = Math.max(7, o.fs * k) + 'px'; }); }
 let shelfFitOn = false;
 function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return; const row = root.querySelector('.bs-row'), shelf = root.querySelector('.bs-shelf'), spines = [...row.querySelectorAll('.bs-spine')];
   let cur = null;
@@ -10517,6 +10520,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.2', ['The bookshelf title opens faster on a computer: it now sizes the ten titles on the spines in one pass instead of one book at a time, so the shelf appears about a twentieth of a second sooner and keeps up better while you resize the window. It looks exactly as before.'], 'm'],
   ['13.101.1', ['Fixed: leaving the Bones table in Book One while the other player was still throwing could take your stake a second time when that throw landed, and the dice kept rattling after you had gone. Leaving now settles the game once and the table goes quiet. At Kruppe\'s cups, the round is settled as soon as the cup lifts, so leaving the table straight after a pick no longer skips the win or the loss.'], 'm'],
   ['13.101.0', ['On Story, the game now asks at your first fight whether you want to fight or skip the fights, and remembers the answer. Settings, under Difficulty, still changes it.']],
   ['13.100.0', ['Story can now skip the fights. Under Settings, Difficulty, pick Story and then Fights: Skip them. Every fight then ends as it begins, as a win: the squad gets its experience and spoils, nobody falls, and the story goes on exactly as written, the scenes after each fight included. It belongs to the one sergeant, and only while on Story; Play them, or another difficulty, brings the fights back.']],
