@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.14'; // the table games on a phone held sideways: the table on the left, the talk and buttons on the right, the buttons kept in view
+const CACHE = 'ftr-v13.101.15'; // a table game's first row of buttons stays at the foot of the screen on a small phone while the talk scrolls
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

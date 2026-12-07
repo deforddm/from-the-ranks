@@ -345,6 +345,9 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
 .mgsay{font-family:var(--prose);font-size:1.06rem;line-height:1.45;margin:0}
 .mgsay b{font-family:var(--label);color:var(--brass2);font-weight:600;letter-spacing:.04em;margin-right:4px}
 .mgbtns{gap:8px}.mgbtns .btn{flex:1 1 auto;min-height:46px}
+/* v13.101.15: a table's first row of buttons stays at the foot of the screen (or of the right side, on a phone held sideways, v13.101.14) while the talk above it scrolls,
+   so the button to press is never below the screen; where everything fits, nothing moves */
+.mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;margin-top:-9px;padding-top:9px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 9px)} /* the fade sits in the gap above the row, so nothing shifts */
 .mgpanel .dim{color:var(--mute);font-size:.9em}
 .bscore{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bs{position:relative;border:1px solid var(--line2);padding:6px 12px 9px;background:rgba(0,0,0,.35);overflow:hidden}
@@ -378,7 +381,6 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
   .mgstage{min-height:0}
   #mgcv{height:100%!important}
   .mgpanel{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}
-  .mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;padding-top:10px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 10px)} /* the first row of buttons stays at the foot of the right side; the talk scrolls above it */
 }
 /* ============ a wide screen (a PC, or a tablet on its side): the map, the battlefield or the backdrop on the left,
    everything to read and press on the right. The same query is WIDEQ in the utilities. ============ */

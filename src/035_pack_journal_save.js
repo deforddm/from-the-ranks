@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.15', ['At the table games on a small phone, the first row of buttons now stays at the foot of the screen while the talk above it scrolls, so the button to press is never below the screen. Where everything already fit, nothing moves.'], 'm'],
   ['13.101.14', ['On a phone held sideways, the table games now put the table on the left and the talk and buttons on the right, so both are on the screen together. The buttons stay at the foot of the right side while the talk scrolls above them, and the table is drawn sharp at its new size.'], 'm'],
   ['13.101.13', ['On the last page of a finale, with a large text size on a small phone, the Back, The squad and Title buttons keep their words whole and on one line. Where they and the page count don\u2019t fit side by side, the page count moves to its own line above them.'], 'm'],
   ['13.101.12', ['With the text size at Large or Larger on a narrow phone, Settings no longer runs off the right edge. A row of choices such as Difficulty, Text size or Motion now drops under its name when the two don\u2019t fit side by side, and the Settings box no longer scrolls sideways. In the book picker for a new sergeant, Unwitnessed now breaks onto two lines inside its button instead of running past it.'], 'm'],

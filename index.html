@@ -372,6 +372,9 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
 .mgsay{font-family:var(--prose);font-size:1.06rem;line-height:1.45;margin:0}
 .mgsay b{font-family:var(--label);color:var(--brass2);font-weight:600;letter-spacing:.04em;margin-right:4px}
 .mgbtns{gap:8px}.mgbtns .btn{flex:1 1 auto;min-height:46px}
+/* v13.101.15: a table's first row of buttons stays at the foot of the screen (or of the right side, on a phone held sideways, v13.101.14) while the talk above it scrolls,
+   so the button to press is never below the screen; where everything fits, nothing moves */
+.mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;margin-top:-9px;padding-top:9px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 9px)} /* the fade sits in the gap above the row, so nothing shifts */
 .mgpanel .dim{color:var(--mute);font-size:.9em}
 .bscore{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bs{position:relative;border:1px solid var(--line2);padding:6px 12px 9px;background:rgba(0,0,0,.35);overflow:hidden}
@@ -405,7 +408,6 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
   .mgstage{min-height:0}
   #mgcv{height:100%!important}
   .mgpanel{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}
-  .mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;padding-top:10px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 10px)} /* the first row of buttons stays at the foot of the right side; the talk scrolls above it */
 }
 /* ============ a wide screen (a PC, or a tablet on its side): the map, the battlefield or the backdrop on the left,
    everything to read and press on the right. The same query is WIDEQ in the utilities. ============ */
@@ -739,8 +741,8 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.14'){sessionStorage.setItem('ftr-load','13.101.14');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.b12985143d.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.15'){sessionStorage.setItem('ftr-load','13.101.15');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.1a254b20c2.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.a66e0f16c8.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.adcdb64de1.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.4f5c812a9a.js" onerror="ftrMiss()"></script>
@@ -794,7 +796,7 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/031c_stakes.2d45f9faba.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.7b46485849.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.7d6ffbf184.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.c8bb009cde.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.fad66c3855.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.1820e5b29e.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.d5110c2e6a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.0cb5b4d90b.js" onerror="ftrMiss()"></script>
