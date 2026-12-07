@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.17', ['The game is about an eighth smaller to download: the files players get no longer carry the notes written in the code for whoever works on it. Nothing in the game changes. This one update downloads the whole game once more; after it, updates are small again.'], 'm'],
   ['13.101.16', ['On Book Ten\u2019s new-sergeant form, the Bring Book Eight\u2019s Fourth picker now looks and sizes like the other pickers, big enough for a finger, and a phone no longer zooms in when you tap it. The sound sliders in Settings are easier to press on a phone; they look the same.'], 'm'],
   ['13.101.15', ['At the table games on a small phone, the first row of buttons now stays at the foot of the screen while the talk above it scrolls, so the button to press is never below the screen. Where everything already fit, nothing moves.'], 'm'],
   ['13.101.14', ['On a phone held sideways, the table games now put the table on the left and the talk and buttons on the right, so both are on the screen together. The buttons stay at the foot of the right side while the talk scrolls above them, and the table is drawn sharp at its new size.'], 'm'],

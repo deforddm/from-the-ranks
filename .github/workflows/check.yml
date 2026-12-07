@@ -1,4 +1,5 @@
 # Runs on every push to main: the page builds from src/ to exactly the index.html, game.js and js/ that were committed, every file parses,
+# the comment stripping took out nothing but comments,
 # and the content lint passes (every dialogue node under random states, soft-locks, references, a function declared twice).
 # It does not run the test suite (over an hour); that stays the full lane's job before a ship (docs/series-playbook.md §5).
 # A red cross here means the live site was built from a push that fails one of these: fix forward with a patch version.
@@ -28,6 +29,10 @@ jobs:
         run: |
           v=$(sed -n "s/^const VERSION = '\(.*\)';.*/\1/p" src/010_preamble.js)
           grep -q "const CACHE = 'ftr-v$v" sw.js || { echo "VERSION $v has no matching CACHE in sw.js"; exit 1; }
+      - name: The built js/ is src/ without its comments (same tokens on the same lines, v13.101.17)
+        run: |
+          npm install -g espree@11
+          node tools/strip_check.mjs
       - name: Lint
         run: |
           npm install -g playwright@1

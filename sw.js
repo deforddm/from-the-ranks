@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.16'; // Book Ten's Bring Book Eight's Fourth picker matches the others; the sound sliders are easier to press on a phone
+const CACHE = 'ftr-v13.101.17'; // the game's files ship without code comments, about an eighth less to download (every file name changes once)
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

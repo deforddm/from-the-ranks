@@ -64,7 +64,7 @@ const r = await page.evaluate(async () => {
     items:Object.keys(CHAPTERS[2].gear).every(k => !!ART['item/' + k] && /<svg/.test(ART['item/' + k]) && ITEMS[k].role && !/\d/.test(ITEMS[k].line)),
     itemN:Object.keys(CHAPTERS[2].gear).length, coat:ITEMS.b10_c2_coat && ITEMS.b10_c2_coat.slot === 'armour' && ITEMS.b10_c2_coat.role === 'light' && ITEMS.b10_c2_coat.ac >= 2,
     spear:ITEMS.b10_c2_spear && ITEMS.b10_c2_spear.slot === 'weapon' && ITEMS.b10_c2_spear.role === 'reach', tally:ITEMS.b10_c2_tally && ITEMS.b10_c2_tally.slot === 'trinket',
-    ownArt:['b10_c2_spear', 'b10_c2_coat', 'b10_c2_tally'].every(k => /b102/.test(ART['item/' + k])), fig:typeof FIGX.tirren === 'function' && /braid/.test(String(FIGX.tirren)), ground:typeof TILEX.b10_c2_ground === 'function',
+    ownArt:['b10_c2_spear', 'b10_c2_coat', 'b10_c2_tally'].every(k => /b102/.test(ART['item/' + k])), fig:typeof FIGX.tirren === 'function' && /#5a3e26/.test(String(FIGX.tirren)) /* the braid (the build drops comments since v13.101.17, so this looks for the drawing) */, ground:typeof TILEX.b10_c2_ground === 'function',
     scenes:['b10_train', 'b10_south', 'b10_c2_dusk', 'b10_c2_halt', 'b10_glass_night'].every(k => typeof SCENEX[k] === 'function' && SCENES[k]), ownScenes:/b102/.test(String(SCENEX.b10_train)) && /b102/.test(String(SCENEX.b10_south)),
     fireRoster:(ROSTER_FIRES.tcg[2] || []).includes('b10_c2_fire'), thirst:inj() === 0, che:cheMalle(), audit:audit(), errant:PATRONS.sgt && PATRONS.sgt.god};
   /* the start: the horse-lines, the reading among the first halt's choices (by day) */

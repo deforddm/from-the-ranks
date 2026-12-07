@@ -7,18 +7,26 @@ next, so a browser, the service worker (sw.js) and Cloudflare (_headers) keep it
 changed, not the whole game. A missing file (a page from just before a new version landed) stops the page and loads it again,
 once. game.js is still built: the same code in one file, as the page loaded it from v13.84.0 to v13.94.1. An old page asks for
 it, and its version check then loads the new page. 999_boot2.js stays inside the page, so the update check still runs if a
-file fails. All of it is generated: never edit index.html, game.js or js/ by hand."""
-import glob, hashlib, os, re
+file fails. All of it is generated: never edit index.html, game.js or js/ by hand.
+Since v13.101.17 the js/ files and game.js hold the code without its comments (tools/jsstrip.py), about a tenth less to download;
+every line keeps its number, so an error's line still points at the same line of src/. The comments live in src/."""
+import glob, hashlib, os, re, sys
 root = os.path.dirname(os.path.abspath(__file__)); src = os.path.join(root, 'src'); out = os.path.join(root, 'js')
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(root, 'tools')); from jsstrip import strip_js_comments
 rd = lambda n: open(os.path.join(src, n), encoding='utf-8').read()
+def code(n):  # a src file as it ships: no comments, the same lines
+    s = rd(n); c = strip_js_comments(s)
+    if c.count('\n') != s.count('\n'): sys.exit('build: stripping comments moved lines in ' + n)
+    return c
 js = [os.path.basename(p) for p in sorted(glob.glob(os.path.join(src, '*.js'))) if not os.path.basename(p).startswith('999_')]
 version = re.search(r"^const VERSION = '([^']+)';", rd('010_preamble.js'), re.M).group(1)
-game = ''.join('\n' + rd(n) for n in js).lstrip('\n')
+shipped = {n: code(n) for n in js}
+game = ''.join('\n' + shipped[n] for n in js).lstrip('\n')
 # js/: one file per src file, named for its contents
 os.makedirs(out, exist_ok=True)
 names = []
 for n in js:
-    body = rd(n).encode('utf-8')
+    body = shipped[n].encode('utf-8')
     name = n[:-3] + '.' + hashlib.sha256(body).hexdigest()[:10] + '.js'; names.append(name)
     p = os.path.join(out, name)
     if not os.path.exists(p) or open(p, 'rb').read() != body: open(p, 'wb').write(body)
@@ -35,4 +43,4 @@ page = (rd('000_head.html') + '<style>\n' + rd('001_style.css') + '</style>\n<st
         + "\n<script>\ntry{sessionStorage.removeItem('ftr-load')}catch(e){}\n" + rd('999_boot2.js') + '</script>\n</body></html>\n')
 open(os.path.join(root, 'game.js'), 'w', encoding='utf-8').write(game)
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(page)
-print('index.html', len(page), 'bytes; js/', len(names), 'files,', sum(len(rd(n).encode('utf-8')) for n in js), 'bytes; game.js', len(game), 'bytes; version', version)
+print('index.html', len(page), 'bytes; js/', len(names), 'files,', sum(len(shipped[n].encode('utf-8')) for n in js), 'bytes (src', sum(len(rd(n).encode('utf-8')) for n in js), 'bytes); game.js', len(game), 'bytes; version', version)
