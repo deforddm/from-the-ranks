@@ -168,7 +168,7 @@ function talk(id){
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } } // v13.45.0: fxAgain, for an fx that sets a flag only once its condition holds (run once, a visit before the condition left the flag unset for good)
   if (n.scene) { sceneShell(n.scene); }
   const sh = $('#sheet'); sh.hidden = false;
-  const noteHtml = notes.map(x => `<div class="note ${x.c}">${esc(x.t)}</div>`).join(''); notes = [];
+  const noteHtml = notes.map(x => `<div class="note ${x.c}">${smartq(esc(x.t))}</div>`).join(''); notes = []; // the notes' sans letters draw a straight ' as a tick: curl it like the story (v13.101.9)
   curCh = n.ch.filter(c => !c.req || c.req());
   { const fresh = curCh.filter(c => !rolledHere(id, c)); if (fresh.length) curCh = fresh; } // a check already rolled here is not offered again
   /* v12.0.4: G.heard keeps, for the whole run of the page (not the save), the words each node last showed whole. Coming back to a
@@ -180,10 +180,11 @@ function talk(id){
   if (curCh.length > 1) { const offers = new Set(curCh.map(c => c.go).filter(g => typeof g === 'string')), keep = curCh.filter(c => !topicHeard(id, c, offers)); if (keep.length) curCh = keep; }
   G.said[id] = words;
   let unspoken = ''; try { unspoken = unspokenLine(id, curCh, n); } catch(e) { console.warn('unspoken', e); } // somebody here still has something to say (30)
-  const body = !said ? `<div class="txt">${fmt(n.txt)}</div>${n.html || ''}${n.after ? `<div class="txt">${fmt(n.after)}</div>` : ''}`
-    : n.again != null ? `<div class="txt">${fmt(typeof n.again === 'function' ? n.again() : n.again)}</div>${n.html || ''}`
-    : `<div class="txt said" id="saidTxt">${fmt(n.txt)}${n.after ? fmt(n.after) : ''}</div><button class="btn sm saidmore" type="button" id="saidMore">Read it again</button>${n.html || ''}`;
-  sh.innerHTML = `<div class="sp">${esc(n.sp || '')}</div>${noteHtml}${body}${unspoken ? `<div class="txt unspoken">${fmt(unspoken)}</div>` : ''}
+  const nh = (h => h ? smartq(h) : '')(n.html); // a card's name and its line, a fever note (v13.101.9)
+  const body = !said ? `<div class="txt">${fmt(n.txt)}</div>${nh}${n.after ? `<div class="txt">${fmt(n.after)}</div>` : ''}`
+    : n.again != null ? `<div class="txt">${fmt(typeof n.again === 'function' ? n.again() : n.again)}</div>${nh}`
+    : `<div class="txt said" id="saidTxt">${fmt(n.txt)}${n.after ? fmt(n.after) : ''}</div><button class="btn sm saidmore" type="button" id="saidMore">Read it again</button>${nh}`;
+  sh.innerHTML = `<div class="sp">${smartq(esc(n.sp || ''))}</div>${noteHtml}${body}${unspoken ? `<div class="txt unspoken">${fmt(unspoken)}</div>` : ''}
     <div class="choices">${curCh.map((c,i) => {
       const tag = c.check ? checkTag(c) : c.tag ? `<span class="tagk">${esc(c.tag)}</span>` : '';
       const ware = c.ware && typeof itemStatLine === 'function' && ITEMS[c.ware] ? `<small class="ware">${esc(itemStatLine(c.ware))}</small>` : ''; // v8.1: a shop's piece says what it does (14b)
@@ -296,7 +297,7 @@ function sceneShell(kind){
   S.bg = kind;
   if (view === 'scene' && G.sceneKind === kind) return;
   view = 'scene'; B = null; G.sceneKind = kind; const sc = SCENES[kind] || SCENES.tunnel; AUDIO.setScene(sceneAmb(kind, sc.amb || kind));
-  toTop(); $('#app').innerHTML = `<header class="hud"><div><div class="loc">${sc.loc}</div><div class="sub ${sc.warren ? 'warren' : ''}">${sc.sub}</div></div><div class="hudr">${hudButtons()}</div></header>
+  toTop(); $('#app').innerHTML = `<header class="hud"><div><div class="loc">${smartq(sc.loc)}</div><div class="sub ${sc.warren ? 'warren' : ''}">${smartq(sc.sub)}</div></div><div class="hudr">${hudButtons()}</div></header>
     <div class="scene"><canvas id="scv" width="560" height="240"></canvas><div class="cap">${sc.cap}</div></div>`;
   bindHud();
 }

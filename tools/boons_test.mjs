@@ -40,7 +40,7 @@ const r = await page.evaluate(async () => { const wait = ms => new Promise(r => 
   const k = B.units.find(u => u.id === 'kettle'); k.hp = 5; hurt(k, 999); out.hoodEach = k.hp;
   // wipe 2 (Ohl's god joins Hood's); the chips show both
   B.over = false; party().forEach(u => { u.hp = 0; }); checkEnd(); await wait(2500);
-  out.godScreen2 = /Soliel/.test($('#sheet').innerText) && /It joins Hood's/.test($('#sheet').innerText);
+  out.godScreen2 = /Soliel/.test($('#sheet').innerText) && /It joins Hood[’']s/.test($('#sheet').innerText);
   $('#bRetry').click(); await settle();
   out.stacked = JSON.stringify(S.boons.gods); out.chips2 = $('#boons').querySelectorAll('.boon').length;
   // Soliel: heals 3 and stops the bleeding at the turn's start

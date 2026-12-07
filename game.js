@@ -1,4 +1,4 @@
-const VERSION = '13.101.8';
+const VERSION = '13.101.9';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1773,7 +1773,7 @@ function talk(id){
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } } // v13.45.0: fxAgain, for an fx that sets a flag only once its condition holds (run once, a visit before the condition left the flag unset for good)
   if (n.scene) { sceneShell(n.scene); }
   const sh = $('#sheet'); sh.hidden = false;
-  const noteHtml = notes.map(x => `<div class="note ${x.c}">${esc(x.t)}</div>`).join(''); notes = [];
+  const noteHtml = notes.map(x => `<div class="note ${x.c}">${smartq(esc(x.t))}</div>`).join(''); notes = []; // the notes' sans letters draw a straight ' as a tick: curl it like the story (v13.101.9)
   curCh = n.ch.filter(c => !c.req || c.req());
   { const fresh = curCh.filter(c => !rolledHere(id, c)); if (fresh.length) curCh = fresh; } // a check already rolled here is not offered again
   /* v12.0.4: G.heard keeps, for the whole run of the page (not the save), the words each node last showed whole. Coming back to a
@@ -1785,10 +1785,11 @@ function talk(id){
   if (curCh.length > 1) { const offers = new Set(curCh.map(c => c.go).filter(g => typeof g === 'string')), keep = curCh.filter(c => !topicHeard(id, c, offers)); if (keep.length) curCh = keep; }
   G.said[id] = words;
   let unspoken = ''; try { unspoken = unspokenLine(id, curCh, n); } catch(e) { console.warn('unspoken', e); } // somebody here still has something to say (30)
-  const body = !said ? `<div class="txt">${fmt(n.txt)}</div>${n.html || ''}${n.after ? `<div class="txt">${fmt(n.after)}</div>` : ''}`
-    : n.again != null ? `<div class="txt">${fmt(typeof n.again === 'function' ? n.again() : n.again)}</div>${n.html || ''}`
-    : `<div class="txt said" id="saidTxt">${fmt(n.txt)}${n.after ? fmt(n.after) : ''}</div><button class="btn sm saidmore" type="button" id="saidMore">Read it again</button>${n.html || ''}`;
-  sh.innerHTML = `<div class="sp">${esc(n.sp || '')}</div>${noteHtml}${body}${unspoken ? `<div class="txt unspoken">${fmt(unspoken)}</div>` : ''}
+  const nh = (h => h ? smartq(h) : '')(n.html); // a card's name and its line, a fever note (v13.101.9)
+  const body = !said ? `<div class="txt">${fmt(n.txt)}</div>${nh}${n.after ? `<div class="txt">${fmt(n.after)}</div>` : ''}`
+    : n.again != null ? `<div class="txt">${fmt(typeof n.again === 'function' ? n.again() : n.again)}</div>${nh}`
+    : `<div class="txt said" id="saidTxt">${fmt(n.txt)}${n.after ? fmt(n.after) : ''}</div><button class="btn sm saidmore" type="button" id="saidMore">Read it again</button>${nh}`;
+  sh.innerHTML = `<div class="sp">${smartq(esc(n.sp || ''))}</div>${noteHtml}${body}${unspoken ? `<div class="txt unspoken">${fmt(unspoken)}</div>` : ''}
     <div class="choices">${curCh.map((c,i) => {
       const tag = c.check ? checkTag(c) : c.tag ? `<span class="tagk">${esc(c.tag)}</span>` : '';
       const ware = c.ware && typeof itemStatLine === 'function' && ITEMS[c.ware] ? `<small class="ware">${esc(itemStatLine(c.ware))}</small>` : ''; // v8.1: a shop's piece says what it does (14b)
@@ -1901,7 +1902,7 @@ function sceneShell(kind){
   S.bg = kind;
   if (view === 'scene' && G.sceneKind === kind) return;
   view = 'scene'; B = null; G.sceneKind = kind; const sc = SCENES[kind] || SCENES.tunnel; AUDIO.setScene(sceneAmb(kind, sc.amb || kind));
-  toTop(); $('#app').innerHTML = `<header class="hud"><div><div class="loc">${sc.loc}</div><div class="sub ${sc.warren ? 'warren' : ''}">${sc.sub}</div></div><div class="hudr">${hudButtons()}</div></header>
+  toTop(); $('#app').innerHTML = `<header class="hud"><div><div class="loc">${smartq(sc.loc)}</div><div class="sub ${sc.warren ? 'warren' : ''}">${smartq(sc.sub)}</div></div><div class="hudr">${hudButtons()}</div></header>
     <div class="scene"><canvas id="scv" width="560" height="240"></canvas><div class="cap">${sc.cap}</div></div>`;
   bindHud();
 }
@@ -8632,9 +8633,9 @@ function lose(){
   const bn = patronBoon(who), was = boonsOn(), kept = bn ? (story ? [...was.filter(k => k !== bn.key), bn.key].slice(-2) : [...was.filter(k => k !== bn.key), bn.key]) : was; // the boons the fight will carry (31c)
   const others = kept.filter(k => bn && k !== bn.key).map(k => BOON_BY_KEY[k]).filter(Boolean), lapsed = was.filter(k => !kept.includes(k)).map(k => BOON_BY_KEY[k]).filter(Boolean);
   const boonNote = bn ? `<div class="note boonnote"><b>The boon: ${esc(bn.name)}.</b> ${esc(bn.txt)} It lasts the fight, and its second ground.${others.length ? ` It joins ${others.map(b => `${esc(b.god === 'the spirits' ? 'the Wickan spirits' : b.god)}'s (${esc(b.name.toLowerCase())})`).join(' and ')}.` : ''}${lapsed.length ? ` On Story two gods hold at once: ${lapsed.map(b => esc(b.name.toLowerCase())).join(' and ')} lapse${lapsed.length > 1 ? '' : 's'}.` : ''}</div>` : '';
-  if (P) sh.innerHTML = `${art('patrons/' + (P.sig || who), 'godsig')}<div class="sp godsp">${esc(P.title)}</div><div class="txt god">${fmt(P.txt(who))}</div>
+  if (P) sh.innerHTML = smartq(`${art('patrons/' + (P.sig || who), 'godsig')}<div class="sp godsp">${esc(P.title)}</div><div class="txt god">${fmt(P.txt(who))}</div>
     <div class="note trick">${S.book === 'dg' || S.book === 'hoc' || (S.book === 'bh' && S.thread !== 'h') || ((S.book === 'rg' || S.book === 'dod' || S.book === 'tcg') && S.thread !== 'l') ? 'The Third\'s' : S.book === 'mt' || S.book === 'rg' || S.book === 'dod' || S.book === 'tcg' ? 'The squad\'s' : 'The Fourth\'s'} road would have ended here. ${P.quiet && S.book === 'tcg' ? 'Nobody answered, and it did not end anyway' : `${who === 'sgt' ? 'The soldiers\' god' : `${esc(NAME(who))}'s god`} would not let it`}.${story ? '' : ` ${esc(P.god)} will not answer again this chapter. ${left ? `${left} more ${left === 1 ? 'god is' : 'gods are'} still listening.` : 'No one else is listening.'}`}</div>${boonNote}
-    <div class="choices"><button class="choice" id="bRetry">Rise, and fight it again</button></div>`;
+    <div class="choices"><button class="choice" id="bRetry">Rise, and fight it again</button></div>`); // the notes' sans letters: curly apostrophes like the story's (v13.101.9)
   else sh.innerHTML = `<div class="sp godsp">No one answers</div><div class="txt god">${fmt(`Every god who had a reason to listen has already spent it this chapter. Hood's gate opens the rest of the way, and it is very quiet on the other side.\n\nAnd then it is morning, and the Fourth is where this chapter began, with all of it still to do, and nobody quite able to say why they are so tired.`)}</div>
     <div class="choices"><button class="choice" id="bRetry">Begin the chapter again</button></div>`;
   sh.scrollTop = 0;
@@ -9538,7 +9539,7 @@ function stageBreak(){
   const opt = Object.assign({}, B.opt, {stage:2, carry, used, strain, wards, pre:null, surprise:s2.surprise || null, drop:null});
   S.bopt = opt; save();
   const sh = $('#sheet'); sh.hidden = false;
-  sh.innerHTML = `<div class="sp">${esc(s2.title || d.title)}</div><div class="note">The first ground is taken. Wounds, strain and spent munitions carry into the next.${downed.length ? ` ${downed.join(' and ')} ${downed.length > 1 ? 'are' : 'is'} dragged back up at a quarter of their health.` : ''}</div>
+  sh.innerHTML = `<div class="sp">${esc(s2.title || d.title)}</div><div class="note">${smartq(`The first ground is taken. Wounds, strain and spent munitions carry into the next.${downed.length ? ` ${downed.join(' and ')} ${downed.length > 1 ? 'are' : 'is'} dragged back up at a quarter of their health.` : ''}`)}</div>
     <div class="txt">${fmt(typeof s2.text === 'function' ? s2.text() : (s2.text || 'There is more of it, further in.'))}</div>
     <div class="choices"><button class="choice" id="bOn">Push on</button></div>`;
   sh.scrollTop = 0;
@@ -10528,6 +10529,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.9', ['The small notes over the story now use curly apostrophes like the story does: lines such as "Hedge\'s tip: +1 cusser", the name and line of a card you draw, the fever note in Book Six, the note when a fight moves to its second ground, the screen where a god won\'t let your road end, and the habits you pick at a new level (Sapper\'s Eye). The speaker\'s name and the place over each scene are curled the same way. No change to play.'], 'm'],
   ['13.101.8', ['The last straight apostrophes are gone from the screens you see most: Settings, the small print on the title, the line under each map ("the squad\'s fire, then the wagons"), a fight\'s heading, its turn order, the name over whoever\'s turn it is, and ability buttons like Tracker\'s Mark. The line that says where to go next, and each book\'s words on the title, are curled too. They now match the story\'s curly ones. No change to play.'], 'm'],
   ['13.101.7', ['Spoken lines in the log under the map and in the fight log now have proper curly quotation marks and apostrophes, like the rest of the story. They used straight marks, which the story\'s typeface draws as two closing marks around a line such as Kettle\'s "Tunnels. Finally, something I\'m good at." Lines already in a saved game\'s map log are shown the new way too. No change to play.'], 'm'],
   ['13.101.6', ['The first tap no longer brings a short pause a moment later. When the sound starts, the bed of noise its wind or water lies on (four and a half seconds of it, made by the game itself) used to be made in one go just as the music came in, a pause of about a twentieth of a second on a computer and more on a phone; it is now made in small pieces first. The sound is exactly as before.'], 'm'],
@@ -12473,9 +12475,9 @@ function openPicks(done){
   const optsFor = id => !vls.some(l => owesAt(id, l)) ? [] : lvl === 3 ? PICKS[3][id] || [] : lvl === 12 ? t2Opts(S, id) : vetOpts(S, id);
   const needOf = id => vet ? Math.min(optsFor(id).length, vls.filter(l => owesAt(id, l)).length) : 1;
   const who = SQUAD().filter(id => optsFor(id).length), many = who.some(id => needOf(id) > 1);
-  m.innerHTML = `<div class="mbox"><h2 class="m">${vet && vls.length > 1 ? 'Veteran picks' : `Level ${lvl}`}</h2><p class="fine">${lvl === 3 ? 'The squad has been through enough to have habits. Pick one per soldier.' : lvl === 12 ? 'Long service. A second habit each: the one passed over at the start, or the trade\'s own.' : many ? 'Veterans. Each soldier takes as many as their name shows; the rest stays as it was.' : 'Veterans. One pick each; the rest stays as it was.'}</p>
+  m.innerHTML = smartq(`<div class="mbox"><h2 class="m">${vet && vls.length > 1 ? 'Veteran picks' : `Level ${lvl}`}</h2><p class="fine">${lvl === 3 ? 'The squad has been through enough to have habits. Pick one per soldier.' : lvl === 12 ? 'Long service. A second habit each: the one passed over at the start, or the trade\'s own.' : many ? 'Veterans. Each soldier takes as many as their name shows; the rest stays as it was.' : 'Veterans. One pick each; the rest stays as it was.'}</p>
     <div class="picks">${who.map(id => `<div class="pk"><h4>${esc(NAME(id))} <span class="stat">${TPL[id].role}${needOf(id) > 1 ? ` · pick ${needOf(id)}` : ''}</span></h4><div class="opt2">${optsFor(id).map(o => `<button class="btn" data-id="${id}" data-k="${o[0]}"><b>${o[1]}</b>${o[2]}</button>`).join('')}</div></div>`).join('')}</div>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="bPick" disabled>Confirm</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="bPick" disabled>Confirm</button></div></div>`); // habit names and lines in the sans: curly apostrophes (v13.101.9)
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { AUDIO.play('click'); const id = b.dataset.id, c = chosen[id] ??= []; if (!c.includes(b.dataset.k)) { c.push(b.dataset.k); while (c.length > needOf(id)) c.shift(); } // one past the count drops the earliest
     m.querySelectorAll(`[data-id="${id}"]`).forEach(x => x.classList.toggle('on', c.includes(x.dataset.k))); $('#bPick').disabled = !who.every(w => (chosen[w] || []).length === needOf(w)); });
   $('#bPick').onclick = () => { AUDIO.play('up'); Object.entries(chosen).forEach(([id, ks]) => ks.forEach(k => (S.picks[id] ??= []).push(k))); /* v13.42.0: a squad set up mid-book (Book Six's Fourth) can start with no list yet */

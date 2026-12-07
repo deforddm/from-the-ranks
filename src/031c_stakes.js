@@ -20,7 +20,7 @@ function stageBreak(){
   const opt = Object.assign({}, B.opt, {stage:2, carry, used, strain, wards, pre:null, surprise:s2.surprise || null, drop:null});
   S.bopt = opt; save();
   const sh = $('#sheet'); sh.hidden = false;
-  sh.innerHTML = `<div class="sp">${esc(s2.title || d.title)}</div><div class="note">The first ground is taken. Wounds, strain and spent munitions carry into the next.${downed.length ? ` ${downed.join(' and ')} ${downed.length > 1 ? 'are' : 'is'} dragged back up at a quarter of their health.` : ''}</div>
+  sh.innerHTML = `<div class="sp">${esc(s2.title || d.title)}</div><div class="note">${smartq(`The first ground is taken. Wounds, strain and spent munitions carry into the next.${downed.length ? ` ${downed.join(' and ')} ${downed.length > 1 ? 'are' : 'is'} dragged back up at a quarter of their health.` : ''}`)}</div>
     <div class="txt">${fmt(typeof s2.text === 'function' ? s2.text() : (s2.text || 'There is more of it, further in.'))}</div>
     <div class="choices"><button class="choice" id="bOn">Push on</button></div>`;
   sh.scrollTop = 0;
