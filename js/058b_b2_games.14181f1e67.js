@@ -9,8 +9,7 @@
 
 const b2Night = (ctx, W, H, t, o = {}) => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, o.day ? '#6a5a44' : '#07080e'); g.addColorStop(.55, o.day ? '#a88a5e' : '#141016'); g.addColorStop(1, o.day ? '#7a6244' : '#1a120c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (!o.day) { ctx.fillStyle = 'rgba(220,220,240,.45)'; for (let i = 0; i < 46; i++) ctx.fillRect(hash(i, 41)*W, hash(i, 42)*H*.4, 1, 1); } };
-{ const _o = mgOpen; mgOpen = function(o){ MG.gid = (MG.gid || 0) + 1; return _o(o); }; } // every table opened is a new game
-const b2Game = () => { const id = MG.gid; return () => MG.gid === id && mgOpenNow(); }; // a game's own timers stop when it closes
+const b2Game = mgLive; // a game's own timers stop when it closes (36 sets MG.gid in mgOpen)
 const b2Text = (ctx, s, x, y, sz, col = 'rgba(232,192,115,.9)', al = 'center') => { ctx.fillStyle = col; ctx.font = `600 ${Math.round(sz)}px 'Alegreya Sans SC', sans-serif`; ctx.textAlign = al; ctx.fillText(s, x, y); };
 
 /* ============ 1. The Water-Seller's Measure ============

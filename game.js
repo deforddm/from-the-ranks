@@ -1,4 +1,4 @@
-const VERSION = '13.101.0';
+const VERSION = '13.101.1';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10517,6 +10517,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.1', ['Fixed: leaving the Bones table in Book One while the other player was still throwing could take your stake a second time when that throw landed, and the dice kept rattling after you had gone. Leaving now settles the game once and the table goes quiet. At Kruppe\'s cups, the round is settled as soon as the cup lifts, so leaving the table straight after a pick no longer skips the win or the loss.'], 'm'],
   ['13.101.0', ['On Story, the game now asks at your first fight whether you want to fight or skip the fights, and remembers the answer. Settings, under Difficulty, still changes it.']],
   ['13.100.0', ['Story can now skip the fights. Under Settings, Difficulty, pick Story and then Fights: Skip them. Every fight then ends as it begins, as a win: the squad gets its experience and spoils, nobody falls, and the story goes on exactly as written, the scenes after each fight included. It belongs to the one sergeant, and only while on Story; Play them, or another difficulty, brings the fights back.']],
   ['13.99.7', ['Two fixes to the title. With Motion set to Reduced, the glow under the lantern now holds still with everything else. And while your saves have not been backed up, the title says so again in a line under its buttons, with the reason: clearing the browser\'s data erases every save on this device, and a backup file does not. Your saves are untouched.'], 'm'],
@@ -11143,6 +11144,7 @@ if (typeof window !== 'undefined') {
    (MG.keys, removed on close). A game ends with mgClose(result); the story picks up from its done() callback. */
 const MG = { anim:null, keys:null, fit:null, done:null, leave:null };
 function mgOpen(o){
+  MG.gid = (MG.gid || 0) + 1; // every table opened is a new game (mgLive below)
   const el = $('#mg'); el.hidden = false; el.className = 'mg ' + (o.cls || ''); MG.arrows = !!o.arrows;
   el.innerHTML = `<div class="mgbox"><div class="mghead"><div><div class="kick">${o.kick || ''}</div><h2 class="m">${o.title}</h2></div><button class="btn" id="mgLeave" data-bot="1">${o.leaveText || 'Leave'}</button></div>
     <div class="mgstage"><canvas id="mgcv"></canvas>${o.over || ''}</div><div class="mgpanel" id="mgPanel"></div></div>`;
@@ -11165,6 +11167,9 @@ function mgClose(result){
   if (d) d(result || {});
 }
 const mgOpenNow = () => !$('#mg').hidden;
+/* a game's own timers stop when it closes: take mgLive() right after mgOpen, then check it (or use mgAfter) in every setTimeout */
+const mgLive = () => { const id = MG.gid; return () => MG.gid === id && mgOpenNow(); };
+const mgAfter = on => (f, ms) => setTimeout(() => { if (on()) f(); }, ms);
 /* the keys a game listens for, off while you're typing or another overlay is on top */
 function mgKeys(map){
   if (MG.keys) window.removeEventListener('keydown', MG.keys);
@@ -11241,7 +11246,8 @@ function playBones(opt){
   const g = {me:0, opp:0, turn:0, who:'me', dice:[1 + R(6), 1 + R(6)], roll:0, busy:false, over:false, stake:0, oponn:S.card === 'oponn', oponnUsed:false, talk:'', net:0, games:0};
   const figs = [{kind:O.kind, x:.22}, {kind:C ? opt.chat : null, x:.8}];
   mgOpen({kick:'Bones at the fire', title:`${O.name} deals you in`, leaveText:'Leave the game', done:r => opt.after && opt.after(r),
-    leave:() => { if (g.over || g.stake === 0 || (g.me === 0 && g.opp === 0)) return mgClose({left:!g.games, won:g.net > 0, net:g.net, games:g.games, last:g.last}); if (!confirmLeave) { confirmLeave = true; say('', `Leaving now forfeits the stake. Tap Leave again if you mean it.`); return; } g.net -= g.stake; S.silver -= g.stake; save(); mgClose({net:g.net, games:g.games + 1, forfeit:true}); }});
+    leave:() => { if (g.over || g.stake === 0 || (g.me === 0 && g.opp === 0)) return mgClose({left:!g.games, won:g.net > 0, net:g.net, games:g.games, last:g.last}); if (!confirmLeave) { confirmLeave = true; say('', `Leaving now forfeits the stake. Tap Leave again if you mean it.`); return; } g.over = true; g.net -= g.stake; S.silver -= g.stake; save(); mgClose({net:g.net, games:g.games + 1, forfeit:true}); }});
+  const T = mgAfter(mgLive()); // the throws in flight die with the table: leaving mid-throw can't cost the stake twice
   let confirmLeave = false;
   const say = (who, line) => { g.talk = mgSay(who, line); draw(); };
   const draw = () => {
@@ -11263,7 +11269,7 @@ function playBones(opt){
   };
   // one throw: the bones tumble, then land; cb(a, b)
   const tumble = cb => { g.busy = true; g.roll = performance.now(); AUDIO.play('shuffle'); draw();
-    setTimeout(() => { const a = 1 + R(6), b = 1 + R(6); g.dice = [a, b]; g.roll = 0; AUDIO.play('dice', !(a === 1 || b === 1)); cb(a, b); }, REDUCE() ? 150 : 650 * Math.max(.4, SET.speed)); };
+    T(() => { const a = 1 + R(6), b = 1 + R(6); g.dice = [a, b]; g.roll = 0; AUDIO.play('dice', !(a === 1 || b === 1)); cb(a, b); }, REDUCE() ? 150 : 650 * Math.max(.4, SET.speed)); };
   const score = (a, b) => a === 1 && b === 1 ? 'hood' : a === 1 || b === 1 ? 'bust' : a === b ? (a + b) * 2 : a + b;
   const throwMe = () => { if (g.who !== 'me' || g.busy || g.over) return; confirmLeave = false; g.oponnReady = false;
     tumble((a, b) => { g.busy = false; const s = score(a, b);
@@ -11272,14 +11278,14 @@ function playBones(opt){
       g.turn += s; if (g.me + g.turn >= BONES_GOAL) { g.me += g.turn; g.turn = 0; return finish('me'); }
       say(C && g.turn >= 15 ? C.name : '', g.turn >= 15 && C ? pick(C.to.meBig) : a === b ? `A pair of ${a}s, doubled: ${s}. ${g.turn} this turn.` : `${a} and ${b}. ${g.turn} this turn.`); }); };
   const bank = () => { if (g.who !== 'me' || g.busy || g.over || !g.turn) return; confirmLeave = false; g.oponnReady = false; g.me += g.turn; AUDIO.play('coin'); say('', `You bank ${g.turn}.`); g.turn = 0; pass(); };
-  const pass = () => { if (g.over) return; g.oponnReady = false; if (g.who === 'me') { g.who = 'opp'; g.turn = 0; draw(); setTimeout(oppTurn, 900 * Math.max(.4, SET.speed)); } else { g.who = 'me'; g.turn = 0; draw(); } };
+  const pass = () => { if (g.over) return; g.oponnReady = false; if (g.who === 'me') { g.who = 'opp'; g.turn = 0; draw(); T(oppTurn, 900 * Math.max(.4, SET.speed)); } else { g.who = 'me'; g.turn = 0; draw(); } };
   const oppTurn = () => { if (g.over || g.who !== 'opp') return;
     tumble((a, b) => { g.busy = false; const s = score(a, b);
-      if (s === 'hood') { g.opp = 0; g.turn = 0; say(O.name, pick(O.lines.hood)); return setTimeout(pass, 1100 * Math.max(.4, SET.speed)); }
-      if (s === 'bust') { g.turn = 0; say(O.name, pick(O.lines.bust)); return setTimeout(pass, 1000 * Math.max(.4, SET.speed)); }
+      if (s === 'hood') { g.opp = 0; g.turn = 0; say(O.name, pick(O.lines.hood)); return T(pass, 1100 * Math.max(.4, SET.speed)); }
+      if (s === 'bust') { g.turn = 0; say(O.name, pick(O.lines.bust)); return T(pass, 1000 * Math.max(.4, SET.speed)); }
       g.turn += s; if (g.opp + g.turn >= BONES_GOAL) { g.opp += g.turn; g.turn = 0; return finish('opp'); }
-      if (O.push(g.turn, g.opp, g.me)) { if (g.turn >= 15) say(O.name, pick(O.lines.big)); else draw(); setTimeout(oppTurn, 800 * Math.max(.4, SET.speed)); }
-      else setTimeout(() => { g.opp += g.turn; say(O.name, `${pick(O.lines.bank)} <span class="dim">(${g.turn})</span>`); g.turn = 0; setTimeout(pass, 700 * Math.max(.4, SET.speed)); }, 600 * Math.max(.4, SET.speed)); }); };
+      if (O.push(g.turn, g.opp, g.me)) { if (g.turn >= 15) say(O.name, pick(O.lines.big)); else draw(); T(oppTurn, 800 * Math.max(.4, SET.speed)); }
+      else T(() => { g.opp += g.turn; say(O.name, `${pick(O.lines.bank)} <span class="dim">(${g.turn})</span>`); g.turn = 0; T(pass, 700 * Math.max(.4, SET.speed)); }, 600 * Math.max(.4, SET.speed)); }); };
   const finish = w => { g.over = true; g.busy = false; g.games++; const won = w === 'me'; g.last = w;
     if (g.stake) { S.silver += won ? g.stake : -g.stake; g.net += won ? g.stake : -g.stake; AUDIO.play(won ? 'coin' : 'click'); }
     mgDeed(won ? 'bonesWon' : 'bonesLost'); if (won && g.me >= BONES_GOAL && g.opp === 0) mgDeed('bonesShutout');
@@ -11319,6 +11325,7 @@ function playCups(opt){
   const g = {round:0, net:0, phase:'intro', slotOf:[0, 1, 2], coin:0, cheat:false, palmT:0, swaps:[], sw:0, swT:0, lift:[0, 0, 0], liftTo:[0, 0, 0], pickCup:-1, talk:'', caught:false, lastWin:null, busy:false};
   mgOpen({kick:'The Phoenix Inn', title:'Kruppe\'s cups', leaveText:'Leave the table', done:r => opt.after && opt.after(r),
     leave:() => { if (g.phase === 'shuffle' || g.phase === 'pick') { g.net -= CUPS_STAKE[g.round - 1]; S.silver -= CUPS_STAKE[g.round - 1]; save(); } mgClose({net:g.net, caught:g.caught, rounds:g.round}); }});
+  const T = mgAfter(mgLive()); // nothing of a round fires after the table closes
   const slotX = i => MG.W/2 + (i - 1) * Math.min(MG.W*.24, 150), baseY = () => MG.H*.78, cupW = () => Math.min(70, MG.W*.15);
   const say = (who, line) => { g.talk = mgSay(who, line); draw(); };
   const draw = () => {
@@ -11339,14 +11346,15 @@ function playCups(opt){
     const n = [5, 7, 9][g.round - 1]; g.swaps = []; for (let i = 0; i < n; i++) { const a = R(3); let b = R(2); if (b >= a) b++; g.swaps.push([a, b]); }
     g.dur = [560, 400, 300][g.round - 1] * (REDUCE() ? 1.2 : 1);
     say('Kruppe', pick(g.round === 1 ? ['"A trifle, a diversion. Observe: the coin. The cup. The *other* cups, which are merely cups."', '"Kruppe shows you the coin. Kruppe hides the coin. Kruppe is famously bad at this."'] : g.round === 2 ? ['"Faster, Kruppe thinks. The Sergeant\'s eyes are too good for slow."', '"Double or nothing, as the gamblers say, and Kruppe has always found nothing so restful."'] : ['"The last round. Kruppe\'s round. Kruppe makes it interesting, for the Sergeant\'s sake."', '"Four silver. Kruppe trembles. Look, his hands tremble."']));
-    g.liftTo = [0, 0, 0]; g.liftTo[g.coin] = 1; setTimeout(() => { g.liftTo = [0, 0, 0]; setTimeout(() => { g.phase = 'shuffle'; g.sw = 0; g.swT = performance.now(); AUDIO.play('shuffle'); }, 450); }, 1100); };
+    g.liftTo = [0, 0, 0]; g.liftTo[g.coin] = 1; T(() => { g.liftTo = [0, 0, 0]; T(() => { g.phase = 'shuffle'; g.sw = 0; g.swT = performance.now(); AUDIO.play('shuffle'); }, 450); }, 1100); };
   const choose = cup => { if (g.phase !== 'pick') return; AUDIO.play('click'); g.phase = 'reveal'; const st = CUPS_STAKE[g.round - 1], slotCup = [0, 1, 2].find(c => g.slotOf[c] === cup);
     g.pickCup = slotCup; g.liftTo = [0, 0, 0]; g.liftTo[slotCup] = 1; const won = !g.cheat && slotCup === g.coin;
-    setTimeout(() => {
-      if (won) { g.net += st; S.silver += st; AUDIO.play('coin'); mgDeed('cupsWon'); say('Kruppe', pick(['"Kruppe is undone! Kruppe is ruined! Kruppe is, as it happens, delighted."', '"Such eyes. Kruppe knew it the moment the Sergeant came through the door. Eyes like a debt collector."', '"Found! Kruppe salutes the Sergeant, and the coin, which betrayed him."']) + ` <span class="dim">(+${st})</span>`); }
-      else { g.net -= st; S.silver -= st; if (g.cheat) { g.coin = [0, 1, 2].find(c => c !== slotCup); g.cheat = false; } // Kruppe 'finds' it under another cup as he lifts it
-        setTimeout(() => { g.liftTo = [1, 1, 1]; }, 500); say('Kruppe', pick(['"Alas! The coin is fickle, like Kruppe\'s third wife."', '"Oh, so close. So very close. Kruppe weeps for the Sergeant. There: a tear."', '"The cups are cruel, Sergeant. Kruppe only works for them."']) + ` <span class="dim">(−${st})</span>`); }
-      save(); draw(); }, 550); };
+    if (won) { g.net += st; S.silver += st; mgDeed('cupsWon'); } else { g.net -= st; S.silver -= st; } save(); // settled as the cup lifts: leaving before the talk can't undo it
+    T(() => {
+      if (won) { AUDIO.play('coin'); say('Kruppe', pick(['"Kruppe is undone! Kruppe is ruined! Kruppe is, as it happens, delighted."', '"Such eyes. Kruppe knew it the moment the Sergeant came through the door. Eyes like a debt collector."', '"Found! Kruppe salutes the Sergeant, and the coin, which betrayed him."']) + ` <span class="dim">(+${st})</span>`); }
+      else { if (g.cheat) { g.coin = [0, 1, 2].find(c => c !== slotCup); g.cheat = false; } // Kruppe 'finds' it under another cup as he lifts it
+        T(() => { g.liftTo = [1, 1, 1]; }, 500); say('Kruppe', pick(['"Alas! The coin is fickle, like Kruppe\'s third wife."', '"Oh, so close. So very close. Kruppe weeps for the Sergeant. There: a tear."', '"The cups are cruel, Sergeant. Kruppe only works for them."']) + ` <span class="dim">(−${st})</span>`); }
+      draw(); }, 550); };
   const callPalm = () => { if (g.phase !== 'pick' || g.round !== 3) return; g.phase = 'reveal'; const st = CUPS_STAKE[2];
     if (g.cheat) { g.caught = true; g.net += st*2; S.silver += st*2; AUDIO.play('coin'); mgDeed('cupsCaught'); S.f.c3_kruppeRumour = 1;
       say('Kruppe', `Kruppe goes perfectly still, the coin hand most of all. Then he beams, and turns his left wrist, and the coin drops out of his cuff onto the table and rings there. "Oh, *well* seen. Kruppe has not been caught since— well. Since. Kruppe pays double." <span class="dim">(+${st*2})</span><br><br>He leans in, and lowers his voice, and it is suddenly not a fat man's voice at all. "And a thing overheard, gratis. The roofs of this city are busy at night, Sergeant. The Guild's watchers carry shuttered lanterns and sweep the roofs on a count of eight, and they never, ever look straight down. Kruppe tells you this for no reason. Kruppe never goes up on roofs."`);
@@ -39200,8 +39208,7 @@ function b2Steady(u){ if (!u || !b2Worn(u.id, 'b2_fetish') || S.f.b2_fetishCh ==
 
 const b2Night = (ctx, W, H, t, o = {}) => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, o.day ? '#6a5a44' : '#07080e'); g.addColorStop(.55, o.day ? '#a88a5e' : '#141016'); g.addColorStop(1, o.day ? '#7a6244' : '#1a120c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (!o.day) { ctx.fillStyle = 'rgba(220,220,240,.45)'; for (let i = 0; i < 46; i++) ctx.fillRect(hash(i, 41)*W, hash(i, 42)*H*.4, 1, 1); } };
-{ const _o = mgOpen; mgOpen = function(o){ MG.gid = (MG.gid || 0) + 1; return _o(o); }; } // every table opened is a new game
-const b2Game = () => { const id = MG.gid; return () => MG.gid === id && mgOpenNow(); }; // a game's own timers stop when it closes
+const b2Game = mgLive; // a game's own timers stop when it closes (36 sets MG.gid in mgOpen)
 const b2Text = (ctx, s, x, y, sz, col = 'rgba(232,192,115,.9)', al = 'center') => { ctx.fillStyle = col; ctx.font = `600 ${Math.round(sz)}px 'Alegreya Sans SC', sans-serif`; ctx.textAlign = al; ctx.fillText(s, x, y); };
 
 /* ============ 1. The Water-Seller's Measure ============
