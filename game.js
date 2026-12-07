@@ -1,4 +1,4 @@
-const VERSION = '13.101.11';
+const VERSION = '13.101.12';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -7853,7 +7853,7 @@ function showTitle(fresh, want){
   toTop(); if (!form) shelfCssOnce(); $('#app').innerHTML = !form ? shelfTitleHTML(list, tb) : `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
     <span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><div class="series">From the Ranks</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1>
     <p class="tag" id="tTag">${smartq(TB.tag)}</p>
-    ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
+    ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name.replace(/\bUnwitnessed\b/, 'Un\u00ADwitnessed')}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
     <div id="bookRows">${bookRows(tb)}</div>
     <div class="field" id="impField" ${impShow(tb) ? '' : 'hidden'}>${impInner(tb)}</div>
     <div class="field"><label for="nm" id="nmLab">${list.some(e => onShelf(e, tb)) ? 'Or a new sergeant’s name' : 'Your sergeant’s name'}</label><input type="text" id="nm" maxlength="18" value="${taken('Hask') ? '' : 'Hask'}" placeholder="Name your sergeant" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
@@ -10531,6 +10531,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.12', ['With the text size at Large or Larger on a narrow phone, Settings no longer runs off the right edge. A row of choices such as Difficulty, Text size or Motion now drops under its name when the two don\u2019t fit side by side, and the Settings box no longer scrolls sideways. In the book picker for a new sergeant, Unwitnessed now breaks onto two lines inside its button instead of running past it.'], 'm'],
   ['13.101.11', ['On a narrow phone (375 pixels wide or less), the long book names on the shelf, such as The Chain of Dogs and Dust on the Boots, now go on two lines instead of losing a letter or two at each end. The small version button under the shelf is also easier to tap. Nothing else on the title moves.'], 'm'],
   ['13.101.10', ['From Book Two on, the first map after Continue opens about twice as fast. The soft light and shade on the ground is now worked out while the title screen waits, instead of after you press Continue. Nothing about play or how the maps look has changed.'], 'm'],
   ['13.101.9', ['The small notes over the story now use curly apostrophes like the story does: lines such as "Hedge\'s tip: +1 cusser", the name and line of a card you draw, the fever note in Book Six, the note when a fight moves to its second ground, the screen where a god won\'t let your road end, and the habits you pick at a new level (Sapper\'s Eye). The speaker\'s name and the place over each scene are curled the same way. No change to play.'], 'm'],

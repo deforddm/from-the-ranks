@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.11'; // long book names on a narrow phone's shelf go on two lines instead of losing letters; the version button is easier to tap
+const CACHE = 'ftr-v13.101.12'; // Settings fit a narrow phone at large text: a row of choices drops under its name; Unwitnessed fits its button in the book picker
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
