@@ -1,4 +1,4 @@
-const VERSION = '13.101.9';
+const VERSION = '13.101.10';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10529,6 +10529,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.10', ['From Book Two on, the first map after Continue opens about twice as fast. The soft light and shade on the ground is now worked out while the title screen waits, instead of after you press Continue. Nothing about play or how the maps look has changed.'], 'm'],
   ['13.101.9', ['The small notes over the story now use curly apostrophes like the story does: lines such as "Hedge\'s tip: +1 cusser", the name and line of a card you draw, the fever note in Book Six, the note when a fight moves to its second ground, the screen where a god won\'t let your road end, and the habits you pick at a new level (Sapper\'s Eye). The speaker\'s name and the place over each scene are curled the same way. No change to play.'], 'm'],
   ['13.101.8', ['The last straight apostrophes are gone from the screens you see most: Settings, the small print on the title, the line under each map ("the squad\'s fire, then the wagons"), a fight\'s heading, its turn order, the name over whoever\'s turn it is, and ability buttons like Tracker\'s Mark. The line that says where to go next, and each book\'s words on the title, are curled too. They now match the story\'s curly ones. No change to play.'], 'm'],
   ['13.101.7', ['Spoken lines in the log under the map and in the fight log now have proper curly quotation marks and apostrophes, like the rest of the story. They used straight marks, which the story\'s typeface draws as two closing marks around a line such as Kettle\'s "Tunnels. Finally, something I\'m good at." Lines already in a saved game\'s map log are shown the new way too. No change to play.'], 'm'],
@@ -26418,7 +26419,10 @@ function b2Mottle(ctx, x, y, T, lit, dk, light = '255,236,200', sz = 1){ const p
    whole map, the map shrunk to fit the log on a narrow window, or a window resized, finds it kept, where each new tile size worked it
    out again. The pixels came out the same, every one, in all 147 checks (seven mottles, seven tile sizes, three pixel ratios). */
 const B2MOT = new Map(); let B2MOTPX = 0;
-function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
+/* a layer kept, the least used let go first */
+function b2MotKeep(key, L){ B2MOT.delete(key); B2MOTPX += L.c.width * L.c.height; B2MOT.set(key, L);
+  while (B2MOTPX > 2e6 && B2MOT.size > 1) { const [ok, ov] = B2MOT.entries().next().value; B2MOT.delete(ok); B2MOTPX -= ov.c.width * ov.c.height; } }
+function b2MotStart(T, s, lit, dk, light, sz, x0, x1, y0, y1){
   const lc = light.split(',').map(v => +v); if (lc.length !== 3 || lc.some(v => !(v >= 0 && v <= 255)) || !(lit >= 0 && lit <= 1) || !(dk >= 0 && dk <= 1)) return null;
   /* every light patch is the one colour and every dark one black, so the layer is that colour at some strength (Q) over a cover (A):
      two numbers a spot, not four */
@@ -26426,7 +26430,14 @@ function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
      patches each given their own inner loop: about an eighth less work, every number the same */
   const W = (x1 - x0 + 2) * s, H = (y1 - y0 + 2) * s, u = T / s, ox = (x0 - 1) * T, oy = (y0 - 1) * T, QA = new Float32Array(W * H * 2);
   const X = new Float64Array(W); for (let i = 0; i < W; i++) X[i] = ox + (i + .5) * u;
-  for (let gy = y0 - 4; gy < y1 + 4; gy++) for (let gx = x0 - 4; gx < x1 + 4; gx++) { // the same order every tile drew them in: by row, then along it
+  return {T, lit, dk, lc, sz, x0, x1, y0, y1, W, H, u, ox, oy, QA, X, gy:y0 - 4};
+}
+/* v13.101.10: the patches a row at a time (gy), from where the work stopped, until the clock passes until; true once every row is in.
+   All at once (until Infinity) it is the same work in the same order as before */
+function b2MotRows(J, until){
+  const {T, lit, dk, sz, x0, x1, y1, W, H, u, ox, oy, QA, X} = J;
+  while (J.gy < y1 + 4) { const gy = J.gy++;
+  for (let gx = x0 - 4; gx < x1 + 4; gx++) { // the same order every tile drew them in: by row, then along it
     const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz, l = hash(gx,gy,94) > .55, a0 = l ? lit : dk;
     if (!(r > 0) || !(a0 > 0)) continue;
     const ax = Math.max(cx - r, (gx - 3)*T), bx = Math.min(cx + r, (gx + 4)*T), ay = Math.max(cy - r, (gy - 3)*T), by = Math.min(cy + r, (gy + 4)*T);
@@ -26438,11 +26449,16 @@ function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){
         const o = (base + i) << 1, a = a0 - k0 * Math.sqrt(d2), q = 1 - a; QA[o] = a + QA[o] * q; QA[o + 1] = a + QA[o + 1] * q; } }
       else { for (let i = s0; i <= s1; i++) { const dx = X[i] - cx, d2 = dx * dx + dy2; if (d2 >= r2) continue;
         const o = (base + i) << 1, a = a0 - k0 * Math.sqrt(d2), q = 1 - a; QA[o] = QA[o] * q; QA[o + 1] = a + QA[o + 1] * q; } } } }
+    if (until !== Infinity && performance.now() > until) break; }
+  return J.gy >= y1 + 4;
+}
+function b2MotEnd(J){ const {W, H, QA, lc} = J;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (!g || !g.createImageData) return null;
   const img = g.createImageData(W, H), D = img.data;
   for (let o = 0, p = 0; o < QA.length; o += 2, p += 4) { const al = QA[o + 1]; if (!(al > 0)) continue; const f = QA[o] / al; D[p] = lc[0] * f + .5; D[p + 1] = lc[1] * f + .5; D[p + 2] = lc[2] * f + .5; D[p + 3] = al * 255 + .5; }
   g.putImageData(img, 0, 0); return c;
 }
+function b2MottleLayer(T, s, lit, dk, light, sz, x0, x1, y0, y1){ const J = b2MotStart(T, s, lit, dk, light, sz, x0, x1, y0, y1); if (!J) return null; b2MotRows(J, Infinity); return b2MotEnd(J); }
 function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
   try {
     if (typeof window === 'undefined' || window.FTR_MOTTLETILES || typeof document === 'undefined' || !ctx.getTransform || !(T > 0) || typeof light !== 'string') return false;
@@ -26450,16 +26466,21 @@ function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
     const m = ctx.getTransform(); if (m.b !== 0 || m.c !== 0 || !(Math.abs(m.a) > 0) || !(Math.abs(m.d) > 0)) return false;
     const s = Math.max(1, Math.round(Math.min(Math.max(Math.abs(m.a), Math.abs(m.d)) * T, 16))), key = [s, lit, dk, light, sz].join(' '); // whole pixels to a tile, so the tiles' edges fall between them
     let L = B2MOT.get(key);
+    const tm = typeof tileMap !== 'undefined' && tileMap && tileMap.length ? tileMap : null;
+    if (b2MotUsed && tm && !b2MotUsed.has(key)) b2MotUsed.set(key, [s, lit, dk, light, sz, Math.max(...tm.map(r => r.length)), tm.length]); // noted for the next sitting (v13.101.10)
+    /* v13.101.10: a layer worked out while the title waited (L.warm) is taken only where this map would have worked out the very same one,
+       over the map in hand and nothing else; otherwise it is let go and the layer worked out as it always was */
+    if (L && L.warm) { const cols = tm ? Math.max(...tm.map(r => r.length)) : -1, rows = tm ? tm.length : -1;
+      if (L.x0 === 0 && L.y0 === 0 && L.x1 === cols && L.y1 === rows) delete L.warm; else { B2MOT.delete(key); B2MOTPX -= L.c.width * L.c.height; L = null; } }
     if (!L || x < L.x0 || x >= L.x1 || y < L.y0 || y >= L.y1) { // lay the layer over the map in hand (or around this tile), and over what the old one held
-      const tm = typeof tileMap !== 'undefined' && tileMap && tileMap.length ? tileMap : null, cols = tm ? Math.max(...tm.map(r => r.length)) : 0, rows = tm ? tm.length : 0;
+      const cols = tm ? Math.max(...tm.map(r => r.length)) : 0, rows = tm ? tm.length : 0;
       let x0 = Math.min(x, tm ? 0 : x - 8), x1 = Math.max(x + 1, tm ? cols : x + 9), y0 = Math.min(y, tm ? 0 : y - 8), y1 = Math.max(y + 1, tm ? rows : y + 9);
       if (L) { x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x1); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y1); B2MOT.delete(key); B2MOTPX -= L.c.width * L.c.height; }
       if ((x1 - x0) * (y1 - y0) > 4096) return false; // never a layer for a sprawl
-      const c = b2MottleLayer(s, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false; // worked out at a pixel to a unit: the layer is the same at every tile size
-      L = {c, x0, x1, y0, y1}; B2MOTPX += c.width * c.height;
-      while (B2MOTPX > 2e6 && B2MOT.size) { const [ok, ov] = B2MOT.entries().next().value; B2MOT.delete(ok); B2MOTPX -= ov.c.width * ov.c.height; }
-    } else B2MOT.delete(key); // the most recently used last
-    B2MOT.set(key, L);
+      const J = b2MotJobs.get(key); b2MotJobs.delete(key); // one being worked out for the title over just this ground: finished here, not begun again
+      const c = J && J.x0 === x0 && J.x1 === x1 && J.y0 === y0 && J.y1 === y1 && J.T === s ? (b2MotRows(J, Infinity), b2MotEnd(J)) : b2MottleLayer(s, s, lit, dk, light, sz, x0, x1, y0, y1); if (!c) return false; // worked out at a pixel to a unit: the layer is the same at every tile size
+      L = {c, x0, x1, y0, y1}; b2MotKeep(key, L);
+    } else { B2MOT.delete(key); B2MOT.set(key, L); } // the most recently used last
     const px = x*T, py = y*T, sm = ctx.imageSmoothingEnabled; let last = null;
     for (let gy=y-3; gy<=y+3; gy++) for (let gx=x-3; gx<=x+3; gx++){ const cx = (gx + hash(gx,gy,91))*T, cy = (gy + hash(gx,gy,92))*T, r = T*(.8 + hash(gx,gy,93)*1.5)*sz;
       if (!(cx + r < px || cx - r > px + T || cy + r < py || cy - r > py + T)) last = [cx, cy, r, hash(gx,gy,94) > .55]; }
@@ -26469,6 +26490,38 @@ function b2MottleKept(ctx, x, y, T, lit, dk, light, sz){
     return true;
   } catch (e) { return false; }
 }
+/* v13.101.10: the first map of a sitting, from Book Two on, waited on its layers (above): a tenth of a second or more on a computer, most of
+   the time the map took to open after Continue, and longer on a phone. So each paint of a map or a fight notes the layers it used (a few
+   numbers each, under B2MOTNOTE), and when the game is opened again they are worked out while the title waits, a slice at a time in the
+   moments the page has nothing else to do, and kept. The map Continue opens takes such a layer only where it would have worked out the
+   very same one (b2MottleKept); a slice not yet done is finished there and then. Every number in the layer is the one it was.
+   FTR_NOMOTWARM leaves them to be worked out as before (a test's switch) */
+const B2MOTNOTE = 'ftr-mottle-note', b2MotJobs = new Map(); let b2MotUsed = null, b2MotNoted = null;
+function b2MotNote(u){ try { const v = u.size ? JSON.stringify([...u.values()].slice(0, 8)) : '';
+    if (b2MotNoted === null) b2MotNoted = localStorage.getItem(B2MOTNOTE) || ''; if (v === b2MotNoted) return; b2MotNoted = v;
+    setTimeout(() => { try { if (v) localStorage.setItem(B2MOTNOTE, v); else localStorage.removeItem(B2MOTNOTE); } catch (e) {} }, 400); } catch (e) {} }
+{ const _p = prerender; prerender = function(map, cols, rows, dark, tunnel, style, battle){ const was = b2MotUsed, u = b2MotUsed = new Map();
+    try { return _p.call(this, map, cols, rows, dark, tunnel, style, battle); } finally { b2MotUsed = was; if (!was) b2MotNote(u); } };
+  prerender.base = _p.base || _p; }
+function b2MotWarm(){
+  if (typeof window === 'undefined' || window.FTR_NOMOTWARM || window.FTR_MOTTLETILES || typeof document === 'undefined') return;
+  let N; try { N = JSON.parse(localStorage.getItem(B2MOTNOTE) || '[]'); } catch (e) { return; } if (!Array.isArray(N)) return;
+  N.slice(0, 8).forEach(n => { if (!Array.isArray(n) || n.length !== 7) return; const [s, lit, dk, light, sz, cols, rows] = n;
+    if (![s, lit, dk, sz, cols, rows].every(v => typeof v === 'number' && isFinite(v)) || typeof light !== 'string' || !/^\d{1,3},\d{1,3},\d{1,3}$/.test(light)) return;
+    if (!(Number.isInteger(s) && s >= 1 && s <= 16 && Number.isInteger(cols) && Number.isInteger(rows) && cols > 0 && rows > 0 && cols * rows <= 4096 && sz > 0 && sz <= 4)) return;
+    const key = [s, lit, dk, light, sz].join(' '); if (B2MOT.has(key) || b2MotJobs.has(key)) return;
+    const J = b2MotStart(s, s, lit, dk, light, sz, 0, cols, 0, rows); if (J) b2MotJobs.set(key, J); });
+  if (b2MotJobs.size) b2MotSlice(); }
+function b2MotSlice(){
+  const go = d => { try { const until = performance.now() + (d && d.timeRemaining ? Math.max(1, d.timeRemaining() - 2) : 4);
+      for (const [key, J] of b2MotJobs) { if (B2MOT.has(key)) { b2MotJobs.delete(key); continue; } // painted meanwhile
+        if (!b2MotRows(J, until)) break;
+        b2MotJobs.delete(key); const c = b2MotEnd(J); if (c && !B2MOT.has(key)) b2MotKeep(key, {c, x0:J.x0, x1:J.x1, y0:J.y0, y1:J.y1, warm:true});
+        if (performance.now() > until) break; }
+    } catch (e) { b2MotJobs.clear(); }
+    if (b2MotJobs.size) b2MotSlice(); };
+  if (window.requestIdleCallback) requestIdleCallback(go); else setTimeout(go, 50); }
+if (typeof window !== 'undefined' && typeof document !== 'undefined') setTimeout(() => { try { b2MotWarm(); } catch (e) {} }, 1500);
 /* a soft blot of colour, round and fading, squashed to ry/rx */
 function b2Soft(ctx, x, y, r, sq, rgb, a){ ctx.save(); ctx.translate(x, y); ctx.scale(1, sq); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(-r, -r, r*2, r*2); ctx.restore(); }
 /* firelight from every fire within a few tiles, laid in world space over this tile */
