@@ -49,7 +49,7 @@ const veilPen = () => Math.round((5 + lvT()) * (B && B.warren ? B.warren.meanas 
 const pace = ms => ms * SET.speed; // combat pace setting (Slow / Normal / Fast)
 /* a timer that belongs to this battle: it does nothing if the battle was won, left, restarted or replaced meanwhile */
 function later(fn, ms){ const b0 = B; return setTimeout(() => { if (B && B === b0) fn(); }, ms); }
-function blog(m){ B.log.unshift(m); B.log = B.log.slice(0, 80); const el = $('#blog'); if (el) { el.innerHTML = B.log.map(l => `<div>${l}</div>`).join(''); logFit(); } } // the newest line on top; the fight's last eighty lines kept, and the box scrolls (v6.12.0)
+function blog(m){ B.log.unshift(smartq(m)); B.log = B.log.slice(0, 80); const el = $('#blog'); if (el) { el.innerHTML = B.log.map(l => `<div>${l}</div>`).join(''); logFit(); } } // the newest line on top; the fight's last eighty lines kept, and the box scrolls (v6.12.0)
 /* floating text over a unit; several at once on one unit stack instead of overprinting */
 function float(u, txt, col, big){ const now = performance.now(), n = B.fx.filter(f => f.kind === 'txt' && f.x === u.x && f.y === u.y && now - f.t < 350).length;
   B.fx.push({kind:'txt', x:u.x, y:u.y, txt, col, big, t:now + n*140}); }
@@ -111,7 +111,7 @@ function startBattle(id, opt={}){
   B = {def, id, opt, snap, warren:def.warren || {meanas:1, denul:1}, units:[], order:[], idx:-1, round:0, fires:[], smoke:[], fx:[], parts:[], log:[], used:Object.assign({}, opt.used || {}), cur:null, moved:false, acted:false, mode:null, aim:null, busy:true, over:false, turn:0, anim:null};
   SQUAD().forEach((pid,i) => { const p = def.party[i] || def.party[def.party.length - 1]; const at = freeNear(p[0], p[1]) || {x:p[0], y:p[1]}; B.units.push(mkParty(pid, at.x, at.y)); });
   if (opt.carry) B.units.forEach(u => { if (u.side === 'p' && opt.carry[u.id] != null) { u.hp = clamp(opt.carry[u.id], 1, u.maxhp); u.strain = (opt.strain && opt.strain[u.id]) || 0; u.ward = (opt.wards && opt.wards[u.id]) || 0; } }); // into the second area as they came out of the first
-  if (!opt.carry && S.bruised) { B.units.forEach(u => { const n = S.bruised[u.id]; if (u.side === 'p' && n > 0) { u.hp = Math.max(1, u.hp - n); B.log.push(`${u.name} comes into it still sore from the last close thing: ${n} health down.`); } }); S.bruised = {}; } // a "yes, but" paid in skin (16)
+  if (!opt.carry && S.bruised) { B.units.forEach(u => { const n = S.bruised[u.id]; if (u.side === 'p' && n > 0) { u.hp = Math.max(1, u.hp - n); B.log.push(smartq(`${u.name} comes into it still sore from the last close thing: ${n} health down.`)); } }); S.bruised = {}; } // a "yes, but" paid in skin (16)
   (def.allies || []).forEach(a => { const at = freeNear(a[1], a[2]); if (at) B.units.push(mkAlly(a[0], at.x, at.y)); });
   def.foes.forEach((f,i) => { if (opt.drop && opt.drop.includes(i)) return; B.units.push(mkFoe(f[0], f[1], f[2], f[0]==='stone' && S.f.noisy ? 10 : 0)); });
   const squadInit = (SQUAD().some(id => has(id,'sappers_eye')) ? 2 + lvAt(6) : 0) + (S.card === 'raven' ? 2 : 0);

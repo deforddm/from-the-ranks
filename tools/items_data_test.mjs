@@ -44,7 +44,7 @@ const r = await page.evaluate(async () => { const out = {}, wait = ms => new Pro
   await fight({sgt:'b4_c3_ferryrope'}); { const u = P('sgt'), f = F(); f.hp = f.maxhp = 999; const c = atkCalc(u, f), n = Math.max(2, Math.min(19, c.ac - c.bonus - 1));
     fix(nat(n)); const h1 = attack(u, f).hit, h2 = attack(u, f).hit; free(); out.rope = {first:h1, second:h2}; }
   /* the crow's feather: the first miss rolled again */
-  await fight({sgt:'b2_crowfeather'}); { const u = P('sgt'), f = F(); f.ac = 99; B.log = []; fix(nat(5)); attack(u, f); attack(u, f); free(); out.crow = B.log.filter(l => /crow's feather/.test(l)).length; }
+  await fight({sgt:'b2_crowfeather'}); { const u = P('sgt'), f = F(); f.ac = 99; B.log = []; fix(nat(5)); attack(u, f); attack(u, f); free(); out.crow = B.log.filter(l => /crow[’']s feather/.test(l)).length; }
   /* the lamp-chip: the first blow landed dazzles */
   await fight({sgt:'lampchip'}); { const u = P('sgt'), f = F(); f.ac = -99; f.hp = f.maxhp = 999; B.round = 1; fix(nat(10)); attack(u, f); free(); out.lamp = f.dazzleUntil >= B.round; const g = B.units.filter(v => v.side === 'e' && v.hp > 0)[1]; if (g) { g.hp = g.maxhp = 999; g.ac = -99; fix(nat(10)); attack(u, g); free(); out.lampOnce = !(g.dazzleUntil >= B.round); } }
   /* damage riders: Treach's stripe below half health; the wolf's tooth on the wounded */

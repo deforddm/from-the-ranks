@@ -107,7 +107,7 @@ function updExplore(){
   const a = AREA();
   $('#quest').textContent = a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || '');
   updSilver();
-  $('#elog').innerHTML = S.log.map(l => `<div>${l}</div>`).join('');
+  $('#elog').innerHTML = S.log.map(l => `<div>${smartq(l)}</div>`).join(''); // curly quotes like the rest of the story, older saves' lines too (v13.101.7)
   const hud = $('.hud'); if (G.cv && G.hudH != null && hud && hud.offsetHeight !== G.hudH) fitCanvas(ACOLS(), AROWS()); // a quest line that wraps differently moves the map: give it the room that's left
 }
 /* v4.8 the unspoken-to: when a conversation offers a way off this map (another area, a fight, the end of the chapter) beside a

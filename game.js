@@ -1,4 +1,4 @@
-const VERSION = '13.101.6';
+const VERSION = '13.101.7';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -1581,7 +1581,7 @@ function updSilver(){ const el = typeof document !== 'undefined' && document.get
   silverShown = S.silver; }
 function loadSlot(id){ try { const s = localStorage.getItem(slotKey(id)); if (!s) return null; const o = JSON.parse(s); o.sid = id; return o; } catch(e) { return null; } }
 function dropSlot(id){ try { localStorage.removeItem(slotKey(id)); const r = roster(); r.list = r.list.filter(e => e.id !== id); localStorage.setItem(RKEY, JSON.stringify(r)); } catch(e) {} }
-function elog(m){ S.log.unshift(m); S.log = S.log.slice(0, 6); if (view === 'explore') updExplore(); }
+function elog(m){ S.log.unshift(smartq(m)); S.log = S.log.slice(0, 6); if (view === 'explore') updExplore(); }
 const loyLabel = n => (['Resentful','Wary','Uneasy','Steady','Warm','Loyal','Devoted'][n+3]); // how a squadmate stands with the sergeant, for the sheets and the finale
 function loy(id, n){ S.loy[id] = Math.max(-3, Math.min(3, S.loy[id] + n)); notes.push({t:`${NAME(id)} ${n > 0 ? 'approves' : 'disapproves'}.`, c:n > 0 ? 'good' : 'bad'}); }
 function note(t, c=''){ notes.push({t, c}); }
@@ -8199,7 +8199,7 @@ function updExplore(){
   const a = AREA();
   $('#quest').textContent = a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || '');
   updSilver();
-  $('#elog').innerHTML = S.log.map(l => `<div>${l}</div>`).join('');
+  $('#elog').innerHTML = S.log.map(l => `<div>${smartq(l)}</div>`).join(''); // curly quotes like the rest of the story, older saves' lines too (v13.101.7)
   const hud = $('.hud'); if (G.cv && G.hudH != null && hud && hud.offsetHeight !== G.hudH) fitCanvas(ACOLS(), AROWS()); // a quest line that wraps differently moves the map: give it the room that's left
 }
 /* v4.8 the unspoken-to: when a conversation offers a way off this map (another area, a fight, the end of the chapter) beside a
@@ -8444,7 +8444,7 @@ const veilPen = () => Math.round((5 + lvT()) * (B && B.warren ? B.warren.meanas 
 const pace = ms => ms * SET.speed; // combat pace setting (Slow / Normal / Fast)
 /* a timer that belongs to this battle: it does nothing if the battle was won, left, restarted or replaced meanwhile */
 function later(fn, ms){ const b0 = B; return setTimeout(() => { if (B && B === b0) fn(); }, ms); }
-function blog(m){ B.log.unshift(m); B.log = B.log.slice(0, 80); const el = $('#blog'); if (el) { el.innerHTML = B.log.map(l => `<div>${l}</div>`).join(''); logFit(); } } // the newest line on top; the fight's last eighty lines kept, and the box scrolls (v6.12.0)
+function blog(m){ B.log.unshift(smartq(m)); B.log = B.log.slice(0, 80); const el = $('#blog'); if (el) { el.innerHTML = B.log.map(l => `<div>${l}</div>`).join(''); logFit(); } } // the newest line on top; the fight's last eighty lines kept, and the box scrolls (v6.12.0)
 /* floating text over a unit; several at once on one unit stack instead of overprinting */
 function float(u, txt, col, big){ const now = performance.now(), n = B.fx.filter(f => f.kind === 'txt' && f.x === u.x && f.y === u.y && now - f.t < 350).length;
   B.fx.push({kind:'txt', x:u.x, y:u.y, txt, col, big, t:now + n*140}); }
@@ -8506,7 +8506,7 @@ function startBattle(id, opt={}){
   B = {def, id, opt, snap, warren:def.warren || {meanas:1, denul:1}, units:[], order:[], idx:-1, round:0, fires:[], smoke:[], fx:[], parts:[], log:[], used:Object.assign({}, opt.used || {}), cur:null, moved:false, acted:false, mode:null, aim:null, busy:true, over:false, turn:0, anim:null};
   SQUAD().forEach((pid,i) => { const p = def.party[i] || def.party[def.party.length - 1]; const at = freeNear(p[0], p[1]) || {x:p[0], y:p[1]}; B.units.push(mkParty(pid, at.x, at.y)); });
   if (opt.carry) B.units.forEach(u => { if (u.side === 'p' && opt.carry[u.id] != null) { u.hp = clamp(opt.carry[u.id], 1, u.maxhp); u.strain = (opt.strain && opt.strain[u.id]) || 0; u.ward = (opt.wards && opt.wards[u.id]) || 0; } }); // into the second area as they came out of the first
-  if (!opt.carry && S.bruised) { B.units.forEach(u => { const n = S.bruised[u.id]; if (u.side === 'p' && n > 0) { u.hp = Math.max(1, u.hp - n); B.log.push(`${u.name} comes into it still sore from the last close thing: ${n} health down.`); } }); S.bruised = {}; } // a "yes, but" paid in skin (16)
+  if (!opt.carry && S.bruised) { B.units.forEach(u => { const n = S.bruised[u.id]; if (u.side === 'p' && n > 0) { u.hp = Math.max(1, u.hp - n); B.log.push(smartq(`${u.name} comes into it still sore from the last close thing: ${n} health down.`)); } }); S.bruised = {}; } // a "yes, but" paid in skin (16)
   (def.allies || []).forEach(a => { const at = freeNear(a[1], a[2]); if (at) B.units.push(mkAlly(a[0], at.x, at.y)); });
   def.foes.forEach((f,i) => { if (opt.drop && opt.drop.includes(i)) return; B.units.push(mkFoe(f[0], f[1], f[2], f[0]==='stone' && S.f.noisy ? 10 : 0)); });
   const squadInit = (SQUAD().some(id => has(id,'sappers_eye')) ? 2 + lvAt(6) : 0) + (S.card === 'raven' ? 2 : 0);
@@ -10528,6 +10528,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.7', ['Spoken lines in the log under the map and in the fight log now have proper curly quotation marks and apostrophes, like the rest of the story. They used straight marks, which the story\'s typeface draws as two closing marks around a line such as Kettle\'s "Tunnels. Finally, something I\'m good at." Lines already in a saved game\'s map log are shown the new way too. No change to play.'], 'm'],
   ['13.101.6', ['The first tap no longer brings a short pause a moment later. When the sound starts, the bed of noise its wind or water lies on (four and a half seconds of it, made by the game itself) used to be made in one go just as the music came in, a pause of about a twentieth of a second on a computer and more on a phone; it is now made in small pieces first. The sound is exactly as before.'], 'm'],
   ['13.101.5', ['Where the books meet, in the Maps tab, no longer makes the game pause. Its map used to be painted all at once the moment it was tapped (or, from the title, before the Maps tab could open), a pause of about a tenth of a second on a slow device; it is now painted a piece at a time while the game is idle, so it is usually ready before you get to it. The map itself is exactly as before.'], 'm'],
   ['13.101.4', ['Two slips in the text mended: under Where the books meet (Journal and Maps), the line about Book Five no longer capitalises "two books later" mid-sentence; and in Book Ten, Chapter Six, the line about the wounded no longer says "and" twice.'], 'm'],

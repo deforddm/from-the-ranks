@@ -19,7 +19,7 @@ const r = await page.evaluate(async () => {
   const force = async (id, opt = {}) => { const res = {id};
     startBattle(id, opt); await wait(60); res.started = !!B && B.id === id; res.regs = B.def.b4Regs || 0; res.obj = !!B.def.objective; res.dog = B.units.some(u => u.kind === 'hackle');
     res.foes = B.units.filter(u => u.side === 'e').length; res.fires = B.fires.length; res.allies = B.units.filter(u => u.ally && u.kind === 'b4_c4_setiwounded').length;
-    res.fog = B.log.some(l => /^<em>Fog\./.test(l)) && !B.log.some(l => /Whirlwind's sand/.test(l));
+    res.fog = B.log.some(l => /^<em>Fog\./.test(l)) && !B.log.some(l => /Whirlwind[’']s sand/.test(l));
     if (BATTLES[id].stage2) { B.units.filter(u => u.side === 'e').forEach(u => u.hp = 0); B.over = true; stageBreak(); await wait(30); const on = document.getElementById('bOn'); res.stage2 = !!on; if (on) on.click(); await wait(60);
       res.inStage2 = !!B && !!B.def.isStage2; res.allies2 = B.units.filter(u => u.ally && u.kind === 'b4_c4_setiwounded').length; }
     B.units.filter(u => u.side === 'e').forEach(u => u.hp = 0); B.over = true; win(); await wait(30);

@@ -34,7 +34,7 @@ const r = await page.evaluate(async () => { const wait = ms => new Promise(r => 
   kh.hp = kh.maxhp; v.x = 4; v.y = 6; v.atk = 60; v.cdHook = -1; let roped = false; for (let i = 0; i < 20 && !roped; i++) { v.cdHook = -1; B.log = []; await AB.grapple.run(v, kh.x, kh.y); roped = kh.b3RopeUntil >= B.round; if (B.log.some(l => /too heavy/.test(String(l)))) { out.tooHeavy = true; break; } }
   out.vellRope = {roped, ac:kh.b3RopeAc, hit:kh.b3RopeHit, flag:S.f.b3_c4_vellRope, moved:kh.x === 4 && kh.y === 3, line:B.log.some(l => /One more rope on it/.test(String(l)))};
   // in the gully (the second ground) his hook is a hook again: the roped one is too heavy to haul
-  B.over = false; B.def = Object.assign({}, B.def, {isStage2:true}); kh.b3RopeUntil = -1; delete S.f.b3_c4_vellRope; let heavy = false; for (let i = 0; i < 20 && !heavy; i++) { kh.parryLeft = 0; B.log = []; v.cdHook = -1; await AB.grapple.run(v, kh.x, kh.y); heavy = B.log.some(l => /doesn't come/.test(String(l))); } out.gully = {heavy, flag:S.f.b3_c4_vellRope || 0, roped:kh.b3RopeUntil >= B.round};
+  B.over = false; B.def = Object.assign({}, B.def, {isStage2:true}); kh.b3RopeUntil = -1; delete S.f.b3_c4_vellRope; let heavy = false; for (let i = 0; i < 20 && !heavy; i++) { kh.parryLeft = 0; B.log = []; v.cdHook = -1; await AB.grapple.run(v, kh.x, kh.y); heavy = B.log.some(l => /doesn[’']t come/.test(String(l))); } out.gully = {heavy, flag:S.f.b3_c4_vellRope || 0, roped:kh.b3RopeUntil >= B.round};
   } catch (e) { out.err = e.stack.split('\n').slice(0, 3).join(' | '); } return out; });
 console.log(JSON.stringify(r));
 ok(!r.err, 'no error in the page script' + (r.err ? ': ' + r.err : ''));
