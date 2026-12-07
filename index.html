@@ -397,6 +397,16 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
 @media (hover:hover) and (pointer:fine){.mkchips .mkk{display:inline-block}}
 @media (min-width:1000px) and (min-height:560px){.mkcards{grid-template-columns:1fr 1fr}.mgbox{max-width:980px}#mgcv{height:min(50vh,540px)}}
 @media (min-width:1200px) and (min-height:560px){.mgbox:has(.mkcards){max-width:1240px}.mkcards{grid-template-columns:repeat(3,minmax(0,1fr))}} /* the masks: five guests in two rows, not three */
+/* v13.101.14: a phone held sideways (wide and short): the table on the left and the talk and buttons on the right, both on the screen at once,
+   instead of a table you scroll past to reach the buttons. The table fills the height left under the game's name; the right side scrolls on its own if it must. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:559px){
+  .mgbox{max-width:none;height:calc(100vh - 28px);height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - 16px - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px}
+  .mghead{grid-column:1/-1;padding-bottom:6px}
+  .mgstage{min-height:0}
+  #mgcv{height:100%!important}
+  .mgpanel{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+  .mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;padding-top:10px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 10px)} /* the first row of buttons stays at the foot of the right side; the talk scrolls above it */
+}
 /* ============ a wide screen (a PC, or a tablet on its side): the map, the battlefield or the backdrop on the left,
    everything to read and press on the right. The same query is WIDEQ in the utilities. ============ */
 kbd{display:inline-block;min-width:1.2em;padding:0 4px;margin:0 1px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:3px;font-family:var(--label);font-size:.78rem;line-height:1.35;text-align:center;color:var(--ash);background:rgba(0,0,0,.3)}
@@ -729,8 +739,8 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.13'){sessionStorage.setItem('ftr-load','13.101.13');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.60a9f43b07.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.14'){sessionStorage.setItem('ftr-load','13.101.14');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.b12985143d.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.a66e0f16c8.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.adcdb64de1.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.4f5c812a9a.js" onerror="ftrMiss()"></script>
@@ -784,11 +794,11 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/031c_stakes.2d45f9faba.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.7b46485849.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.7d6ffbf184.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.9f616b25be.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.c8bb009cde.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.1820e5b29e.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.d5110c2e6a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.0cb5b4d90b.js" onerror="ftrMiss()"></script>
-<script src="js/036_minigames.217f61360c.js" onerror="ftrMiss()"></script>
+<script src="js/036_minigames.7ef2d9a613.js" onerror="ftrMiss()"></script>
 <script src="js/036b_visions.1c6f124087.js" onerror="ftrMiss()"></script>
 <script src="js/037_chapters.dc73f76cb7.js" onerror="ftrMiss()"></script>
 <script src="js/037b_flyover.c3877bc271.js" onerror="ftrMiss()"></script>

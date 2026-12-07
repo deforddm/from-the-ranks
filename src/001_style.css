@@ -370,6 +370,16 @@ body.padfocus button:focus,body.padfocus .choice:focus{outline:2px solid var(--b
 @media (hover:hover) and (pointer:fine){.mkchips .mkk{display:inline-block}}
 @media (min-width:1000px) and (min-height:560px){.mkcards{grid-template-columns:1fr 1fr}.mgbox{max-width:980px}#mgcv{height:min(50vh,540px)}}
 @media (min-width:1200px) and (min-height:560px){.mgbox:has(.mkcards){max-width:1240px}.mkcards{grid-template-columns:repeat(3,minmax(0,1fr))}} /* the masks: five guests in two rows, not three */
+/* v13.101.14: a phone held sideways (wide and short): the table on the left and the talk and buttons on the right, both on the screen at once,
+   instead of a table you scroll past to reach the buttons. The table fills the height left under the game's name; the right side scrolls on its own if it must. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:559px){
+  .mgbox{max-width:none;height:calc(100vh - 28px);height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - 16px - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px}
+  .mghead{grid-column:1/-1;padding-bottom:6px}
+  .mgstage{min-height:0}
+  #mgcv{height:100%!important}
+  .mgpanel{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+  .mgpanel .mgbtns:not(.mgbtns ~ .mgbtns){position:sticky;bottom:0;z-index:1;padding-top:10px;background:linear-gradient(180deg,rgba(14,11,8,0),rgba(14,11,8,.97) 10px)} /* the first row of buttons stays at the foot of the right side; the talk scrolls above it */
+}
 /* ============ a wide screen (a PC, or a tablet on its side): the map, the battlefield or the backdrop on the left,
    everything to read and press on the right. The same query is WIDEQ in the utilities. ============ */
 kbd{display:inline-block;min-width:1.2em;padding:0 4px;margin:0 1px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:3px;font-family:var(--label);font-size:.78rem;line-height:1.35;text-align:center;color:var(--ash);background:rgba(0,0,0,.3)}

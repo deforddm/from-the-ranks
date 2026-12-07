@@ -12,7 +12,7 @@ function mgOpen(o){
   MG.fit = () => { const dpr = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
   MG.refit = () => { cv.style.height = ''; MG.fit(); mgRoom(); };
   MG.fit(); window.addEventListener('resize', MG.refit); MG.ctx = ctx; MG.cv = cv;
-  if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => mgRoom()); MG.ro.observe($('#mgPanel')); } // the talk reflowing (a font arriving late) counts too
+  if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => { if (MG.fit) MG.fit(); mgRoom(); }); MG.ro.observe($('#mgPanel')); MG.ro.observe(cv); } // the talk reflowing (a font arriving late) counts too; v13.101.14: and the table itself changing size (on a phone held sideways it fills the height under the game's name) gets a sharp canvas again
   MG.leave = o.leave || (() => mgClose({left:true}));
   $('#mgLeave').onclick = () => { AUDIO.play('click'); MG.leave(); };
   MG.done = o.done || null;

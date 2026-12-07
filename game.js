@@ -1,4 +1,4 @@
-const VERSION = '13.101.13';
+const VERSION = '13.101.14';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10531,6 +10531,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.14', ['On a phone held sideways, the table games now put the table on the left and the talk and buttons on the right, so both are on the screen together. The buttons stay at the foot of the right side while the talk scrolls above them, and the table is drawn sharp at its new size.'], 'm'],
   ['13.101.13', ['On the last page of a finale, with a large text size on a small phone, the Back, The squad and Title buttons keep their words whole and on one line. Where they and the page count don\u2019t fit side by side, the page count moves to its own line above them.'], 'm'],
   ['13.101.12', ['With the text size at Large or Larger on a narrow phone, Settings no longer runs off the right edge. A row of choices such as Difficulty, Text size or Motion now drops under its name when the two don\u2019t fit side by side, and the Settings box no longer scrolls sideways. In the book picker for a new sergeant, Unwitnessed now breaks onto two lines inside its button instead of running past it.'], 'm'],
   ['13.101.11', ['On a narrow phone (375 pixels wide or less), the long book names on the shelf, such as The Chain of Dogs and Dust on the Boots, now go on two lines instead of losing a letter or two at each end. The small version button under the shelf is also easier to tap. Nothing else on the title moves.'], 'm'],
@@ -11178,7 +11179,7 @@ function mgOpen(o){
   MG.fit = () => { const dpr = DPR(), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); } ctx.setTransform(dpr,0,0,dpr,0,0); MG.W = w; MG.H = h; };
   MG.refit = () => { cv.style.height = ''; MG.fit(); mgRoom(); };
   MG.fit(); window.addEventListener('resize', MG.refit); MG.ctx = ctx; MG.cv = cv;
-  if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => mgRoom()); MG.ro.observe($('#mgPanel')); } // the talk reflowing (a font arriving late) counts too
+  if (window.ResizeObserver) { MG.ro = new ResizeObserver(() => { if (MG.fit) MG.fit(); mgRoom(); }); MG.ro.observe($('#mgPanel')); MG.ro.observe(cv); } // the talk reflowing (a font arriving late) counts too; v13.101.14: and the table itself changing size (on a phone held sideways it fills the height under the game's name) gets a sharp canvas again
   MG.leave = o.leave || (() => mgClose({left:true}));
   $('#mgLeave').onclick = () => { AUDIO.play('click'); MG.leave(); };
   MG.done = o.done || null;

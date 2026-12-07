@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.13'; // the finale's last page keeps Back, The squad and Title whole on a small phone at large text (page count on its own line where needed)
+const CACHE = 'ftr-v13.101.14'; // the table games on a phone held sideways: the table on the left, the talk and buttons on the right, the buttons kept in view
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
