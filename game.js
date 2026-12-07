@@ -1,4 +1,4 @@
-const VERSION = '13.101.2';
+const VERSION = '13.101.3';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10520,6 +10520,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.3', ['The game opens faster once it is installed or has been played before. The offline copy now finds each of the game\'s files by its exact address instead of searching the whole copy for each one, which took a large share of the start-up time in Chrome. It plays and looks exactly as before.'], 'm'],
   ['13.101.2', ['The bookshelf title opens faster on a computer: it now sizes the ten titles on the spines in one pass instead of one book at a time, so the shelf appears about a twentieth of a second sooner and keeps up better while you resize the window. It looks exactly as before.'], 'm'],
   ['13.101.1', ['Fixed: leaving the Bones table in Book One while the other player was still throwing could take your stake a second time when that throw landed, and the dice kept rattling after you had gone. Leaving now settles the game once and the table goes quiet. At Kruppe\'s cups, the round is settled as soon as the cup lifts, so leaving the table straight after a pick no longer skips the win or the loss.'], 'm'],
   ['13.101.0', ['On Story, the game now asks at your first fight whether you want to fight or skip the fights, and remembers the answer. Settings, under Difficulty, still changes it.']],

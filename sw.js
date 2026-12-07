@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.2'; // the bookshelf title lays its spines out once, not once a book
+const CACHE = 'ftr-v13.101.3'; // the offline copy finds each game file by its exact address
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
@@ -58,7 +58,10 @@ self.addEventListener('fetch', e => {
      So a launch downloads nothing. './' and './index.html' (with any query) get the cached page. Anything not precached goes to the
      network, and is kept for offline play if it loads. */
   const home = new URL('./', location).pathname, nav = url.pathname === home || url.pathname === home + 'index.html'; // the game's own page, not other pages under the scope
-  e.respondWith(caches.open(CACHE).then(c => c.match(nav ? PAGE : e.request, {ignoreSearch:true}).then(hit => hit ||
+  /* v13.101.3: the exact address is looked up first. Chrome answers a lookup that ignores the query by reading through the whole
+     cache, once for each of the game's 285 files at every launch; an exact lookup goes straight to the file. Only a miss (a page
+     under the scope asked for with a query, like a flyover's ?era=) is looked up again ignoring the query, as before. */
+  e.respondWith(caches.open(CACHE).then(c => (nav ? c.match(PAGE) : c.match(e.request).then(hit => hit || c.match(e.request, {ignoreSearch:true}))).then(hit => hit ||
     fetch(e.request).then(res => { if (res.ok && !nav) c.put(e.request, res.clone()).catch(() => {}); return res; })
       .catch(() => nav ? c.match(PAGE).then(x => x || new Response('', {status:504})) : new Response('', {status:504})))));
 });
