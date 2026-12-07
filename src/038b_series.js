@@ -19,7 +19,7 @@ const bookLive = k => !!(BOOKS[k] && !BOOKS[k].coming) && (!MAP_UPTO || MAP_ORDE
 function worldSVG(upTo, later){ const was = MAP_UPTO; MAP_UPTO = upTo || null; try { return worldSVG0(later); } finally { MAP_UPTO = was; } }
 function worldSVG0(later){ return atlasWorldHTML(MAP_UPTO, later); } // v13.54.0: the plate is drawn by the atlas (989c), in ink on parchment; it still stops at MAP_UPTO
 function whereBooksMeetHTML(open){
-  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG(null, !open)}
+  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG(null, true)/* v13.101.5: made a piece at a time even when shown open (the title's Maps tab), so the tab opens at once (bindMaps) */}
     <ul class="jl meetl">
       <li><b>Book One, Ashes of the Pale,</b> runs about a month on Genabackis, from the ruins of Pale to the Fete in Darujhistan, the city's new year at winter's end.</li>
       <li><b>Book Two, The Chain of Dogs,</b> begins a few months later and an ocean away. Seven Cities lies west of Genabackis across the Meningalle Ocean, weeks by ship from Genabaris. Hissar burns, and the Chain walks through the hot months that follow.</li>

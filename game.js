@@ -1,4 +1,4 @@
-const VERSION = '13.101.4';
+const VERSION = '13.101.5';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -10520,6 +10520,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.5', ['Where the books meet, in the Maps tab, no longer makes the game pause. Its map used to be painted all at once the moment it was tapped (or, from the title, before the Maps tab could open), a pause of about a tenth of a second on a slow device; it is now painted a piece at a time while the game is idle, so it is usually ready before you get to it. The map itself is exactly as before.'], 'm'],
   ['13.101.4', ['Two slips in the text mended: under Where the books meet (Journal and Maps), the line about Book Five no longer capitalises "two books later" mid-sentence; and in Book Ten, Chapter Six, the line about the wounded no longer says "and" twice.'], 'm'],
   ['13.101.3', ['The game opens faster once it is installed or has been played before. The offline copy now finds each of the game\'s files by its exact address instead of searching the whole copy for each one, which took a large share of the start-up time in Chrome. It plays and looks exactly as before.'], 'm'],
   ['13.101.2', ['The bookshelf title opens faster on a computer: it now sizes the ten titles on the spines in one pass instead of one book at a time, so the shelf appears about a twentieth of a second sooner and keeps up better while you resize the window. It looks exactly as before.'], 'm'],
@@ -12629,7 +12630,7 @@ const bookLive = k => !!(BOOKS[k] && !BOOKS[k].coming) && (!MAP_UPTO || MAP_ORDE
 function worldSVG(upTo, later){ const was = MAP_UPTO; MAP_UPTO = upTo || null; try { return worldSVG0(later); } finally { MAP_UPTO = was; } }
 function worldSVG0(later){ return atlasWorldHTML(MAP_UPTO, later); } // v13.54.0: the plate is drawn by the atlas (989c), in ink on parchment; it still stops at MAP_UPTO
 function whereBooksMeetHTML(open){
-  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG(null, !open)}
+  return `<details class="gloss meet"${open ? ' open' : ''}><summary>Where the books meet</summary>${worldSVG(null, true)/* v13.101.5: made a piece at a time even when shown open (the title's Maps tab), so the tab opens at once (bindMaps) */}
     <ul class="jl meetl">
       <li><b>Book One, Ashes of the Pale,</b> runs about a month on Genabackis, from the ruins of Pale to the Fete in Darujhistan, the city's new year at winter's end.</li>
       <li><b>Book Two, The Chain of Dogs,</b> begins a few months later and an ocean away. Seven Cities lies west of Genabackis across the Meningalle Ocean, weeks by ship from Genabaris. Hissar burns, and the Chain walks through the hot months that follow.</li>
@@ -13095,8 +13096,11 @@ function mapsHTML(){
 }
 function bindMaps(m){
   if (typeof bindArtJournal === 'function') bindArtJournal(m);
-  m.querySelectorAll('details.meet').forEach(d => { if (typeof atlWorldWarm !== 'function') return; const warm = () => atlWorldWarm(d), sm = d.querySelector('summary'); // v13.98.0: its plate is made as it is about to be unfolded
-    if (sm) ['pointerenter', 'pointerdown', 'focus'].forEach(ev => sm.addEventListener(ev, warm)); d.addEventListener('toggle', () => { if (d.open) warm(); }); });
+  m.querySelectorAll('details.meet').forEach(d => { if (typeof atlWorldWarm !== 'function') return; const sm = d.querySelector('summary'); // v13.98.0: its plate is made as it is about to be unfolded
+    /* v13.101.5: and now from the moment the tab is shown, a piece at a time while the page is idle; a press or an unfolding hurries the
+       rest, as does its being shown open (the title's Maps tab), where it used to be drawn before the tab could open (about 100 ms) */
+    if (sm) { ['pointerenter', 'focus'].forEach(ev => sm.addEventListener(ev, () => atlWorldWarm(d))); sm.addEventListener('pointerdown', () => atlWorldWarm(d, true)); }
+    d.addEventListener('toggle', () => { if (d.open) atlWorldWarm(d, true); }); atlWorldWarm(d, d.open); });
   m.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const f = FLYOVERS.find(x => x.id === b.dataset.fly); if (f) openFly(f.src, b); });
   const cvs = [...m.querySelectorAll('canvas[data-route]')];
   const farthest = b => { if (S && bookOf(S) === b) return S; const mine = allSergeants().filter(({s}) => bookOf(s) === b).map(({s}) => s);
@@ -124933,13 +124937,16 @@ function atlasRoute(cv, s, t){
 drawRoute = atlasRoute;
 
 /* ---- where the books meet: Seven Cities and Genabackis across the Meningalle, and below them, oceans away, Lether and the east ---- */
-function atlWorldCanvas(upTo){
+/* v13.101.5: drawn in pieces (each yields the canvas), so the Maps tab can make it a piece at a time between frames; atlWorldCanvas runs
+   the pieces straight through, for a plate shown open (a finale, the title's menu): the same strokes in the same order, the same picture */
+function atlWorldCanvas(upTo){ const g = atlWorldSteps(upTo); let r; do r = g.next(); while (!r.done); return r.value; }
+function* atlWorldSteps(upTo){
   const live = k => !!(BOOKS[k] && !BOOKS[k].coming) && (!upTo || MAP_ORDER.indexOf(k) <= MAP_ORDER.indexOf(upTo));
   // drawn at a phone's width, so the names read at their own size: Seven Cities upper left, Genabackis lower right, the ocean between
   const far = live('mt'), W = 400, H = far ? 668 : 488, IY = 492, IH = 168, dpr = 2, c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   atlSheet(ctx, W, H);
   const vs = atlView([110, 50, 1190, 940], 8, 8, 262, 214), vg = atlView([170, 150, 640, 900], 196, 206, 196, 286), last = upTo || 'tcg';
-  atlLand(ctx, vs, 'sev', 'world', last); atlLand(ctx, vg, 'gen', 'world', last);
+  yield c; atlLand(ctx, vs, 'sev', 'world', last); yield c; atlLand(ctx, vg, 'gen', 'world', last); yield c;
   { const g0 = ctx.createLinearGradient(0, 206, 0, 236); g0.addColorStop(0, 'rgba(179,191,180,1)'); g0.addColorStop(1, 'rgba(179,191,180,0)'); ctx.fillStyle = g0; ctx.fillRect(196, 206, 196, 30); const g1 = ctx.createLinearGradient(0, 222, 0, 190); g1.addColorStop(0, 'rgba(179,191,180,1)'); g1.addColorStop(1, 'rgba(179,191,180,0)'); ctx.fillStyle = g1; ctx.fillRect(8, 190, 262, 33); } // Genabackis runs on north, off this sheet
   const T = (v, geo, id) => { const t = ATLAS[geo].towns[id]; return [v.X(t.x), v.Y(t.y)]; }, G = (v, pts) => pts.map(p => [v.X(p[0]), v.Y(p[1])]);
   { const a = T(vg, 'gen', 'genabaris'), b = T(vs, 'sev', 'aren'); atlCurve(ctx, [[a[0] - 5, a[1]], [a[0] - 34, a[1] + 4], [b[0] + 26, b[1] + 44], [b[0] + 3, b[1] + 6]]); ctx.strokeStyle = 'rgba(40,62,80,.85)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]); } // the sea lane, Genabaris to Aren
@@ -124956,7 +124963,7 @@ function atlWorldCanvas(upTo){
   let vl = null;
   if (far) { const cam = live('tcg') ? [60, 0, 2080, 820] : live('dod') ? [60, 0, 1500, 820] : [60, 0, 760, 820]; vl = atlView(cam, 8, IY, 384, IH);
     ctx.save(); ctx.beginPath(); ctx.rect(8, IY, 384, IH); ctx.clip(); ctx.fillStyle = ATL_SEA; ctx.fillRect(8, IY, 384, IH); ctx.restore();
-    atlLand(ctx, vl, 'let', 'world', last, .9);
+    yield c; atlLand(ctx, vl, 'let', 'world', last, .9); yield c;
     if (!live('tcg')) { const x0 = vl.X(live('dod') ? 1540 : 760), g2 = ctx.createLinearGradient(x0 - 70, 0, x0, 0); g2.addColorStop(0, 'rgba(179,191,180,0)'); g2.addColorStop(1, 'rgba(179,191,180,1)'); ctx.fillStyle = g2; ctx.fillRect(x0 - 70, IY, 392 - x0 + 70, IH); } // the map stops where the books so far stop
     road('mt', vl, [[412,252],[350,180],[300,93],[340,122],[394,146],[396,210],[412,252]], ATL_RED, [396, 146]);
     road('rg', vl, [[140,186],[222,206],[312,230],[412,252]], ATL_BLUE, [222, 206]);
@@ -124976,7 +124983,7 @@ function atlWorldCanvas(upTo){
   atlCompass(ctx, 96, 396, 22);
   atlText(ctx, 'the numbers are the books', 96, 446, {font:"italic 10px 'IM Fell English', Georgia, serif", align:'center', fill:'rgba(40,62,80,.95)'});
   atlText(ctx, 'a sketch, not to scale', 96, 460, {font:"italic 10px 'IM Fell English', Georgia, serif", align:'center', fill:'rgba(40,62,80,.95)'});
-  atlFinish(ctx, W, H, 5);
+  yield c; atlFinish(ctx, W, H, 5); yield c;
   return c;
 }
 const ATL_WORLD = {}, ATL_WORLDQ = {};
@@ -124993,16 +125000,29 @@ function atlasWorldHTML(upTo, later){
   return `<img class="worldmap" width="400" height="${live('mt') ? 668 : 488}" src="${ATL_WORLD[key]}" alt="${alt}">`;
 }
 function atlWorldFill(){ document.querySelectorAll('img[data-atlw]').forEach(i => { if (!i.getAttribute('src') && ATL_WORLD[i.dataset.atlw]) i.src = ATL_WORLD[i.dataset.atlw]; }); }
-/* a folded plate's picture, made when it is about to be wanted: drawn now, encoded off the page's thread, put in when ready */
-function atlWorldWarm(root){
+/* a folded plate's picture, made ahead of being wanted: drawn a piece at a time, encoded off the page's thread, put in when ready.
+   v13.101.5: before, the whole plate was drawn and painted the moment a finger touched "Where the books meet", holding that tap. Now
+   the Maps tab starts it once the tab is shown, a piece (about a coast) each time the page is idle; unfolding it first (now) has the
+   rest made a piece per frame, the fold opening at once. */
+function atlWorldWarm(root, now){
   (root || document).querySelectorAll('img[data-atlw]').forEach(i => { if (i.getAttribute('src')) return; const key = i.dataset.atlw, upTo = i.dataset.atlu || null;
-    if (ATL_WORLD[key]) return atlWorldFill(); if (ATL_WORLDQ[key]) return; ATL_WORLDQ[key] = 1;
-    const done = url => { delete ATL_WORLDQ[key]; if (url && !ATL_WORLD[key]) ATL_WORLD[key] = url; else if (url && url.startsWith('blob:')) URL.revokeObjectURL(url); if (ATL_WORLD[key]) return atlWorldFill();
-      document.querySelectorAll('img[data-atlw]').forEach(j => { if (j.dataset.atlw === key && !j.getAttribute('src')) j.outerHTML = `<p class="fine worldmap">${esc(j.alt)}</p>`; }); }; // as before when it can't be drawn
-    let c = null; try { c = atlWorldCanvas(upTo); } catch (e) { return done(null); }
-    try { c.toBlob(b => { try { done(b ? URL.createObjectURL(b) : c.toDataURL('image/jpeg', .88)); } catch (e) { done(null); } }, 'image/jpeg', .88); }
-    catch (e) { try { done(c.toDataURL('image/jpeg', .88)); } catch (e2) { done(null); } } });
+    if (ATL_WORLD[key]) return atlWorldFill();
+    const j = ATL_WORLDQ[key]; if (j) { if (now && !j.now && !j.fin) { j.now = true; atlWorldNext(key); } return; } // fin: drawn, being encoded
+    ATL_WORLDQ[key] = {g:atlWorldSteps(upTo), now:!!now, at:0}; atlWorldNext(key); });
 }
+function atlWorldNext(key){ const j = ATL_WORLDQ[key]; if (!j) return; const at = ++j.at; // a newer call has taken over when at moves on
+  const go = dl => { if (ATL_WORLDQ[key] !== j || j.at !== at) return; const t0 = performance.now();
+    /* the browser keeps a canvas's strokes and paints them only when the picture is read: reading one pixel after each piece has that
+       piece painted now, in its own small task, instead of all of them at once (80 to 180 ms with no graphics chip) when it is encoded */
+    try { for (;;) { const r = j.g.next(); if (r.done) { j.fin = true; return atlWorldDone(key, r.value); } try { r.value.getContext('2d').getImageData(0, 0, 1, 1); } catch (e) {} if (j.now ? performance.now() - t0 > 12 : !(dl && dl.timeRemaining && dl.timeRemaining() > 10)) break; } }
+    catch (e) { j.fin = true; return atlWorldDone(key, null); }
+    atlWorldNext(key); };
+  if (!j.now && window.requestIdleCallback) requestIdleCallback(go, {timeout:400}); else requestAnimationFrame(() => setTimeout(go, 0)); } // hurried: still a frame shown between pieces
+function atlWorldDone(key, c){ const done = url => { delete ATL_WORLDQ[key]; if (url && !ATL_WORLD[key]) ATL_WORLD[key] = url; else if (url && url.startsWith('blob:')) URL.revokeObjectURL(url); if (ATL_WORLD[key]) return atlWorldFill();
+    document.querySelectorAll('img[data-atlw]').forEach(j => { if (j.dataset.atlw === key && !j.getAttribute('src')) j.outerHTML = `<p class="fine worldmap">${esc(j.alt)}</p>`; }); }; // as before when it can't be drawn
+  if (!c) return done(null);
+  try { c.toBlob(b => { try { done(b ? URL.createObjectURL(b) : c.toDataURL('image/jpeg', .88)); } catch (e) { done(null); } }, 'image/jpeg', .88); }
+  catch (e) { try { done(c.toDataURL('image/jpeg', .88)); } catch (e2) { done(null); } } }
 
 /* v13.54.0 (David, Nov 19, 2026: "more impressive maps"). The relief pass: every walk-around area and every battle board,
    after its tiles are laid, gets the light a drawn map has. Walls stand up: the light comes from the upper left, so a wall

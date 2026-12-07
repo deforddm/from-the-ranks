@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.5', ['Where the books meet, in the Maps tab, no longer makes the game pause. Its map used to be painted all at once the moment it was tapped (or, from the title, before the Maps tab could open), a pause of about a tenth of a second on a slow device; it is now painted a piece at a time while the game is idle, so it is usually ready before you get to it. The map itself is exactly as before.'], 'm'],
   ['13.101.4', ['Two slips in the text mended: under Where the books meet (Journal and Maps), the line about Book Five no longer capitalises "two books later" mid-sentence; and in Book Ten, Chapter Six, the line about the wounded no longer says "and" twice.'], 'm'],
   ['13.101.3', ['The game opens faster once it is installed or has been played before. The offline copy now finds each of the game\'s files by its exact address instead of searching the whole copy for each one, which took a large share of the start-up time in Chrome. It plays and looks exactly as before.'], 'm'],
   ['13.101.2', ['The bookshelf title opens faster on a computer: it now sizes the ten titles on the spines in one pass instead of one book at a time, so the shelf appears about a twentieth of a second sooner and keeps up better while you resize the window. It looks exactly as before.'], 'm'],
