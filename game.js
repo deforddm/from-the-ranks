@@ -1,4 +1,4 @@
-const VERSION = '13.101.7';
+const VERSION = '13.101.8';
 /* v13.84.0: the game's code is its own file, game.js, which the page asks for by version (game.js?v=…). The two are built
    together, but the page and the code are fetched a moment apart: a new version that lands (or takes over from another tab)
    in that moment could hand this code to the last version's page. Then this code stops here and the page loads again, once. */
@@ -7772,7 +7772,7 @@ function titleDress(b){ const B = BOOKS[b] || BOOKS.gotm;
   else { const old = $('#titlecv'); if (old && old.dataset.book !== b) { const cv = document.createElement('canvas'); cv.id = 'titlecv'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.book = b; old.replaceWith(cv); startTitleBackdrop(cv, b); } }
   const tp = $('#tPatch'); if (tp && tp.dataset.book !== b) { tp.dataset.book = b; tp.innerHTML = art(B.patch || 'insignia/patch', tpatchCls(B.patch)); }
   const tn = $('#tName'); if (tn) tn.innerHTML = `${B.h1[0]}<span>${B.h1[1]}</span>`;
-  const tg = $('#tTag'); if (tg) { const k = [...tg.querySelectorAll('[data-b]')]; if (k.some(x => x.dataset.b === b)) k.forEach(x => x.classList.toggle('bs-on', x.dataset.b === b)); else tg.textContent = B.tag; } } // v13.99.6: the shelf's title holds every book's words and shows the chosen one's
+  const tg = $('#tTag'); if (tg) { const k = [...tg.querySelectorAll('[data-b]')]; if (k.some(x => x.dataset.b === b)) k.forEach(x => x.classList.toggle('bs-on', x.dataset.b === b)); else tg.textContent = smartq(B.tag); } } // v13.99.6: the shelf's title holds every book's words and shows the chosen one's
 const finishedGotm = () => roster().list.filter(e => (!e.book || e.book === 'gotm') && e.done);
 /* the import field: Book Two brings a finished Book One's road; Book Three (60) brings a finished Book One sergeant on the outlaw road, and the Fourth with them */
 const impList = b => b === 'dg' ? finishedGotm() : b === 'moi' && typeof b3Finished === 'function' ? b3Finished() : b === 'hoc' && typeof b4Finished === 'function' ? b4Finished() : [];
@@ -7851,7 +7851,7 @@ function showTitle(fresh, want){
   const iosNote = ''; // v13.75.1: the Ashes of the Pale hint is gone; David retires the standalone game (Nov 30, 2026)
   toTop(); if (!form) shelfCssOnce(); $('#app').innerHTML = !form ? shelfTitleHTML(list, tb) : `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
     <span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><div class="series">From the Ranks</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1>
-    <p class="tag" id="tTag">${TB.tag}</p>
+    <p class="tag" id="tTag">${smartq(TB.tag)}</p>
     ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
     <div id="bookRows">${bookRows(tb)}</div>
     <div class="field" id="impField" ${impShow(tb) ? '' : 'hidden'}>${impInner(tb)}</div>
@@ -8025,7 +8025,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
     <div class="bs-head">
       <header class="bs-top"><span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><span class="bs-series">From the Ranks</span>${fullBtn('bFullT').replace('class="btn icon"', 'class="bs-btn bs-icon"')}<button class="bs-btn bs-icon" id="bSet" aria-label="Settings">${GEAR}</button></header>
       <div class="bs-mv" id="mvSlot"></div><div class="bs-inst" id="instSlot"></div>
-      <section class="bs-bk" aria-live="polite"><div class="bs-cw" id="tCw">Book ${TB.word}</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1><p class="bs-bes" id="tBes">beside ${esc(TB.title)}</p><p class="bs-tag" id="tTag">${books.map(B => `<span data-b="${B.id}"${B.id === tb ? ' class="bs-on"' : ''}>${esc(B.tag)}</span>`).join('')}</p></section>
+      <section class="bs-bk" aria-live="polite"><div class="bs-cw" id="tCw">Book ${TB.word}</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1><p class="bs-bes" id="tBes">beside ${smartq(esc(TB.title))}</p><p class="bs-tag" id="tTag">${books.map(B => `<span data-b="${B.id}"${B.id === tb ? ' class="bs-on"' : ''}>${smartq(esc(B.tag))}</span>`).join('')}</p></section>
       <section class="bs-acts"></section>
     </div>
   </div>
@@ -8035,7 +8035,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
     <footer class="bs-foot"><button class="bs-btn bs-quiet${due ? ' bs-due' : ''}" id="bImp"${due ? ` title="Clearing the browser's data erases every save on this device; a backup file does not."` : ''} aria-label="${due ? 'Back up saves' : list.length ? 'Backups and save codes' : 'Load a backup or save code'}">${due ? 'Back up saves' : 'Backups'}</button>${list.length ? '<button class="bs-btn bs-quiet" id="bDeeds">Deeds</button>' : ''}<button class="bs-ver" id="bVer" aria-label="What's new in this version">v${VERSION}</button></footer>
   </div>
 </main>
-${due && list.length ? `<p class="bs-remind" role="status">${shelfBackupWhen()} Clearing the browser's data erases every save on this device; a backup file does not.</p>` : ''}<p class="bs-fine">From the Ranks: Malazan fan tales told by ordinary soldiers, for personal play. The world was created by Steven Erikson and Ian C. Esslemont, and it and its canon characters belong to them. ${titleCredit()} Sound on for the full effect.</p></div>`; }
+${due && list.length ? `<p class="bs-remind" role="status">${smartq(`${shelfBackupWhen()} Clearing the browser's data erases every save on this device; a backup file does not.`)}</p>` : ''}<p class="bs-fine">${smartq(`From the Ranks: Malazan fan tales told by ordinary soldiers, for personal play. The world was created by Steven Erikson and Ian C. Esslemont, and it and its canon characters belong to them. ${titleCredit()} Sound on for the full effect.`)}</p></div>`; }
 /* the chosen book's way in: carry on with its sergeant played last, or start a new one; the rest wait on the book's page */
 function shelfActs(b, list){ const B = BOOKS[b], L = list.filter(e => onShelf(e, b));
   if (!L.length) return `<button class="bs-btn bs-primary bs-go" id="bCont" data-go="new"><b>Begin Book ${B.word}</b><small>A new sergeant: a name and a difficulty next</small></button>`;
@@ -8070,7 +8070,7 @@ function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return
   function pick(id){ if (id === cur) return; cur = id; const B = BOOKS[id]; if (!B) return;
     spines.forEach(s => { const on = s.dataset.id === id; s.classList.toggle('bs-sel', on); s.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     const sc = root.querySelector('.bs-scene'); if (sc) sc.style.setProperty('--px', (SHELF_LOOK[id] && SHELF_LOOK[id].px) || '62%');
-    titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = `beside ${B.title}`;
+    titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = smartq(`beside ${B.title}`);
     const a = root.querySelector('.bs-acts'); a.innerHTML = shelfActs(id, list); a.querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go, id, x)); }
   /* v13.95.1: a click or tap picks a book; pointing at one only shows its name, so a sweep across the shelf never changes the choice */
   const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);
@@ -8099,10 +8099,10 @@ function startExplore(areaId){
   if (areaId && areaId !== S.area) { S.area = areaId; const a = AREAS[areaId]; S.pos = {...a.start}; S.trail = [[-1,0],[1,0],[-1,1],[0,1],[1,1],[0,-1]].map(([dx,dy]) => ({x:a.start.x+dx, y:a.start.y+dy})); }
   const a = AREA(), [kick, ttl] = splitTitle(a.title);
   view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a));
-  toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${kick}</div>` : ''}<div class="loc">${ttl}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
+  toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${smartq(kick)}</div>` : ''}<div class="loc">${smartq(ttl)}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
     <div class="hudr">${hudButtons()}</div></header>
     <div class="cvwrap"><canvas id="cv" aria-label="Map"></canvas></div>
-    <div class="maprow"><p class="hint">${tapWord(a.hint || 'Tap ground to move · tap a figure to talk')}</p>${rosterHud()}<button class="btn mini" id="bMap"></button></div>
+    <div class="maprow"><p class="hint">${smartq(tapWord(a.hint || 'Tap ground to move · tap a figure to talk'))}</p>${rosterHud()}<button class="btn mini" id="bMap"></button></div>
     <p class="hint keys" aria-hidden="true"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Space</kbd> talk to whoever is beside you · <kbd>J</kbd> journal · <kbd>P</kbd> pack · <kbd>C</kbd> squad · <kbd>Esc</kbd> settings</p>
     <div class="log" id="elog"></div>`;
   bindHud(); { const r = $('#bRoster'); if (r) r.onclick = () => { AUDIO.play('click'); openRoster(null); }; } // v7.3.3 (28)
@@ -8197,7 +8197,7 @@ function updExplore(){
   if (!$('#quest')) return;
   updWays();
   const a = AREA();
-  $('#quest').textContent = a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || '');
+  $('#quest').textContent = smartq(a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || ''));
   updSilver();
   $('#elog').innerHTML = S.log.map(l => `<div>${smartq(l)}</div>`).join(''); // curly quotes like the rest of the story, older saves' lines too (v13.101.7)
   const hud = $('.hud'); if (G.cv && G.hudH != null && hud && hud.offsetHeight !== G.hudH) fitCanvas(ACOLS(), AROWS()); // a quest line that wraps differently moves the map: give it the room that's left
@@ -8515,7 +8515,7 @@ function startBattle(id, opt={}){
   B.initOrder = [...B.units].sort((a,b) => b.ini - a.ini);
   B.surprise = opt.surprise || null;
   battleStyle();
-  toTop(); $('#app').innerHTML = `<header class="hud bhud"><div class="bhead"><div class="loc">${def.title}</div><div class="sub warren" id="bWarren" title="${esc(def.warrenText)}">${def.warrenText}</div></div><div class="hudr"><span id="bRound"></span>${hudButtons()}</div></header>
+  toTop(); $('#app').innerHTML = `<header class="hud bhud"><div class="bhead"><div class="loc">${smartq(def.title)}</div><div class="sub warren" id="bWarren" title="${esc(def.warrenText)}">${smartq(def.warrenText)}</div></div><div class="hudr"><span id="bRound"></span>${hudButtons()}</div></header>
     ${def.objective ? `<div class="objective" id="objective"></div>` : ''}
     <div class="order" id="order" aria-label="Turn order"></div>
     <div class="cvwrap"><canvas id="cv" aria-label="Battle map"></canvas></div>
@@ -9159,7 +9159,7 @@ function updBattleUI(){
   $('#bRound').textContent = B.surpriseRound ? 'Surprise round' : `Round ${Math.max(1, B.round)}`;
   // turn order, from whoever is acting now; then, past the round marker, who comes before them again
   const ord = B.order.length ? B.order : B.initOrder, i0 = Math.max(0, B.idx), alive = u => u.hp > 0;
-  const chip = u => `<span class="chip ${u.side} ${u.ally ? 'ally' : ''} ${u === B.cur ? 'now' : ''}" data-u="${B.units.indexOf(u)}"><i style="width:${Math.round(u.hp / u.maxhp * 100)}%"></i>${esc(u.name)}</span>`;
+  const chip = u => `<span class="chip ${u.side} ${u.ally ? 'ally' : ''} ${u === B.cur ? 'now' : ''}" data-u="${B.units.indexOf(u)}"><i style="width:${Math.round(u.hp / u.maxhp * 100)}%"></i>${smartq(esc(u.name))}</span>`;
   const nowList = ord.slice(i0).filter(alive), nextAll = (B.surpriseRound ? B.initOrder : ord).filter(alive), ci = B.cur ? nextAll.indexOf(B.cur) : -1;
   const nextList = B.round < 1 ? [] : ci >= 0 ? nextAll.slice(0, ci) : nextAll;
   $('#order').innerHTML = nowList.map(chip).join('') + (nextList.length ? `<span class="chip rnd">round ${B.round + 1}</span>` + nextList.map(chip).join('') : '');
@@ -9169,7 +9169,7 @@ function updBattleUI(){
   const u = B.cur, ub = $('#ubar');
   B.reach = null; B.hl = {atk:new Set(), tgt:new Set(), aoo:new Set(), flank:new Set(), pct:new Map()};
   if (!u || B.over) { ub.innerHTML = `<div class="bhint">${B.over ? 'The fighting stops.' : 'Rolling initiative…'}</div>`; return; }
-  if (u.side === 'e' || u.ally) { ub.innerHTML = `<div class="uhead"><b>${esc(u.name)}</b><span class="tag ${u.ally ? 'ally' : 'foe'}">${u.ally ? 'ally' : 'enemy turn'}</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.stun ? '<span class="stat">dazed</span>' : ''}</div><div class="bhint">${u.ally ? (u.dog ? 'Sathi\'s dog. He goes where she points, and a little further.' : 'They fight for themselves. It happens to help.') : 'Watch the one ringed in red.'}</div>`; return; }
+  if (u.side === 'e' || u.ally) { ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag ${u.ally ? 'ally' : 'foe'}">${u.ally ? 'ally' : 'enemy turn'}</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.stun ? '<span class="stat">dazed</span>' : ''}</div><div class="bhint">${smartq(u.ally ? (u.dog ? 'Sathi\'s dog. He goes where she points, and a little further.' : 'They fight for themselves. It happens to help.') : 'Watch the one ringed in red.')}</div>`; return; }
   const mvLeft = B.mvLeft ?? u.mv;
   if (!B.moved && !B.busy) { B.reach = reachSafe(u.x, u.y, (x,y) => passFriend(x,y,u), mvLeft, (x,y) => leaveCost(u, x, y)); B.reach.forEach((n, k) => { if (n.d && !free(n.x, n.y, u)) B.reach.delete(k); }); } // through the squad, never ending on it
   // enemies in reach: ringed, with the chance to hit (and whether it flanks)
@@ -9191,10 +9191,10 @@ function updBattleUI(){
         hint = `Tap the marked tile again to throw. ${theirs ? `It catches ${theirs === 1 ? 'one enemy' : theirs + ' enemies'}.` : 'No enemy in the blast.'}${mine.length ? ` <span class="warn">And ${mine.map(v => esc(v.name)).join(', ')}.</span>` : ''}`; } } }
   const wnd = injuryOf(u.id), buffs = [wnd ? `${wnd.name.replace(/^an? /, '')} (${injuryFx(wnd)})` : '', u.veilUntil >= B.round ? 'veiled' : '', u.rallyUntil >= B.round ? 'rallied (+2 hit, +2 damage)' : '', lineCovers(u) ? 'in the line' : '', u.luckyTurn === B.turn ? 'the Lady pulls' : '', u.dazzleUntil >= B.round ? 'dazzled' : '', u.bleed > 0 ? 'bleeding' : '', u.burnTurns > 0 ? `on fire (${u.burnTurns} turn${u.burnTurns > 1 ? 's' : ''})` : '', u.steady ? 'steady (+2)' : '', postedUp(u) ? 'posted up' : '', u.clawMarkUntil >= B.round ? 'marked by the Claw' : '', u.stanch ? 'stanched' : '', u.turned ? 'turned on its own' : '', u.blindTurns > 0 ? `blinded by shadow (−50% to hit, ${u.blindTurns} turn${u.blindTurns > 1 ? 's' : ''})` : '', B.howlUntil >= B.round ? 'shaken by the howl' : ''].filter(Boolean).join(' · ');
   const endHot = B.acted || (B.moved && !inReach); // nothing much left: make End turn the obvious button
-  ub.innerHTML = `<div class="uhead"><b>${esc(u.name)}</b><span class="tag you">your turn</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.ward ? `<span class="chip ward">ward ${u.ward}</span>` : ''}${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.magic ? `<span class="stat st">strain ${u.strain}/${strMax()}</span>` : ''}<span class="stat">${u.rng > 1 ? `range ${u.rng}` : 'melee'} · move ${mvLeft}/${u.mv}</span>${buffs ? `<span class="stat">${buffs}</span>` : ''}</div>
-    <div class="bhint">${tapWord(hint)}</div>
+  ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag you">your turn</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.ward ? `<span class="chip ward">ward ${u.ward}</span>` : ''}${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.magic ? `<span class="stat st">strain ${u.strain}/${strMax()}</span>` : ''}<span class="stat">${u.rng > 1 ? `range ${u.rng}` : 'melee'} · move ${mvLeft}/${u.mv}</span>${buffs ? `<span class="stat">${buffs}</span>` : ''}</div>
+    <div class="bhint">${smartq(tapWord(hint))}</div>
     <div class="abil">${u.ab.map(k => { const a = AB[k]; const cnt = a.item ? `<small>×${itemLeft(a.item)}</small>` : a.trick && TRICKS[a.trick].use === 'chapter' ? `<small>×${trickLeft(a.trick)}</small>` : ''; const dis = (B.acted && !a.free) || !abOk(u,k);
-      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '✦ ' : ''}${a.name}${cnt}</button>`; }).join('')}
+      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '✦ ' : ''}${smartq(a.name)}${cnt}</button>`; }).join('')}
       ${!B.acted && abOk(u, 'stabilise') ? `<button class="btn stab ${B.mode === 'stabilise' ? 'on' : ''}" id="ab_stabilise" data-k="stabilise">Stabilise</button>` : ''}
       <button class="btn ${endHot ? 'primary' : ''} ${endArming(u) ? 'arming' : ''}" id="bEnd">End turn</button></div>
     <p class="hint keys" aria-hidden="true">${(() => { const n = u.ab.length + (!B.acted && abOk(u, 'stabilise') ? 1 : 0); return `${n > 1 ? `<kbd>1</kbd>–<kbd>${n}</kbd>` : '<kbd>1</kbd>'} ${n > 1 ? 'abilities' : 'ability'}`; })()} · <kbd>Space</kbd> end turn · <kbd>Esc</kbd> cancel</p>`;
@@ -10285,7 +10285,7 @@ function openSettings(){
   const m = $('#settings'); if (m.hidden) AUDIO.play('open'); m.hidden = false;
   const range = (k, label, small) => `<div class="opt"><label for="s_${k}">${label}</label><span class="stat" id="v_${k}">${Math.round(SET[k]*100)}%</span><input type="range" id="s_${k}" min="0" max="1" step=".05" value="${SET[k]}">${small ? `<small>${small}</small>` : ''}</div>`;
   const seg = (k, label, opts, small) => `<div class="opt"><label>${label}</label><div class="seg">${opts.map(([v,l]) => `<button class="btn ${String(SET[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>${small ? `<small>${small}</small>` : ''}</div>`;
-  m.innerHTML = `<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="m">Settings</h2><button class="btn" id="sClose">Close</button></div>
+  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="m">Settings</h2><button class="btn" id="sClose">Close</button></div>
     <div class="set">
       ${range('master', 'Master volume')}${range('music', 'Music', 'A score generated as you play, in each book\'s own voice: Book One\'s flute and bells, Book Two\'s reed and frame drums, Book Three\'s choir and war drum. Changes with the scene.')}${range('sfx', 'Sound effects')}${range('amb', 'Ambience', 'Wind over the ruins, the camp at night, the city, the desert and the Chain on the march, the rivers, the siege, the snow.')}
       ${seg('shake', 'Screen shake', [[true,'On'],[false,'Off']])}
@@ -10310,7 +10310,7 @@ function openSettings(){
       <div class="opt"><label>Saves and backups</label><button class="btn" id="sSaves">Backups and save codes</button><small>A backup file keeps every sergeant safe from a cleared browser. A save code moves one sergeant to another device.</small></div>
       ${S || roster().list.length ? `<div class="opt"><label>This device</label><button class="btn" id="sReset">${S ? `Erase Sergeant ${esc(S.name)}` : 'Erase every sergeant'}</button><small>${S ? 'Only this sergeant\'s save. Anyone else on this device keeps theirs.' : 'Every sergeant saved on this device.'} Settings are kept separately and survive this.</small></div>` : ''}
       <div class="opt"><label>Version ${VERSION}</label><button class="btn" id="sNotes">What's new</button><small>Every change, newest first.</small></div>
-    </div></div>`;
+    </div></div>`); // curly quotes and apostrophes, like every other panel (v13.101.8)
   ['master','music','sfx','amb'].forEach(k => { const el = $('#s_' + k); el.oninput = () => { SET[k] = +el.value; $('#v_' + k).textContent = Math.round(SET[k]*100) + '%'; saveSet(); }; el.onchange = () => AUDIO.play(k === 'music' ? 'heal' : 'click'); });
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; SET[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; saveSet(); AUDIO.play('click'); if (k === 'full') { fullTried = true; toggleFull(SET.full); } openSettings(); if (k === 'art' && view === 'title') { showTitle(); openSettings(); } if (view === 'explore' && (k === 'map' || k === 'fs')) { fitCanvas(ACOLS(), AROWS()); mapBtn(); } });
   m.querySelectorAll('[data-sskip]').forEach(b => b.onclick = () => { AUDIO.play('click'); S.skipFights = b.dataset.sskip === '1'; save(); openSettings(); }); // v13.100.0 (989h)
@@ -10528,6 +10528,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.8', ['The last straight apostrophes are gone from the screens you see most: Settings, the small print on the title, the line under each map ("the squad\'s fire, then the wagons"), a fight\'s heading, its turn order, the name over whoever\'s turn it is, and ability buttons like Tracker\'s Mark. The line that says where to go next, and each book\'s words on the title, are curled too. They now match the story\'s curly ones. No change to play.'], 'm'],
   ['13.101.7', ['Spoken lines in the log under the map and in the fight log now have proper curly quotation marks and apostrophes, like the rest of the story. They used straight marks, which the story\'s typeface draws as two closing marks around a line such as Kettle\'s "Tunnels. Finally, something I\'m good at." Lines already in a saved game\'s map log are shown the new way too. No change to play.'], 'm'],
   ['13.101.6', ['The first tap no longer brings a short pause a moment later. When the sound starts, the bed of noise its wind or water lies on (four and a half seconds of it, made by the game itself) used to be made in one go just as the music came in, a pause of about a twentieth of a second on a computer and more on a phone; it is now made in small pieces first. The sound is exactly as before.'], 'm'],
   ['13.101.5', ['Where the books meet, in the Maps tab, no longer makes the game pause. Its map used to be painted all at once the moment it was tapped (or, from the title, before the Maps tab could open), a pause of about a tenth of a second on a slow device; it is now painted a piece at a time while the game is idle, so it is usually ready before you get to it. The map itself is exactly as before.'], 'm'],

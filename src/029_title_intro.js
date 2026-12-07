@@ -48,7 +48,7 @@ function titleDress(b){ const B = BOOKS[b] || BOOKS.gotm;
   else { const old = $('#titlecv'); if (old && old.dataset.book !== b) { const cv = document.createElement('canvas'); cv.id = 'titlecv'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.book = b; old.replaceWith(cv); startTitleBackdrop(cv, b); } }
   const tp = $('#tPatch'); if (tp && tp.dataset.book !== b) { tp.dataset.book = b; tp.innerHTML = art(B.patch || 'insignia/patch', tpatchCls(B.patch)); }
   const tn = $('#tName'); if (tn) tn.innerHTML = `${B.h1[0]}<span>${B.h1[1]}</span>`;
-  const tg = $('#tTag'); if (tg) { const k = [...tg.querySelectorAll('[data-b]')]; if (k.some(x => x.dataset.b === b)) k.forEach(x => x.classList.toggle('bs-on', x.dataset.b === b)); else tg.textContent = B.tag; } } // v13.99.6: the shelf's title holds every book's words and shows the chosen one's
+  const tg = $('#tTag'); if (tg) { const k = [...tg.querySelectorAll('[data-b]')]; if (k.some(x => x.dataset.b === b)) k.forEach(x => x.classList.toggle('bs-on', x.dataset.b === b)); else tg.textContent = smartq(B.tag); } } // v13.99.6: the shelf's title holds every book's words and shows the chosen one's
 const finishedGotm = () => roster().list.filter(e => (!e.book || e.book === 'gotm') && e.done);
 /* the import field: Book Two brings a finished Book One's road; Book Three (60) brings a finished Book One sergeant on the outlaw road, and the Fourth with them */
 const impList = b => b === 'dg' ? finishedGotm() : b === 'moi' && typeof b3Finished === 'function' ? b3Finished() : b === 'hoc' && typeof b4Finished === 'function' ? b4Finished() : [];
@@ -127,7 +127,7 @@ function showTitle(fresh, want){
   const iosNote = ''; // v13.75.1: the Ashes of the Pale hint is gone; David retires the standalone game (Nov 30, 2026)
   toTop(); if (!form) shelfCssOnce(); $('#app').innerHTML = !form ? shelfTitleHTML(list, tb) : `${ARTON() ? `<div class="titleart" aria-hidden="true" data-book="${tb}">${art(TB.titleArt || 'title/key')}</div>` : ''}<canvas id="titlecv" aria-hidden="true" data-book="${tb}" ${ARTON() ? 'hidden' : ''}></canvas>${fullBtn('bFullT').replace('class="btn icon"', 'class="btn icon tfull"')}<div id="title" class="title">
     <span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><div class="series">From the Ranks</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1>
-    <p class="tag" id="tTag">${TB.tag}</p>
+    <p class="tag" id="tTag">${smartq(TB.tag)}</p>
     ${form ? `<div class="field"><label>Book</label><div class="seg bseg">${Object.values(BOOKS).filter(b => !b.coming || b.id === tb).map(b => `<button class="btn ${b.id === tb ? 'on' : ''}" data-book="${b.id}">Book ${b.word}<small>${b.name}${b.coming ? ' · coming' : ''}</small></button>`).join('')}</div><small class="fine" id="bBlurb">${TB.blurb}</small></div>
     <div id="bookRows">${bookRows(tb)}</div>
     <div class="field" id="impField" ${impShow(tb) ? '' : 'hidden'}>${impInner(tb)}</div>

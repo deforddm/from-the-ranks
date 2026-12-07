@@ -3,7 +3,7 @@ function openSettings(){
   const m = $('#settings'); if (m.hidden) AUDIO.play('open'); m.hidden = false;
   const range = (k, label, small) => `<div class="opt"><label for="s_${k}">${label}</label><span class="stat" id="v_${k}">${Math.round(SET[k]*100)}%</span><input type="range" id="s_${k}" min="0" max="1" step=".05" value="${SET[k]}">${small ? `<small>${small}</small>` : ''}</div>`;
   const seg = (k, label, opts, small) => `<div class="opt"><label>${label}</label><div class="seg">${opts.map(([v,l]) => `<button class="btn ${String(SET[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>${small ? `<small>${small}</small>` : ''}</div>`;
-  m.innerHTML = `<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="m">Settings</h2><button class="btn" id="sClose">Close</button></div>
+  m.innerHTML = smartq(`<div class="mbox"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="m">Settings</h2><button class="btn" id="sClose">Close</button></div>
     <div class="set">
       ${range('master', 'Master volume')}${range('music', 'Music', 'A score generated as you play, in each book\'s own voice: Book One\'s flute and bells, Book Two\'s reed and frame drums, Book Three\'s choir and war drum. Changes with the scene.')}${range('sfx', 'Sound effects')}${range('amb', 'Ambience', 'Wind over the ruins, the camp at night, the city, the desert and the Chain on the march, the rivers, the siege, the snow.')}
       ${seg('shake', 'Screen shake', [[true,'On'],[false,'Off']])}
@@ -28,7 +28,7 @@ function openSettings(){
       <div class="opt"><label>Saves and backups</label><button class="btn" id="sSaves">Backups and save codes</button><small>A backup file keeps every sergeant safe from a cleared browser. A save code moves one sergeant to another device.</small></div>
       ${S || roster().list.length ? `<div class="opt"><label>This device</label><button class="btn" id="sReset">${S ? `Erase Sergeant ${esc(S.name)}` : 'Erase every sergeant'}</button><small>${S ? 'Only this sergeant\'s save. Anyone else on this device keeps theirs.' : 'Every sergeant saved on this device.'} Settings are kept separately and survive this.</small></div>` : ''}
       <div class="opt"><label>Version ${VERSION}</label><button class="btn" id="sNotes">What's new</button><small>Every change, newest first.</small></div>
-    </div></div>`;
+    </div></div>`); // curly quotes and apostrophes, like every other panel (v13.101.8)
   ['master','music','sfx','amb'].forEach(k => { const el = $('#s_' + k); el.oninput = () => { SET[k] = +el.value; $('#v_' + k).textContent = Math.round(SET[k]*100) + '%'; saveSet(); }; el.onchange = () => AUDIO.play(k === 'music' ? 'heal' : 'click'); });
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; SET[k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; saveSet(); AUDIO.play('click'); if (k === 'full') { fullTried = true; toggleFull(SET.full); } openSettings(); if (k === 'art' && view === 'title') { showTitle(); openSettings(); } if (view === 'explore' && (k === 'map' || k === 'fs')) { fitCanvas(ACOLS(), AROWS()); mapBtn(); } });
   m.querySelectorAll('[data-sskip]').forEach(b => b.onclick = () => { AUDIO.play('click'); S.skipFights = b.dataset.sskip === '1'; save(); openSettings(); }); // v13.100.0 (989h)

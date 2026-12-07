@@ -7,10 +7,10 @@ function startExplore(areaId){
   if (areaId && areaId !== S.area) { S.area = areaId; const a = AREAS[areaId]; S.pos = {...a.start}; S.trail = [[-1,0],[1,0],[-1,1],[0,1],[1,1],[0,-1]].map(([dx,dy]) => ({x:a.start.x+dx, y:a.start.y+dy})); }
   const a = AREA(), [kick, ttl] = splitTitle(a.title);
   view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a));
-  toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${kick}</div>` : ''}<div class="loc">${ttl}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
+  toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${smartq(kick)}</div>` : ''}<div class="loc">${smartq(ttl)}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
     <div class="hudr">${hudButtons()}</div></header>
     <div class="cvwrap"><canvas id="cv" aria-label="Map"></canvas></div>
-    <div class="maprow"><p class="hint">${tapWord(a.hint || 'Tap ground to move · tap a figure to talk')}</p>${rosterHud()}<button class="btn mini" id="bMap"></button></div>
+    <div class="maprow"><p class="hint">${smartq(tapWord(a.hint || 'Tap ground to move · tap a figure to talk'))}</p>${rosterHud()}<button class="btn mini" id="bMap"></button></div>
     <p class="hint keys" aria-hidden="true"><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2192</kbd><kbd>\u2193</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Space</kbd> talk to whoever is beside you · <kbd>J</kbd> journal · <kbd>P</kbd> pack · <kbd>C</kbd> squad · <kbd>Esc</kbd> settings</p>
     <div class="log" id="elog"></div>`;
   bindHud(); { const r = $('#bRoster'); if (r) r.onclick = () => { AUDIO.play('click'); openRoster(null); }; } // v7.3.3 (28)
@@ -105,7 +105,7 @@ function updExplore(){
   if (!$('#quest')) return;
   updWays();
   const a = AREA();
-  $('#quest').textContent = a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || '');
+  $('#quest').textContent = smartq(a.quest ? a.quest() : (typeof QUESTS !== 'undefined' && QUESTS[a.id]) ? QUESTS[a.id]() : (a.sub || ''));
   updSilver();
   $('#elog').innerHTML = S.log.map(l => `<div>${smartq(l)}</div>`).join(''); // curly quotes like the rest of the story, older saves' lines too (v13.101.7)
   const hud = $('.hud'); if (G.cv && G.hudH != null && hud && hud.offsetHeight !== G.hudH) fitCanvas(ACOLS(), AROWS()); // a quest line that wraps differently moves the map: give it the room that's left

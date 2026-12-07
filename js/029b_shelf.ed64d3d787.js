@@ -27,7 +27,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
     <div class="bs-head">
       <header class="bs-top"><span id="tPatch" data-book="${tb}">${art(TB.patch || 'insignia/patch', tpatchCls(TB.patch))}</span><span class="bs-series">From the Ranks</span>${fullBtn('bFullT').replace('class="btn icon"', 'class="bs-btn bs-icon"')}<button class="bs-btn bs-icon" id="bSet" aria-label="Settings">${GEAR}</button></header>
       <div class="bs-mv" id="mvSlot"></div><div class="bs-inst" id="instSlot"></div>
-      <section class="bs-bk" aria-live="polite"><div class="bs-cw" id="tCw">Book ${TB.word}</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1><p class="bs-bes" id="tBes">beside ${esc(TB.title)}</p><p class="bs-tag" id="tTag">${books.map(B => `<span data-b="${B.id}"${B.id === tb ? ' class="bs-on"' : ''}>${esc(B.tag)}</span>`).join('')}</p></section>
+      <section class="bs-bk" aria-live="polite"><div class="bs-cw" id="tCw">Book ${TB.word}</div><h1 id="tName">${TB.h1[0]}<span>${TB.h1[1]}</span></h1><p class="bs-bes" id="tBes">beside ${smartq(esc(TB.title))}</p><p class="bs-tag" id="tTag">${books.map(B => `<span data-b="${B.id}"${B.id === tb ? ' class="bs-on"' : ''}>${smartq(esc(B.tag))}</span>`).join('')}</p></section>
       <section class="bs-acts"></section>
     </div>
   </div>
@@ -37,7 +37,7 @@ function shelfTitleHTML(list, tb){ const TB = BOOKS[tb], books = shelfBooks().so
     <footer class="bs-foot"><button class="bs-btn bs-quiet${due ? ' bs-due' : ''}" id="bImp"${due ? ` title="Clearing the browser's data erases every save on this device; a backup file does not."` : ''} aria-label="${due ? 'Back up saves' : list.length ? 'Backups and save codes' : 'Load a backup or save code'}">${due ? 'Back up saves' : 'Backups'}</button>${list.length ? '<button class="bs-btn bs-quiet" id="bDeeds">Deeds</button>' : ''}<button class="bs-ver" id="bVer" aria-label="What's new in this version">v${VERSION}</button></footer>
   </div>
 </main>
-${due && list.length ? `<p class="bs-remind" role="status">${shelfBackupWhen()} Clearing the browser's data erases every save on this device; a backup file does not.</p>` : ''}<p class="bs-fine">From the Ranks: Malazan fan tales told by ordinary soldiers, for personal play. The world was created by Steven Erikson and Ian C. Esslemont, and it and its canon characters belong to them. ${titleCredit()} Sound on for the full effect.</p></div>`; }
+${due && list.length ? `<p class="bs-remind" role="status">${smartq(`${shelfBackupWhen()} Clearing the browser's data erases every save on this device; a backup file does not.`)}</p>` : ''}<p class="bs-fine">${smartq(`From the Ranks: Malazan fan tales told by ordinary soldiers, for personal play. The world was created by Steven Erikson and Ian C. Esslemont, and it and its canon characters belong to them. ${titleCredit()} Sound on for the full effect.`)}</p></div>`; }
 /* the chosen book's way in: carry on with its sergeant played last, or start a new one; the rest wait on the book's page */
 function shelfActs(b, list){ const B = BOOKS[b], L = list.filter(e => onShelf(e, b));
   if (!L.length) return `<button class="bs-btn bs-primary bs-go" id="bCont" data-go="new"><b>Begin Book ${B.word}</b><small>A new sergeant: a name and a difficulty next</small></button>`;
@@ -72,7 +72,7 @@ function shelfBind(list, tb, load){ const root = $('#shelfT'); if (!root) return
   function pick(id){ if (id === cur) return; cur = id; const B = BOOKS[id]; if (!B) return;
     spines.forEach(s => { const on = s.dataset.id === id; s.classList.toggle('bs-sel', on); s.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     const sc = root.querySelector('.bs-scene'); if (sc) sc.style.setProperty('--px', (SHELF_LOOK[id] && SHELF_LOOK[id].px) || '62%');
-    titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = `beside ${B.title}`;
+    titleDress(id); $('#tCw').textContent = `Book ${B.word}`; $('#tBes').textContent = smartq(`beside ${B.title}`);
     const a = root.querySelector('.bs-acts'); a.innerHTML = shelfActs(id, list); a.querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go, id, x)); }
   /* v13.95.1: a click or tap picks a book; pointing at one only shows its name, so a sweep across the shelf never changes the choice */
   const peek = FINE() ? Object.assign(document.createElement('div'), {className:'bs-peek'}) : null; if (peek) root.append(peek);

@@ -120,7 +120,7 @@ function startBattle(id, opt={}){
   B.initOrder = [...B.units].sort((a,b) => b.ini - a.ini);
   B.surprise = opt.surprise || null;
   battleStyle();
-  toTop(); $('#app').innerHTML = `<header class="hud bhud"><div class="bhead"><div class="loc">${def.title}</div><div class="sub warren" id="bWarren" title="${esc(def.warrenText)}">${def.warrenText}</div></div><div class="hudr"><span id="bRound"></span>${hudButtons()}</div></header>
+  toTop(); $('#app').innerHTML = `<header class="hud bhud"><div class="bhead"><div class="loc">${smartq(def.title)}</div><div class="sub warren" id="bWarren" title="${esc(def.warrenText)}">${smartq(def.warrenText)}</div></div><div class="hudr"><span id="bRound"></span>${hudButtons()}</div></header>
     ${def.objective ? `<div class="objective" id="objective"></div>` : ''}
     <div class="order" id="order" aria-label="Turn order"></div>
     <div class="cvwrap"><canvas id="cv" aria-label="Battle map"></canvas></div>
@@ -764,7 +764,7 @@ function updBattleUI(){
   $('#bRound').textContent = B.surpriseRound ? 'Surprise round' : `Round ${Math.max(1, B.round)}`;
   // turn order, from whoever is acting now; then, past the round marker, who comes before them again
   const ord = B.order.length ? B.order : B.initOrder, i0 = Math.max(0, B.idx), alive = u => u.hp > 0;
-  const chip = u => `<span class="chip ${u.side} ${u.ally ? 'ally' : ''} ${u === B.cur ? 'now' : ''}" data-u="${B.units.indexOf(u)}"><i style="width:${Math.round(u.hp / u.maxhp * 100)}%"></i>${esc(u.name)}</span>`;
+  const chip = u => `<span class="chip ${u.side} ${u.ally ? 'ally' : ''} ${u === B.cur ? 'now' : ''}" data-u="${B.units.indexOf(u)}"><i style="width:${Math.round(u.hp / u.maxhp * 100)}%"></i>${smartq(esc(u.name))}</span>`;
   const nowList = ord.slice(i0).filter(alive), nextAll = (B.surpriseRound ? B.initOrder : ord).filter(alive), ci = B.cur ? nextAll.indexOf(B.cur) : -1;
   const nextList = B.round < 1 ? [] : ci >= 0 ? nextAll.slice(0, ci) : nextAll;
   $('#order').innerHTML = nowList.map(chip).join('') + (nextList.length ? `<span class="chip rnd">round ${B.round + 1}</span>` + nextList.map(chip).join('') : '');
@@ -774,7 +774,7 @@ function updBattleUI(){
   const u = B.cur, ub = $('#ubar');
   B.reach = null; B.hl = {atk:new Set(), tgt:new Set(), aoo:new Set(), flank:new Set(), pct:new Map()};
   if (!u || B.over) { ub.innerHTML = `<div class="bhint">${B.over ? 'The fighting stops.' : 'Rolling initiative…'}</div>`; return; }
-  if (u.side === 'e' || u.ally) { ub.innerHTML = `<div class="uhead"><b>${esc(u.name)}</b><span class="tag ${u.ally ? 'ally' : 'foe'}">${u.ally ? 'ally' : 'enemy turn'}</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.stun ? '<span class="stat">dazed</span>' : ''}</div><div class="bhint">${u.ally ? (u.dog ? 'Sathi\'s dog. He goes where she points, and a little further.' : 'They fight for themselves. It happens to help.') : 'Watch the one ringed in red.'}</div>`; return; }
+  if (u.side === 'e' || u.ally) { ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag ${u.ally ? 'ally' : 'foe'}">${u.ally ? 'ally' : 'enemy turn'}</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.stun ? '<span class="stat">dazed</span>' : ''}</div><div class="bhint">${smartq(u.ally ? (u.dog ? 'Sathi\'s dog. He goes where she points, and a little further.' : 'They fight for themselves. It happens to help.') : 'Watch the one ringed in red.')}</div>`; return; }
   const mvLeft = B.mvLeft ?? u.mv;
   if (!B.moved && !B.busy) { B.reach = reachSafe(u.x, u.y, (x,y) => passFriend(x,y,u), mvLeft, (x,y) => leaveCost(u, x, y)); B.reach.forEach((n, k) => { if (n.d && !free(n.x, n.y, u)) B.reach.delete(k); }); } // through the squad, never ending on it
   // enemies in reach: ringed, with the chance to hit (and whether it flanks)
@@ -796,10 +796,10 @@ function updBattleUI(){
         hint = `Tap the marked tile again to throw. ${theirs ? `It catches ${theirs === 1 ? 'one enemy' : theirs + ' enemies'}.` : 'No enemy in the blast.'}${mine.length ? ` <span class="warn">And ${mine.map(v => esc(v.name)).join(', ')}.</span>` : ''}`; } } }
   const wnd = injuryOf(u.id), buffs = [wnd ? `${wnd.name.replace(/^an? /, '')} (${injuryFx(wnd)})` : '', u.veilUntil >= B.round ? 'veiled' : '', u.rallyUntil >= B.round ? 'rallied (+2 hit, +2 damage)' : '', lineCovers(u) ? 'in the line' : '', u.luckyTurn === B.turn ? 'the Lady pulls' : '', u.dazzleUntil >= B.round ? 'dazzled' : '', u.bleed > 0 ? 'bleeding' : '', u.burnTurns > 0 ? `on fire (${u.burnTurns} turn${u.burnTurns > 1 ? 's' : ''})` : '', u.steady ? 'steady (+2)' : '', postedUp(u) ? 'posted up' : '', u.clawMarkUntil >= B.round ? 'marked by the Claw' : '', u.stanch ? 'stanched' : '', u.turned ? 'turned on its own' : '', u.blindTurns > 0 ? `blinded by shadow (−50% to hit, ${u.blindTurns} turn${u.blindTurns > 1 ? 's' : ''})` : '', B.howlUntil >= B.round ? 'shaken by the howl' : ''].filter(Boolean).join(' · ');
   const endHot = B.acted || (B.moved && !inReach); // nothing much left: make End turn the obvious button
-  ub.innerHTML = `<div class="uhead"><b>${esc(u.name)}</b><span class="tag you">your turn</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.ward ? `<span class="chip ward">ward ${u.ward}</span>` : ''}${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.magic ? `<span class="stat st">strain ${u.strain}/${strMax()}</span>` : ''}<span class="stat">${u.rng > 1 ? `range ${u.rng}` : 'melee'} · move ${mvLeft}/${u.mv}</span>${buffs ? `<span class="stat">${buffs}</span>` : ''}</div>
-    <div class="bhint">${tapWord(hint)}</div>
+  ub.innerHTML = `<div class="uhead"><b>${smartq(esc(u.name))}</b><span class="tag you">your turn</span><span class="stat hp">${u.hp}/${u.maxhp} health</span>${u.ward ? `<span class="chip ward">ward ${u.ward}</span>` : ''}${u.soak ? `<span class="chip soak">soak ${u.soak}</span>` : ''}${u.magic ? `<span class="stat st">strain ${u.strain}/${strMax()}</span>` : ''}<span class="stat">${u.rng > 1 ? `range ${u.rng}` : 'melee'} · move ${mvLeft}/${u.mv}</span>${buffs ? `<span class="stat">${buffs}</span>` : ''}</div>
+    <div class="bhint">${smartq(tapWord(hint))}</div>
     <div class="abil">${u.ab.map(k => { const a = AB[k]; const cnt = a.item ? `<small>×${itemLeft(a.item)}</small>` : a.trick && TRICKS[a.trick].use === 'chapter' ? `<small>×${trickLeft(a.trick)}</small>` : ''; const dis = (B.acted && !a.free) || !abOk(u,k);
-      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '✦ ' : ''}${a.name}${cnt}</button>`; }).join('')}
+      return `<button class="btn ${B.mode === k ? 'on' : ''} ${a.trick ? 'trk' : ''}" id="ab_${k}" data-k="${k}" ${dis ? 'disabled' : ''}>${a.trick ? '✦ ' : ''}${smartq(a.name)}${cnt}</button>`; }).join('')}
       ${!B.acted && abOk(u, 'stabilise') ? `<button class="btn stab ${B.mode === 'stabilise' ? 'on' : ''}" id="ab_stabilise" data-k="stabilise">Stabilise</button>` : ''}
       <button class="btn ${endHot ? 'primary' : ''} ${endArming(u) ? 'arming' : ''}" id="bEnd">End turn</button></div>
     <p class="hint keys" aria-hidden="true">${(() => { const n = u.ab.length + (!B.acted && abOk(u, 'stabilise') ? 1 : 0); return `${n > 1 ? `<kbd>1</kbd>–<kbd>${n}</kbd>` : '<kbd>1</kbd>'} ${n > 1 ? 'abilities' : 'ability'}`; })()} · <kbd>Space</kbd> end turn · <kbd>Esc</kbd> cancel</p>`;
