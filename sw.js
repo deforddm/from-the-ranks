@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.26'; // the title's six faces are asked for at once
+const CACHE = 'ftr-v13.101.27'; // the loading line counts up on a slow first visit
 const FONTS = 'ftr-fonts'; // Google Fonts for the pages that still ask for them (the flyovers), kept across versions. The game's own typefaces,
                            // and the About page's, come from fonts/ on this site since v13.101.25; the game's are precached with it (below).
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.

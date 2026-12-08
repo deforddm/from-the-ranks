@@ -38,8 +38,16 @@ miss = ("function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{wi
         "try{if(sessionStorage.getItem('ftr-load')!=='" + version + "'){sessionStorage.setItem('ftr-load','" + version + "');location.reload();return}}catch(e){}"
         "var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}")
 tags = ''.join('<script src="js/' + n + '" onerror="ftrMiss()"></script>\n' for n in names)
+# v13.101.27: on a slow first visit the loading line says how far it has got ("Loading the ten books · 42%"), counted from each
+# file's size (in KB) as its script finishes, so the line moves with what has arrived rather than with how many files have. It
+# speaks only after 0.8 s, so a launch from the offline copy never shows it, and never once a file has failed (ftrMiss speaks then).
+kb = [max(1, round(len(shipped[n].encode('utf-8')) / 1024)) for n in js]
+prog = ("(function(){var w=[" + ','.join(map(str, kb)) + "],T=0,n=0,i=0,s=document.querySelector('.bootline span');for(var k=0;k<w.length;k++)T+=w[k];"
+        "document.addEventListener('load',function(e){var x=e.target;if(!x||x.tagName!=='SCRIPT'||!x.src)return;n+=w[i++]||0;"
+        "if(window.ftrMissed||!s||!s.isConnected||performance.now()<800)return;"
+        "s.textContent='Loading the ten books \\u00b7 '+Math.min(99,Math.floor(100*n/T))+'%'},true)})();")
 page = (rd('000_head.html') + '<style>\n' + rd('001_style.css') + '</style>\n<style>[hidden]{display:none!important}body{margin:0}</style>\n</head><body>\n\n'
-        + rd('002_body.html') + '<script>' + miss + '</script>\n' + tags
+        + rd('002_body.html') + '<script>' + miss + prog + '</script>\n' + tags
         + "\n<script>\ntry{sessionStorage.removeItem('ftr-load')}catch(e){}\n" + rd('999_boot2.js') + '</script>\n</body></html>\n')
 open(os.path.join(root, 'game.js'), 'w', encoding='utf-8').write(game)
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(page)
