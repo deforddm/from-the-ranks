@@ -251,7 +251,7 @@ section>p{margin:12px 0 0}
     <p>A non-commercial fan work for personal play. The Malazan world was created by <b>Steven Erikson</b> and <b>Ian C. Esslemont</b>, and it and its canon characters belong to them. This game is not affiliated with the authors or their publishers.</p>
   </footer>
 </main>
-<div class="toast" id="toast" role="status" aria-live="polite">Link copied</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -294,7 +294,7 @@ section>p{margin:12px 0 0}
   // copy the game's link
   var full = 'https://playfromtheranks.com/'; try { full = new URL('../', location.href).href; document.getElementById('url').textContent = full.replace(/^https?:\/\//, '').replace(/\/$/, ''); } catch(e) {} // wherever this page is served from
   var btn = document.getElementById('copy'), toast = document.getElementById('toast'), t;
-  function say(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(t); t = setTimeout(function(){ toast.classList.remove('show'); }, 1800); }
+  function say(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(t); t = setTimeout(function(){ toast.classList.remove('show'); t = setTimeout(function(){ toast.textContent = ''; }, 300); }, 1800); } // empty when hidden, so a screen reader never meets a stale "Link copied" (v13.101.20)
   function selectUrl(){ try { var r = document.createRange(); r.selectNodeContents(document.getElementById('url')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch(e) {} }
   btn.addEventListener('click', function(){
     if (navigator.clipboard && navigator.clipboard.writeText) {

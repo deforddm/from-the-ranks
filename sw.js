@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.19'; // the About page reads like the game (curly apostrophes, Story's skipped fights)
+const CACHE = 'ftr-v13.101.20'; // the About page's copy note is empty until a copy; the checks run on Node 24
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

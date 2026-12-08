@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.20', ['On the About page (the link to share), a screen reader no longer meets a "Link copied" note before anything is copied. Nothing in the game changes.'], 'm'],
   ['13.101.19', ['The About page (the link to share) uses curly apostrophes like the game, and its Difficulty line now says Story can skip the fights. Nothing in the game changes.'], 'm'],
   ['13.101.18', ['The game takes less of your device’s memory: its code files now hold only plain characters, so a browser keeps them at one byte a letter instead of two, about 9 MB less. Nothing in the game changes. About a third of the game’s files download once more with this update.'], 'm'],
   ['13.101.17', ['The game is about an eighth smaller to download: the files players get no longer carry the notes written in the code for whoever works on it. Nothing in the game changes. This one update downloads the whole game once more; after it, updates are small again.'], 'm'],
