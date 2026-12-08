@@ -10,6 +10,7 @@ const r = await page.evaluate(() => {
   const minor = NOTES.filter(n => n[2] === 'm'), big = NOTES.filter(n => n[2] !== 'm');
   out.tags = NOTES.every(n => n.length === 2 || n[2] === 'm');
   out.newestBig = NOTES[0][0] === VERSION; out.firstBig = big[0][0];
+  out.order = NOTES.every((n, i) => !i || vnum(n[0]) < vnum(NOTES[i - 1][0])); out.oldest = NOTES[NOTES.length - 1][0]; // v13.101.28: 035d adds the earlier notes at the end
   // a returning player from 13.62.0: notable versions since then lead, three at most
   $('#modal').hidden = true; openNotes('13.62.0');
   const heads = [...document.querySelectorAll('#modal .mbox > h4')].map(h => h.textContent);
@@ -27,6 +28,8 @@ const r = await page.evaluate(() => {
 });
 ok(r.tags, 'every note is two elements or tagged m');
 ok(r.newestBig, 'the newest note is this version');
+ok(r.order, 'the notes run newest first, each version once (the earlier notes from 035d_notes_earlier.js after the newer ones)');
+ok(r.oldest === '3.7.2', `the oldest note is there (${r.oldest})`);
 ok(r.heads.length >= 1 && r.heads.length <= 3, `the box leads with 1 to 3 versions (${r.heads.join(', ')})`);
 ok(r.topBig, 'the lead versions are all notable');
 ok(/Plus \d+ more changes/.test(r.more), `minor changes counted: "${r.more}"`);

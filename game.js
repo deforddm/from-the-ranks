@@ -1,4 +1,4 @@
-const VERSION = '13.101.27';
+const VERSION = '13.101.28';
 
 
 
@@ -10531,6 +10531,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.28', ['Updates download less. The notes on earlier versions now sit in a file of their own that never changes, so an update no longer brings them all again: about 52 KB less with each one. The notes read as before.'], 'm'],
   ['13.101.27', ['On a slow first visit, the loading line now counts up as the game arrives ("Loading the ten books · 42%"), so you can see it coming. A quick launch looks as before.'], 'm'],
   ['13.101.26', ['On a first visit the title and the bookshelf now appear in their own lettering straight away, instead of in a plainer stand-in that changed over a moment later.'], 'm'],
   ['13.101.25', ['The game\'s lettering now comes from this site instead of from Google, so the game no longer waits on Google before it starts. The letters look exactly as before.'], 'm'],
@@ -10559,6 +10560,212 @@ const NOTES = [
   ['13.101.2', ['The bookshelf title opens faster on a computer: it now sizes the ten titles on the spines in one pass instead of one book at a time, so the shelf appears about a twentieth of a second sooner and keeps up better while you resize the window. It looks exactly as before.'], 'm'],
   ['13.101.1', ['Fixed: leaving the Bones table in Book One while the other player was still throwing could take your stake a second time when that throw landed, and the dice kept rattling after you had gone. Leaving now settles the game once and the table goes quiet. At Kruppe\'s cups, the round is settled as soon as the cup lifts, so leaving the table straight after a pick no longer skips the win or the loss.'], 'm'],
   ['13.101.0', ['On Story, the game now asks at your first fight whether you want to fight or skip the fights, and remembers the answer. Settings, under Difficulty, still changes it.']],
+];
+const SEENKEY = 'from-the-ranks-seen';
+const vnum = v => String(v).split('.').map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
+
+
+function openNotes(since){
+  const vn = v => v.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0), big = n => n[2] !== 'm';
+  const fresh = since ? NOTES.filter(([v]) => vn(v) > vn(since)) : [], top = (fresh.some(big) ? fresh : NOTES).filter(big).slice(0, fresh.some(big) ? 3 : 1);
+  const rest = NOTES.filter(n => !top.includes(n)), small = fresh.filter(n => !top.includes(n)).length;
+  const one = ([v, ls]) => `<h4 class="jh">v${v}</h4><ul class="jl">${ls.map(l => `<li>${l}</li>`).join('')}</ul>`;
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = smartq(`<div class="mbox notes"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m" id="notesH">What's new</h2><button class="btn icon" id="bClose" aria-label="Close">×</button></div>
+    ${top.map(one).join('')}
+    ${small ? `<p class="hint" id="notesMore">Plus ${small} more ${small === 1 ? 'change' : 'changes'} since you last played, most of them small, under All changes.</p>` : ''}
+    ${rest.length ? `<details class="gloss earlier"><summary>All changes</summary>${rest.map(one).join('')}</details>` : ''}
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="bNotesOk">Carry on</button></div></div>`);
+  m.scrollTop = 0;
+  const close = () => { AUDIO.play('click'); m.hidden = true; };
+  $('#bClose').onclick = close; $('#bNotesOk').onclick = close; m.onclick = e => { if (e.target === m) m.hidden = true; };
+}
+function maybeNotes(has){
+  let seen = null; try { seen = localStorage.getItem(SEENKEY); localStorage.setItem(SEENKEY, VERSION); } catch(e) { return; }
+  if (['6.0.0','6.1.0','6.1.1','6.1.2'].includes(seen)) seen = '5.4.0';
+  if (has && seen !== VERSION && (!seen || NOTES.some(n => n[2] !== 'm' && n[0] !== seen && vnum(n[0]) > vnum(seen)))) openNotes(seen);
+}
+
+
+
+
+
+
+const BKEY = 'from-the-ranks-backup';
+function backupMark(){ let m = null; try { m = JSON.parse(localStorage.getItem(BKEY)); } catch(e) {} return m && m.at ? m : null; }
+ 
+function backupProgress(list){ return (list || roster().list).reduce((n, e) => n + 1 + (e.ch || 0) + (e.done ? 1 : 0), 0); }
+function backupDue(){ const list = roster().list; if (!list.length) return false; const m = backupMark(); const p = backupProgress(list);
+  if (!m) return p >= 2; return p - (m.n || 0) >= 3; }
+function markBackup(){ try { localStorage.setItem(BKEY, JSON.stringify({at:Date.now(), n:backupProgress()})); } catch(e) {} }
+ 
+function backupData(){ if (S) save();
+  let sgts = roster().list.map(e => loadSlot(e.id)).filter(Boolean);
+  if (typeof saveBad !== 'undefined' && saveBad && S) sgts = sgts.filter(x => x.sid !== S.sid).concat([JSON.parse(JSON.stringify(S))]);
+  let seen = null; try { seen = localStorage.getItem(SEENKEY); } catch(e) {}
+  return {ftr:1, v:VERSION, at:new Date().toISOString(), sergeants:sgts, settings:typeof SET !== 'undefined' ? SET : null, seen}; }
+const backupText = () => JSON.stringify(backupData());
+const backupName = () => `from-the-ranks-saves-${new Date().toISOString().slice(0, 10)}.json`;
+function backupFile(){ return new File([backupText()], backupName(), {type:'application/json'}); }
+ 
+function downloadBackup(){ try { const f = backupFile(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); markBackup(); return true; } catch(e) { return false; } }
+ 
+function canShareBackup(){ try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[new File(['x'], 'x.json', {type:'application/json'})]})); } catch(e) { return false; } }
+function shareBackup(){ try { return navigator.share({files:[backupFile()], title:'From the Ranks saves'}).then(() => { markBackup(); return true; }, () => false); } catch(e) { return Promise.resolve(false); } }
+ 
+function parseBackup(text){ const t = String(text || '').trim(); if (!t) return null; let o = null;
+  try { o = JSON.parse(t); } catch(e) { try { o = JSON.parse(decodeURIComponent(escape(atob(t)))); } catch(e2) { return null; } }
+  if (o && o.ftr === 1 && Array.isArray(o.sergeants)) return {sergeants:o.sergeants.filter(s => s && s.v === 1), settings:o.settings && typeof o.settings === 'object' ? o.settings : null, seen:o.seen || null, at:o.at || null};
+  if (o && o.v === 1) return {sergeants:[o], settings:null, seen:null, at:null};
+  return null; }
+
+
+const sameSgt = (e, s) => sameName(e.name, s.name) && (e.book || 'gotm') === (s.book || 'gotm');
+ 
+function backupClashes(b){ const list = roster().list; return b.sergeants.filter(s => list.find(e => sameSgt(e, s))).map(s => String(s.name || 'Hask').slice(0, 18)); }
+function restoreBackup(b){ let n = 0;
+  for (const raw of b.sergeants) { let s; try { s = migrate(JSON.parse(JSON.stringify(raw))); } catch(e) { continue; }
+    s.name = String(s.name || 'Hask').slice(0, 18); const ex = roster().list.find(e => sameSgt(e, s)); s.sid = ex ? ex.id : newSid();
+    try { localStorage.setItem(slotKey(s.sid), JSON.stringify(s)); const r = roster(); r.list = [rosterMeta(s), ...r.list.filter(e => e.id !== s.sid)]; localStorage.setItem(RKEY, JSON.stringify(r)); n++; } catch(e) {} }
+  if (b.settings && typeof SET !== 'undefined') { try { Object.assign(SET, b.settings); saveSet(); } catch(e) {} }
+  if (b.seen) { try { if (!localStorage.getItem(SEENKEY)) localStorage.setItem(SEENKEY, b.seen); } catch(e) {} }
+  if (n) markBackup();
+  return n; }
+ 
+function backupLine(){ const m = backupMark(), due = backupDue(); if (!roster().list.length) return '';
+  const when = m ? `Last backed up ${agoText(m.at) || 'today'}.` : 'Never backed up.';
+  return `<div class="bkline ${due ? 'due' : ''}" role="status"><span class="fine">${when} ${due ? 'Clearing the browser\'s data erases every save on this device; a backup file does not.' : ''}</span><button class="btn sm" id="bBk">${due ? 'Back up saves' : 'Backups'}</button></div>`; }
+function bindBackupLine(){ const b = document.getElementById('bBk'); if (b) b.onclick = () => { AUDIO.play('click'); openModal('save'); }; }
+ 
+let persistAsked = false;
+function askPersist(){ if (persistAsked) return; persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {} }
+
+
+
+
+
+
+
+
+const MOVE = {on:true, to:'https://playfromtheranks.com/', from:['https://deforddm.github.io']};
+const MOVEDKEY = 'from-the-ranks-moved';
+const moveTry = (() => { try { return /[?&]move=1(&|$)/.test(location.search); } catch(e) { return false; } })();
+const moveCfg = () => Object.assign({}, MOVE, moveTry ? {on:true} : {}, (typeof window !== 'undefined' && window.FTR_MOVE) || {});
+const moveOrigin = u => { try { return new URL(u).origin; } catch(e) { return ''; } };
+const moveIsOld = () => { const c = moveCfg(); return !!c.on && c.from.includes(location.origin); };
+const moveHost = () => { try { return new URL(moveCfg().to).host; } catch(e) { return 'the new address'; } };
+function moveMark(){ let m = null; try { m = JSON.parse(localStorage.getItem(MOVEDKEY)); } catch(e) {} return m && m.at ? m : null; }
+ 
+const moveFar = s => (s && s.chapters ? Object.keys(s.chapters).length : 0) * 10000 + ((s && s.chapter) || 0) * 100 + ((s && s.lvl) || 1);
+ 
+function moveTake(text){ const b = parseBackup(text); if (!b) return null; const list = roster().list; let kept = 0;
+  const take = b.sergeants.filter(s => { const ex = list.find(e => sameSgt(e, s)); if (!ex) return true;
+    const here = loadSlot(ex.id); if (here && moveFar(s) > moveFar(here)) return true; kept++; return false; });
+  const had = list.length; const n = restoreBackup({sergeants:take, settings:had ? null : b.settings, seen:b.seen, at:b.at});
+  return {n, kept}; }
+let moveNote = '', moveWin = null, moveTimer = null, moveDone = false;
+
+
+
+
+
+function moveFresh(){ try { if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller || typeof window.swUpdateNow !== 'function') return Promise.resolve(false);
+    return navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return false;
+      const settled = () => new Promise(res => { const w = reg.installing; if (!w) return res(); const t = setTimeout(res, 45000);
+        w.addEventListener('statechange', () => { if (w.state !== 'installing') { clearTimeout(t); res(); } }); });
+      const check = Promise.race([reg.update().catch(() => {}), new Promise(res => setTimeout(res, 20000))]);
+      return check.then(settled).then(() => { if (reg.waiting) { window.swUpdateNow(reg); return true; } return false; }); }).catch(() => false);
+  } catch(e) { return Promise.resolve(false); } }
+function moveSay(html){ const el = document.getElementById('mvMsg'); if (el) el.innerHTML = html; }
+function moveFallback(why){ moveSay(`${why} Save a backup file here, then open <a href="${moveCfg().to}" rel="noopener">${moveHost()}</a> and choose <b>Load a backup or save code</b>. <button class="btn sm" id="mvDown">Save a backup file</button>`);
+  const d = document.getElementById('mvDown'); if (d) d.onclick = () => { AUDIO.play('click'); downloadBackup(); }; }
+function moveCarry(){ const c = moveCfg(), n = roster().list.length;
+  if (!n) { location.href = c.to; return; }
+  if (S) save();
+  try { moveWin = window.open(c.to + '#carry', '_blank'); } catch(e) { moveWin = null; }
+  if (!moveWin) { moveFallback('The browser would not open the new address from here.'); return; }
+  moveSay('Opening the new address and handing your sergeants over\u2026');
+  moveDone = false; moveArm(12000); }
+function moveArm(ms){ clearTimeout(moveTimer); moveTimer = setTimeout(() => { if (!moveDone) moveFallback('The two addresses could not reach each other.'); }, ms); }
+function moveLineHTML(){ const c = moveCfg(), n = roster().list.length, m = moveMark(), host = moveHost();
+  if (moveIsOld()) return `<div class="bkline due mvline" role="status"><span class="fine" id="mvMsg">${m
+      ? `Your sergeants were carried to <b>${host}</b> ${agoText(m.at) || 'today'}. Play there from now on: this address will close.`
+      : n ? `From the Ranks has moved to <b>${host}</b>. Saves stay with an address, so carry your sergeant${n === 1 ? '' : 's'} across before this address closes.`
+          : `From the Ranks has moved to <b>${host}</b>. This address will close.`}</span><button class="btn sm" id="mvGo">${m || !n ? 'Go there' : `Carry ${n === 1 ? 'my sergeant' : 'my sergeants'} across`}</button>${m && n ? '<button class="btn sm" id="mvAgain">Carry again</button>' : ''}</div>`;
+  if (moveNote) { const t = moveNote; moveNote = ''; return `<div class="bkline mvline" role="status"><span class="fine">${t}</span></div>`; }
+  return ''; }
+function moveMount(){ if (typeof document === 'undefined') return; const old = document.querySelector('.mvline'); if (old) old.remove();
+  const h = moveLineHTML(); if (!h) return; const tag = document.querySelector('#app #tTag'), at = document.querySelector('#app .bkline') || document.querySelector('#app .tbtns'), slot = document.querySelector('#app #mvSlot');
+  if (slot) slot.innerHTML = h;
+  else if (tag) tag.insertAdjacentHTML('afterend', h); else if (at) at.insertAdjacentHTML('beforebegin', h); else return;
+  const go = document.getElementById('mvGo'), again = document.getElementById('mvAgain');
+  if (go) go.onclick = () => { AUDIO.play('click'); if (moveMark() || !roster().list.length) location.href = moveCfg().to; else moveCarry(); };
+  if (again) again.onclick = () => { AUDIO.play('click'); moveCarry(); }; }
+ 
+if (typeof window !== 'undefined') {
+  window.addEventListener('message', ev => { const d = ev.data, c = moveCfg(); if (!d || typeof d !== 'object' || !d.ftrMove) return;
+    if (moveIsOld()) { if (ev.origin !== moveOrigin(c.to) || !moveWin || ev.source !== moveWin) return;
+      if (d.ftrMove === 'wait') { if (!moveDone) { moveSay('The new address is checking it is up to date, then your sergeants go across\u2026'); moveArm(75000); } }
+      else if (d.ftrMove === 'ready') { try { moveWin.postMessage({ftrMove:'carry', text:backupText()}, moveOrigin(c.to)); } catch(e) { moveFallback('The hand-over failed.'); } }
+      else if (d.ftrMove === 'carried') { moveDone = true; clearTimeout(moveTimer); try { localStorage.setItem(MOVEDKEY, JSON.stringify({at:Date.now(), n:d.n | 0})); } catch(e) {}
+        moveMount(); }
+      return; }
+    if (d.ftrMove === 'carry' && c.from.includes(ev.origin) && typeof d.text === 'string' && d.text.length < 2e7) { const r = moveTake(d.text);
+      if (!r) return; try { ev.source.postMessage({ftrMove:'carried', n:r.n, kept:r.kept}, ev.origin); } catch(e) {}
+      moveNote = r.n ? `${r.n === 1 ? 'One sergeant' : rdUpT(r.n) + ' sergeants'} carried across from the old address${r.kept ? `; ${r.kept === 1 ? 'one' : rdUpT(r.kept).toLowerCase()} already here ${r.kept === 1 ? 'was' : 'were'} further along and left alone` : ''}. Play here from now on.`
+        : `Nothing new to carry: your sergeant${r.kept === 1 ? ' is' : 's are'} already here.`;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+      if (!S && typeof showTitle === 'function') showTitle(); } });
+ 
+  window.addEventListener('load', () => { if (location.hash !== '#carry' || !window.opener || moveIsOld()) return; const c = moveCfg(); let k = 0;
+    const tell = what => { for (const o of c.from) { try { window.opener.postMessage({ftrMove:what}, o); } catch(e) {} } };
+    const ping = () => { if (location.hash !== '#carry' || k++ > 24) return; tell('ready'); setTimeout(ping, 400); };
+    tell('wait'); moveFresh().then(reloading => { if (!reloading) ping(); }); });
+}
+ 
+{ const _showTitle = showTitle; showTitle = function(){ const r = _showTitle.apply(this, arguments); try { moveMount(); } catch(e) {} return r; }; }
+
+
+
+
+
+
+
+let saveBad = false;
+function safetyBox(){ let b = document.getElementById('safetybox'); if (!b) { b = document.createElement('div'); b.id = 'safetybox'; document.body.appendChild(b); } return b; }
+function saveFailed(){ if (saveBad || typeof document === 'undefined') return; saveBad = true;
+  const w = document.createElement('div'); w.id = 'savewarn'; w.className = 'safety'; w.setAttribute('role', 'alert');
+  w.innerHTML = `<p>This browser would not save the game. Its storage is full or blocked. Make a backup file now, so nothing is lost.</p><div class="row"><button class="btn primary" id="swGo">Backup file</button><button class="btn" id="swX">Not now</button></div>`;
+  safetyBox().appendChild(w);
+  document.getElementById('swGo').onclick = () => { const ok = downloadBackup(); const p = w.querySelector('p'); if (p) p.textContent = ok ? 'Backup file made. Keep it somewhere outside this browser. The game still cannot save here.' : 'The backup file could not be made either. Copy a save code from Squad, Pack, Save.'; };
+  document.getElementById('swX').onclick = () => w.remove(); }
+function saveWorked(){ if (!saveBad) return; saveBad = false; const w = typeof document !== 'undefined' && document.getElementById('savewarn'); if (w) w.remove(); }
+let oopsCount = 0; const oopsSeen = {};
+function crashText(msg, stack){ let where = 'title';
+  try { if (S) where = `book ${S.book || 'gotm'}, chapter ${S.chapter}, ${view}${S.node ? ', page ' + S.node : ''}${B && B.id ? ', fight ' + B.id : ''}`; } catch(e) {}
+  return `From the Ranks v${VERSION}\n${where}\n${msg}\n${String(stack || '').split('\n').slice(0, 6).join('\n')}\n${typeof navigator !== 'undefined' ? navigator.userAgent : ''}`.trim(); }
+function showOops(msg, stack){ msg = String(msg || 'Unknown error');
+  if (/ResizeObserver loop|^Script error\.?$/.test(msg) || oopsSeen[msg] || oopsCount >= 3 || typeof document === 'undefined' || !document.body) return;
+  oopsSeen[msg] = 1; oopsCount++;
+  const old = document.getElementById('oops'); if (old) old.remove();
+  const w = document.createElement('div'); w.id = 'oops'; w.className = 'safety'; w.setAttribute('role', 'alert');
+  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
+  const txt = crashText(msg, stack); w.querySelector('pre').textContent = txt; safetyBox().appendChild(w);
+  document.getElementById('oopsCopy').onclick = ev => { const b = ev.currentTarget, done = ok => { b.textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    const old2 = () => { try { const r = document.createRange(); r.selectNodeContents(w.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(document.execCommand('copy')); } catch(e) { done(false); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), old2); else old2(); };
+  document.getElementById('oopsX').onclick = () => w.remove(); }
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', ev => { if (ev && ev.message) showOops(ev.message, ev.error && ev.error.stack); });
+  window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; showOops(r && r.message ? r.message : String(r), r && r.stack); });
+}
+
+
+
+
+
+
+NOTES.push(...[
   ['13.100.0', ['Story can now skip the fights. Under Settings, Difficulty, pick Story and then Fights: Skip them. Every fight then ends as it begins, as a win: the squad gets its experience and spoils, nobody falls, and the story goes on exactly as written, the scenes after each fight included. It belongs to the one sergeant, and only while on Story; Play them, or another difficulty, brings the fights back.']],
   ['13.99.7', ['Two fixes to the title. With Motion set to Reduced, the glow under the lantern now holds still with everything else. And while your saves have not been backed up, the title says so again in a line under its buttons, with the reason: clearing the browser\'s data erases every save on this device, and a backup file does not. Your saves are untouched.'], 'm'],
   ['13.99.6', ['The bookshelf title gives its words more room. Each book\'s story under its name, the second line of the Continue button and the line naming your other sergeants in that book now show in full instead of stopping short with dots, on a phone as on a big screen. The other sergeants\' line has a row of its own under the buttons, and nothing moves as you pick from one book to the next. Your saves are untouched.'], 'm'],
@@ -10978,205 +11185,7 @@ const NOTES = [
              'This note, once after each update. Tap the version number on the title screen to read it again.']],
   ['3.7.3', ['The road from Pale is eleven days everywhere. The Moranth crate holds twelve cussers and the dud. The Phoenix is up the alley in the Daru District. Plus a sweep of Chapters 3 to 7.']],
   ['3.7.2', ['Maps and book beats: the Worry Gate, Rake and the Hounds in the hills, Coll on the slope, five dragons at the Fete, the Pannion Seer.']],
-];
-const SEENKEY = 'from-the-ranks-seen';
-const vnum = v => String(v).split('.').map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
-
-
-function openNotes(since){
-  const vn = v => v.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0), big = n => n[2] !== 'm';
-  const fresh = since ? NOTES.filter(([v]) => vn(v) > vn(since)) : [], top = (fresh.some(big) ? fresh : NOTES).filter(big).slice(0, fresh.some(big) ? 3 : 1);
-  const rest = NOTES.filter(n => !top.includes(n)), small = fresh.filter(n => !top.includes(n)).length;
-  const one = ([v, ls]) => `<h4 class="jh">v${v}</h4><ul class="jl">${ls.map(l => `<li>${l}</li>`).join('')}</ul>`;
-  const m = $('#modal'); m.hidden = false;
-  m.innerHTML = smartq(`<div class="mbox notes"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="m" id="notesH">What's new</h2><button class="btn icon" id="bClose" aria-label="Close">×</button></div>
-    ${top.map(one).join('')}
-    ${small ? `<p class="hint" id="notesMore">Plus ${small} more ${small === 1 ? 'change' : 'changes'} since you last played, most of them small, under All changes.</p>` : ''}
-    ${rest.length ? `<details class="gloss earlier"><summary>All changes</summary>${rest.map(one).join('')}</details>` : ''}
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="bNotesOk">Carry on</button></div></div>`);
-  m.scrollTop = 0;
-  const close = () => { AUDIO.play('click'); m.hidden = true; };
-  $('#bClose').onclick = close; $('#bNotesOk').onclick = close; m.onclick = e => { if (e.target === m) m.hidden = true; };
-}
-function maybeNotes(has){
-  let seen = null; try { seen = localStorage.getItem(SEENKEY); localStorage.setItem(SEENKEY, VERSION); } catch(e) { return; }
-  if (['6.0.0','6.1.0','6.1.1','6.1.2'].includes(seen)) seen = '5.4.0';
-  if (has && seen !== VERSION && (!seen || NOTES.some(n => n[2] !== 'm' && n[0] !== seen && vnum(n[0]) > vnum(seen)))) openNotes(seen);
-}
-
-
-
-
-
-
-const BKEY = 'from-the-ranks-backup';
-function backupMark(){ let m = null; try { m = JSON.parse(localStorage.getItem(BKEY)); } catch(e) {} return m && m.at ? m : null; }
- 
-function backupProgress(list){ return (list || roster().list).reduce((n, e) => n + 1 + (e.ch || 0) + (e.done ? 1 : 0), 0); }
-function backupDue(){ const list = roster().list; if (!list.length) return false; const m = backupMark(); const p = backupProgress(list);
-  if (!m) return p >= 2; return p - (m.n || 0) >= 3; }
-function markBackup(){ try { localStorage.setItem(BKEY, JSON.stringify({at:Date.now(), n:backupProgress()})); } catch(e) {} }
- 
-function backupData(){ if (S) save();
-  let sgts = roster().list.map(e => loadSlot(e.id)).filter(Boolean);
-  if (typeof saveBad !== 'undefined' && saveBad && S) sgts = sgts.filter(x => x.sid !== S.sid).concat([JSON.parse(JSON.stringify(S))]);
-  let seen = null; try { seen = localStorage.getItem(SEENKEY); } catch(e) {}
-  return {ftr:1, v:VERSION, at:new Date().toISOString(), sergeants:sgts, settings:typeof SET !== 'undefined' ? SET : null, seen}; }
-const backupText = () => JSON.stringify(backupData());
-const backupName = () => `from-the-ranks-saves-${new Date().toISOString().slice(0, 10)}.json`;
-function backupFile(){ return new File([backupText()], backupName(), {type:'application/json'}); }
- 
-function downloadBackup(){ try { const f = backupFile(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); markBackup(); return true; } catch(e) { return false; } }
- 
-function canShareBackup(){ try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[new File(['x'], 'x.json', {type:'application/json'})]})); } catch(e) { return false; } }
-function shareBackup(){ try { return navigator.share({files:[backupFile()], title:'From the Ranks saves'}).then(() => { markBackup(); return true; }, () => false); } catch(e) { return Promise.resolve(false); } }
- 
-function parseBackup(text){ const t = String(text || '').trim(); if (!t) return null; let o = null;
-  try { o = JSON.parse(t); } catch(e) { try { o = JSON.parse(decodeURIComponent(escape(atob(t)))); } catch(e2) { return null; } }
-  if (o && o.ftr === 1 && Array.isArray(o.sergeants)) return {sergeants:o.sergeants.filter(s => s && s.v === 1), settings:o.settings && typeof o.settings === 'object' ? o.settings : null, seen:o.seen || null, at:o.at || null};
-  if (o && o.v === 1) return {sergeants:[o], settings:null, seen:null, at:null};
-  return null; }
-
-
-const sameSgt = (e, s) => sameName(e.name, s.name) && (e.book || 'gotm') === (s.book || 'gotm');
- 
-function backupClashes(b){ const list = roster().list; return b.sergeants.filter(s => list.find(e => sameSgt(e, s))).map(s => String(s.name || 'Hask').slice(0, 18)); }
-function restoreBackup(b){ let n = 0;
-  for (const raw of b.sergeants) { let s; try { s = migrate(JSON.parse(JSON.stringify(raw))); } catch(e) { continue; }
-    s.name = String(s.name || 'Hask').slice(0, 18); const ex = roster().list.find(e => sameSgt(e, s)); s.sid = ex ? ex.id : newSid();
-    try { localStorage.setItem(slotKey(s.sid), JSON.stringify(s)); const r = roster(); r.list = [rosterMeta(s), ...r.list.filter(e => e.id !== s.sid)]; localStorage.setItem(RKEY, JSON.stringify(r)); n++; } catch(e) {} }
-  if (b.settings && typeof SET !== 'undefined') { try { Object.assign(SET, b.settings); saveSet(); } catch(e) {} }
-  if (b.seen) { try { if (!localStorage.getItem(SEENKEY)) localStorage.setItem(SEENKEY, b.seen); } catch(e) {} }
-  if (n) markBackup();
-  return n; }
- 
-function backupLine(){ const m = backupMark(), due = backupDue(); if (!roster().list.length) return '';
-  const when = m ? `Last backed up ${agoText(m.at) || 'today'}.` : 'Never backed up.';
-  return `<div class="bkline ${due ? 'due' : ''}" role="status"><span class="fine">${when} ${due ? 'Clearing the browser\'s data erases every save on this device; a backup file does not.' : ''}</span><button class="btn sm" id="bBk">${due ? 'Back up saves' : 'Backups'}</button></div>`; }
-function bindBackupLine(){ const b = document.getElementById('bBk'); if (b) b.onclick = () => { AUDIO.play('click'); openModal('save'); }; }
- 
-let persistAsked = false;
-function askPersist(){ if (persistAsked) return; persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {} }
-
-
-
-
-
-
-
-
-const MOVE = {on:true, to:'https://playfromtheranks.com/', from:['https://deforddm.github.io']};
-const MOVEDKEY = 'from-the-ranks-moved';
-const moveTry = (() => { try { return /[?&]move=1(&|$)/.test(location.search); } catch(e) { return false; } })();
-const moveCfg = () => Object.assign({}, MOVE, moveTry ? {on:true} : {}, (typeof window !== 'undefined' && window.FTR_MOVE) || {});
-const moveOrigin = u => { try { return new URL(u).origin; } catch(e) { return ''; } };
-const moveIsOld = () => { const c = moveCfg(); return !!c.on && c.from.includes(location.origin); };
-const moveHost = () => { try { return new URL(moveCfg().to).host; } catch(e) { return 'the new address'; } };
-function moveMark(){ let m = null; try { m = JSON.parse(localStorage.getItem(MOVEDKEY)); } catch(e) {} return m && m.at ? m : null; }
- 
-const moveFar = s => (s && s.chapters ? Object.keys(s.chapters).length : 0) * 10000 + ((s && s.chapter) || 0) * 100 + ((s && s.lvl) || 1);
- 
-function moveTake(text){ const b = parseBackup(text); if (!b) return null; const list = roster().list; let kept = 0;
-  const take = b.sergeants.filter(s => { const ex = list.find(e => sameSgt(e, s)); if (!ex) return true;
-    const here = loadSlot(ex.id); if (here && moveFar(s) > moveFar(here)) return true; kept++; return false; });
-  const had = list.length; const n = restoreBackup({sergeants:take, settings:had ? null : b.settings, seen:b.seen, at:b.at});
-  return {n, kept}; }
-let moveNote = '', moveWin = null, moveTimer = null, moveDone = false;
-
-
-
-
-
-function moveFresh(){ try { if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller || typeof window.swUpdateNow !== 'function') return Promise.resolve(false);
-    return navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return false;
-      const settled = () => new Promise(res => { const w = reg.installing; if (!w) return res(); const t = setTimeout(res, 45000);
-        w.addEventListener('statechange', () => { if (w.state !== 'installing') { clearTimeout(t); res(); } }); });
-      const check = Promise.race([reg.update().catch(() => {}), new Promise(res => setTimeout(res, 20000))]);
-      return check.then(settled).then(() => { if (reg.waiting) { window.swUpdateNow(reg); return true; } return false; }); }).catch(() => false);
-  } catch(e) { return Promise.resolve(false); } }
-function moveSay(html){ const el = document.getElementById('mvMsg'); if (el) el.innerHTML = html; }
-function moveFallback(why){ moveSay(`${why} Save a backup file here, then open <a href="${moveCfg().to}" rel="noopener">${moveHost()}</a> and choose <b>Load a backup or save code</b>. <button class="btn sm" id="mvDown">Save a backup file</button>`);
-  const d = document.getElementById('mvDown'); if (d) d.onclick = () => { AUDIO.play('click'); downloadBackup(); }; }
-function moveCarry(){ const c = moveCfg(), n = roster().list.length;
-  if (!n) { location.href = c.to; return; }
-  if (S) save();
-  try { moveWin = window.open(c.to + '#carry', '_blank'); } catch(e) { moveWin = null; }
-  if (!moveWin) { moveFallback('The browser would not open the new address from here.'); return; }
-  moveSay('Opening the new address and handing your sergeants over\u2026');
-  moveDone = false; moveArm(12000); }
-function moveArm(ms){ clearTimeout(moveTimer); moveTimer = setTimeout(() => { if (!moveDone) moveFallback('The two addresses could not reach each other.'); }, ms); }
-function moveLineHTML(){ const c = moveCfg(), n = roster().list.length, m = moveMark(), host = moveHost();
-  if (moveIsOld()) return `<div class="bkline due mvline" role="status"><span class="fine" id="mvMsg">${m
-      ? `Your sergeants were carried to <b>${host}</b> ${agoText(m.at) || 'today'}. Play there from now on: this address will close.`
-      : n ? `From the Ranks has moved to <b>${host}</b>. Saves stay with an address, so carry your sergeant${n === 1 ? '' : 's'} across before this address closes.`
-          : `From the Ranks has moved to <b>${host}</b>. This address will close.`}</span><button class="btn sm" id="mvGo">${m || !n ? 'Go there' : `Carry ${n === 1 ? 'my sergeant' : 'my sergeants'} across`}</button>${m && n ? '<button class="btn sm" id="mvAgain">Carry again</button>' : ''}</div>`;
-  if (moveNote) { const t = moveNote; moveNote = ''; return `<div class="bkline mvline" role="status"><span class="fine">${t}</span></div>`; }
-  return ''; }
-function moveMount(){ if (typeof document === 'undefined') return; const old = document.querySelector('.mvline'); if (old) old.remove();
-  const h = moveLineHTML(); if (!h) return; const tag = document.querySelector('#app #tTag'), at = document.querySelector('#app .bkline') || document.querySelector('#app .tbtns'), slot = document.querySelector('#app #mvSlot');
-  if (slot) slot.innerHTML = h;
-  else if (tag) tag.insertAdjacentHTML('afterend', h); else if (at) at.insertAdjacentHTML('beforebegin', h); else return;
-  const go = document.getElementById('mvGo'), again = document.getElementById('mvAgain');
-  if (go) go.onclick = () => { AUDIO.play('click'); if (moveMark() || !roster().list.length) location.href = moveCfg().to; else moveCarry(); };
-  if (again) again.onclick = () => { AUDIO.play('click'); moveCarry(); }; }
- 
-if (typeof window !== 'undefined') {
-  window.addEventListener('message', ev => { const d = ev.data, c = moveCfg(); if (!d || typeof d !== 'object' || !d.ftrMove) return;
-    if (moveIsOld()) { if (ev.origin !== moveOrigin(c.to) || !moveWin || ev.source !== moveWin) return;
-      if (d.ftrMove === 'wait') { if (!moveDone) { moveSay('The new address is checking it is up to date, then your sergeants go across\u2026'); moveArm(75000); } }
-      else if (d.ftrMove === 'ready') { try { moveWin.postMessage({ftrMove:'carry', text:backupText()}, moveOrigin(c.to)); } catch(e) { moveFallback('The hand-over failed.'); } }
-      else if (d.ftrMove === 'carried') { moveDone = true; clearTimeout(moveTimer); try { localStorage.setItem(MOVEDKEY, JSON.stringify({at:Date.now(), n:d.n | 0})); } catch(e) {}
-        moveMount(); }
-      return; }
-    if (d.ftrMove === 'carry' && c.from.includes(ev.origin) && typeof d.text === 'string' && d.text.length < 2e7) { const r = moveTake(d.text);
-      if (!r) return; try { ev.source.postMessage({ftrMove:'carried', n:r.n, kept:r.kept}, ev.origin); } catch(e) {}
-      moveNote = r.n ? `${r.n === 1 ? 'One sergeant' : rdUpT(r.n) + ' sergeants'} carried across from the old address${r.kept ? `; ${r.kept === 1 ? 'one' : rdUpT(r.kept).toLowerCase()} already here ${r.kept === 1 ? 'was' : 'were'} further along and left alone` : ''}. Play here from now on.`
-        : `Nothing new to carry: your sergeant${r.kept === 1 ? ' is' : 's are'} already here.`;
-      try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
-      if (!S && typeof showTitle === 'function') showTitle(); } });
- 
-  window.addEventListener('load', () => { if (location.hash !== '#carry' || !window.opener || moveIsOld()) return; const c = moveCfg(); let k = 0;
-    const tell = what => { for (const o of c.from) { try { window.opener.postMessage({ftrMove:what}, o); } catch(e) {} } };
-    const ping = () => { if (location.hash !== '#carry' || k++ > 24) return; tell('ready'); setTimeout(ping, 400); };
-    tell('wait'); moveFresh().then(reloading => { if (!reloading) ping(); }); });
-}
- 
-{ const _showTitle = showTitle; showTitle = function(){ const r = _showTitle.apply(this, arguments); try { moveMount(); } catch(e) {} return r; }; }
-
-
-
-
-
-
-
-let saveBad = false;
-function safetyBox(){ let b = document.getElementById('safetybox'); if (!b) { b = document.createElement('div'); b.id = 'safetybox'; document.body.appendChild(b); } return b; }
-function saveFailed(){ if (saveBad || typeof document === 'undefined') return; saveBad = true;
-  const w = document.createElement('div'); w.id = 'savewarn'; w.className = 'safety'; w.setAttribute('role', 'alert');
-  w.innerHTML = `<p>This browser would not save the game. Its storage is full or blocked. Make a backup file now, so nothing is lost.</p><div class="row"><button class="btn primary" id="swGo">Backup file</button><button class="btn" id="swX">Not now</button></div>`;
-  safetyBox().appendChild(w);
-  document.getElementById('swGo').onclick = () => { const ok = downloadBackup(); const p = w.querySelector('p'); if (p) p.textContent = ok ? 'Backup file made. Keep it somewhere outside this browser. The game still cannot save here.' : 'The backup file could not be made either. Copy a save code from Squad, Pack, Save.'; };
-  document.getElementById('swX').onclick = () => w.remove(); }
-function saveWorked(){ if (!saveBad) return; saveBad = false; const w = typeof document !== 'undefined' && document.getElementById('savewarn'); if (w) w.remove(); }
-let oopsCount = 0; const oopsSeen = {};
-function crashText(msg, stack){ let where = 'title';
-  try { if (S) where = `book ${S.book || 'gotm'}, chapter ${S.chapter}, ${view}${S.node ? ', page ' + S.node : ''}${B && B.id ? ', fight ' + B.id : ''}`; } catch(e) {}
-  return `From the Ranks v${VERSION}\n${where}\n${msg}\n${String(stack || '').split('\n').slice(0, 6).join('\n')}\n${typeof navigator !== 'undefined' ? navigator.userAgent : ''}`.trim(); }
-function showOops(msg, stack){ msg = String(msg || 'Unknown error');
-  if (/ResizeObserver loop|^Script error\.?$/.test(msg) || oopsSeen[msg] || oopsCount >= 3 || typeof document === 'undefined' || !document.body) return;
-  oopsSeen[msg] = 1; oopsCount++;
-  const old = document.getElementById('oops'); if (old) old.remove();
-  const w = document.createElement('div'); w.id = 'oops'; w.className = 'safety'; w.setAttribute('role', 'alert');
-  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
-  const txt = crashText(msg, stack); w.querySelector('pre').textContent = txt; safetyBox().appendChild(w);
-  document.getElementById('oopsCopy').onclick = ev => { const b = ev.currentTarget, done = ok => { b.textContent = ok ? 'Copied' : 'Select the text and copy it'; };
-    const old2 = () => { try { const r = document.createRange(); r.selectNodeContents(w.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(document.execCommand('copy')); } catch(e) { done(false); } };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), old2); else old2(); };
-  document.getElementById('oopsX').onclick = () => w.remove(); }
-if (typeof window !== 'undefined') {
-  window.addEventListener('error', ev => { if (ev && ev.message) showOops(ev.message, ev.error && ev.error.stack); });
-  window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; showOops(r && r.message ? r.message : String(r), r && r.stack); });
-}
+]);
 
 
 
