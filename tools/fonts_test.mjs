@@ -1,6 +1,7 @@
 // v13.101.25: the game's typefaces come from fonts/ on its own site. The page asks nothing of Google, the faces load, the service
 // worker keeps the latin pieces so an offline launch has its typography, and a piece a page used (Greek) is carried into the next
-// version's cache. Usage: node tools/fonts_test.mjs   (build first; exit 1 on a failure)
+// version's cache. v13.101.26: the title's six faces are preloaded, each fetched once and each one the title uses.
+// Usage: node tools/fonts_test.mjs   (build first; exit 1 on a failure)
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { browser as launch, root } from './page.mjs';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
@@ -22,11 +23,19 @@ await ctx.route(u => !String(u).startsWith(URL0), r => { away.push(r.request().u
 const up = async () => { try { await p.waitForFunction(() => !!document.querySelector('#tName'), null, { timeout: 20000 }); return true; } catch (e) { return false; } };
 const faces = () => p.evaluate(async () => { await document.fonts.ready; await new Promise(r => setTimeout(r, 300)); await document.fonts.ready;
   return [...document.fonts].filter(f => f.status === 'loaded').map(f => `${f.family.replace(/"/g, '')} ${f.style} ${f.weight}`).sort(); });
+const pageFonts = [], said = []; p.on('request', r => { if (r.resourceType() === 'font') pageFonts.push(new URL(r.url()).pathname.slice(1)); }); p.on('console', m => said.push(m.text()));
 await p.goto(URL0); (await up()) ? ok('first visit opens') : no('first visit did not open');
 const f1 = await faces();
 ['IM Fell English SC normal 400', 'Alegreya Sans normal 400'].every(x => f1.some(y => y === x)) ? ok(`the title's faces load from the site (${f1.length} loaded: ${[...new Set(f1)].join('; ')})`) : no('faces loaded on the title: ' + f1.join('; '));
 const fontsAsked = served.filter(s => s.startsWith('/fonts/')); fontsAsked.length ? ok(`the page asked the site for ${fontsAsked.length} font file(s)`) : no('the page asked the site for no font files');
 const g1 = away.filter(u => /fonts\.(googleapis|gstatic)\.com/.test(u)); !g1.length ? ok('nothing was asked of Google Fonts') : no('asked Google: ' + g1.join(' '));
+{ // v13.101.26: the preloads
+  const pre = [...page.matchAll(/<link rel="preload" href="(fonts\/[^"]+)" as="font" type="font\/woff2" crossorigin>/g)].map(m => m[1]), anyPre = (page.match(/rel="preload"/g) || []).length;
+  pre.length === 6 && anyPre === 6 && pre.every(f => latin.includes(f)) ? ok('index.html preloads six latin font files, each as a font with crossorigin') : no(`preloads: ${pre.join(', ')} (${anyPre} preload links)`);
+  const face = {}; for (const m of page.matchAll(/@font-face\{font-family:'([^']+)';font-style:(\w+);font-weight:(\d+);[^}]*url\((fonts\/[^)]+\.woff2)\)/g)) face[m[4]] = `${m[1]} ${m[2]} ${m[3]}`;
+  const unused = pre.filter(f => !face[f] || !f1.includes(face[f])); !unused.length ? ok('every preloaded file is a face the title uses') : no('preloaded, not used on the title: ' + unused.join(', '));
+  const twice = pre.filter(f => pageFonts.filter(x => x === f).length !== 1); !twice.length ? ok('each preloaded file was fetched once') : no('fetched other than once: ' + twice.map(f => `${f} x${pageFonts.filter(x => x === f).length}`).join(', '));
+  await p.waitForTimeout(4000); const warn = said.filter(t => /preload/i.test(t)); !warn.length ? ok('no warning about a preload') : no('preload warnings: ' + warn.join(' | ')); }
 await p.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 80 && !navigator.serviceWorker.controller; i++) await new Promise(x => setTimeout(x, 250)); });
 const inCache = (name, list) => p.evaluate(async ([name, list]) => { const c = await caches.open(name); const out = []; for (const f of list) if (await c.match('./' + f)) out.push(f); return out; }, [name, list]);
 const kept = await inCache(NOW, named); const keptLatin = kept.filter(f => latin.includes(f));

@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [
+  ['13.101.26', ['On a first visit the title and the bookshelf now appear in their own lettering straight away, instead of in a plainer stand-in that changed over a moment later.'], 'm'],
   ['13.101.25', ['The game\'s lettering now comes from this site instead of from Google, so the game no longer waits on Google before it starts. The letters look exactly as before.'], 'm'],
   ['13.101.24', ['In fights, a thrown sharper, burner, smoker or cusser, and a Quorl\'s drop, flies as a small clay munition again. Since November 18 it had shown as a faint wavering line instead. Shadow Lash\'s chain looks just as it did.'], 'm'],
   ['13.101.23', ['Updates download less: the game\'s icons, which rarely change, are now only checked rather than downloaded again with every new version. Nothing you see changes.'], 'm'],

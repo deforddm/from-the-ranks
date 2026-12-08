@@ -21,6 +21,15 @@
   var set = function(sel, href){ var l = document.querySelector(sel); if (l) l.setAttribute('href', href); };
   set('link[rel="manifest"]', 'manifest-official.webmanifest'); set('link[rel="icon"]', 'icon-official-192.png'); set('link[rel="apple-touch-icon"]', 'apple-touch-icon-official.png'); } catch(e) {} })();</script>
 <title>From the Ranks</title>
+<!-- v13.101.26: the six faces the title shows are asked for at once, beside the game's code, instead of only once the title is drawn, so a
+     first visit's title and bookshelf appear in their own lettering rather than in a stand-in face that swaps over a moment later (and the
+     shelf sizing its spines twice). Latin pieces only (about 205 KB); the worker keeps them, so a return visit takes them from its cache. -->
+<link rel="preload" href="fonts/im-fell-english-sc-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/im-fell-english-400i-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-sc-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* v13.101.25: the typefaces come from this site, not Google Fonts: the same files Google served (IM Fell English SC, IM Fell English
    and its italic, Alegreya Sans 400/500/700 and 400 italic, Alegreya Sans SC 500/700; SIL Open Font License, the licences are in fonts/), with
    the same faces, weights and character ranges, so a browser still fetches only the pieces a page uses (the latin ones, as a rule).
