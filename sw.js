@@ -1,17 +1,12 @@
-const CACHE = 'ftr-v13.101.24'; // thrown munitions fly as a clay ball again, not a thin line
-const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
+const CACHE = 'ftr-v13.101.25'; // the typefaces come from this site, not Google Fonts
+const FONTS = 'ftr-fonts'; // Google Fonts for the pages that still ask for them (the flyovers), kept across versions. The game's own typefaces,
+                           // and the About page's, come from fonts/ on this site since v13.101.25; the game's are precached with it (below).
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
 const ASSETS = [PAGE].concat(OFFICIAL ? ['./manifest-official.webmanifest', './icon-official-192.png', './icon-official-512.png', './icon-official-maskable-512.png', './apple-touch-icon-official.png']
   : ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png']);
 /* A new version installs and then WAITS. The page shows "Update ready"; tapping it posts 'skip', and only then
    does the new version take over (the page reloads itself on controllerchange). Never skipWaiting on install. */
-/* the typography, fetched at install so the first offline launch already has it: the stylesheet the page asks for (same URL,
-   so it matches), and the Latin font files it lists. Best effort: offline or blocked, the install still succeeds. */
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap';
-const warmFonts = () => caches.open(FONTS).then(c => fetch(FONT_CSS).then(r => { if (!r.ok) return ''; c.put(FONT_CSS, r.clone()); return r.text(); })
-  .then(css => { const urls = []; String(css || '').replace(/\/\* latin \*\/[^}]*?url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g, (_, u) => urls.push(u));
-    return Promise.all(urls.map(u => c.match(u).then(hit => hit || fetch(u).then(res => res.ok ? c.put(u, res) : null)))); })).catch(() => {});
 /* v13.64.1: a host that answers './index.html' with a redirect to './' (Cloudflare Pages does) hands back a response marked
    "redirected", and a browser refuses to show one of those for a page load (the game then fails to open at all once this worker
    is in charge). So what is precached is always a plain copy. And if the version before this one cached a redirected page, it
@@ -25,17 +20,23 @@ const plain = res => !res.redirected ? Promise.resolve(res) : res.blob().then(b 
    rather than downloaded whole (reload): unchanged, the host answers in about 300 bytes in place of 163 KB (310 KB on the other
    address), and a changed one still arrives whole. */
 const FILES = /<script src="(js\/[^"]+\.js)"/g;
+/* v13.101.25: the typefaces are files in fonts/, named in the page's @font-face rules (one file per face and character range, as
+   Google cut them). The latin pieces, which every page of the game uses, are precached like the game's files, so the first offline
+   launch already has its typography (Google's latin files were fetched at install before). Any other piece (Greek, for a foe's mark,
+   or a name typed in another alphabet) is kept when a page first uses it, and copied into each new version from the one before. */
+const FONTFILES = /url\((fonts\/[^)]+\.woff2)\)/g, LATIN = /-latin\.woff2$/;
 const got = u => res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res); };
 const precache = c => fetch(new Request(PAGE, {cache:'reload'})).then(got(PAGE)).then(page => page.clone().text().then(html => {
-  const files = [...html.matchAll(FILES)].map(m => './' + m[1]);
+  const files = [...html.matchAll(FILES)].map(m => './' + m[1]), fonts = [...new Set([...html.matchAll(FONTFILES)].map(m => './' + m[1]))];
   if (!files.length) throw new Error('precache: the page names no game files');
   return Promise.all([c.put(PAGE, page)]
     .concat(ASSETS.filter(u => u !== PAGE).map(u => fetch(new Request(u, {cache:'no-cache'})).then(got(u)).then(r => c.put(u, r))))
-    .concat(files.map(u => caches.match(u).then(hit => hit || fetch(u).then(got(u))).then(r => c.put(u, r)))));
+    .concat(files.map(u => caches.match(u).then(hit => hit || fetch(u).then(got(u))).then(r => c.put(u, r))))
+    .concat(fonts.map(u => caches.match(u).then(hit => hit ? c.put(u, hit) : LATIN.test(u) ? fetch(u).then(got(u)).then(r => c.put(u, r)) : null))));
 }));
 const oldBroken = () => caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ftr-v') && k !== CACHE).map(k => caches.open(k).then(c => c.match(PAGE)).then(r => !!(r && r.redirected))))).then(a => a.some(Boolean)).catch(() => false);
 self.addEventListener('install', e => {
-  e.waitUntil(Promise.all([caches.open(CACHE).then(precache), warmFonts()]) // past the HTTP cache: a new version must not precache the old page
+  e.waitUntil(caches.open(CACHE).then(precache) // past the HTTP cache: a new version must not precache the old page
     .then(() => oldBroken()).then(bad => { if (bad) return self.skipWaiting(); }));
 });
 self.addEventListener('activate', e => {
@@ -46,7 +47,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const css = url.hostname === 'fonts.googleapis.com', woff = url.hostname === 'fonts.gstatic.com';
-  if (css || woff) { // the font files never change at a URL: cache first. The stylesheet (opaque, no-cors): stale-while-revalidate.
+  if (css || woff) { // (the flyovers) the font files never change at a URL: cache first. The stylesheet (opaque, no-cors): stale-while-revalidate.
     e.respondWith(caches.open(FONTS).then(c => c.match(e.request).then(hit => {
       if (hit && woff) return hit;
       const net = fetch(e.request).then(res => { if (res.ok || res.type === 'opaque') { const cp = res.clone(); c.put(e.request, cp).catch(() => {}); } return res; });

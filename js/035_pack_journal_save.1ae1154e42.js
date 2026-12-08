@@ -199,6 +199,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.25', ['The game\'s lettering now comes from this site instead of from Google, so the game no longer waits on Google before it starts. The letters look exactly as before.'], 'm'],
   ['13.101.24', ['In fights, a thrown sharper, burner, smoker or cusser, and a Quorl\'s drop, flies as a small clay munition again. Since November 18 it had shown as a faint wavering line instead. Shadow Lash\'s chain looks just as it did.'], 'm'],
   ['13.101.23', ['Updates download less: the game\'s icons, which rarely change, are now only checked rather than downloaded again with every new version. Nothing you see changes.'], 'm'],
   ['13.101.22', ['Playing with a keyboard, Tab and Shift+Tab now stay among a Deck reading\'s own buttons. Before, Shift+Tab could slip to buttons hidden behind the reading, where Enter would open things you could not see. A screen reader also now hears the reading as its own window.'], 'm'],
