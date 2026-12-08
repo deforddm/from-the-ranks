@@ -227,6 +227,7 @@ h2.m{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0;color
 #cardfx .cf{position:relative;z-index:2;padding:40px max(28px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px));box-sizing:border-box;background:linear-gradient(180deg,transparent,var(--tbl,rgba(3,3,3,.92)) 30%);width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;opacity:0;transition:opacity .6s}
 #cardfx .cf.show{opacity:1}
 #cardfx .cf>*{max-width:520px} /* v7.4.1: the panel runs to the screen's edges and bottom (no strip of table showing round it); the words stay inset */
+#cardfx .cf{max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin} /* v13.101.21: on a small or sideways phone at a large text size the words can be taller than the screen; they scroll from the card's name down, instead of the name going off the top where nothing could reach it */
 #cardfx .cn{font-family:var(--display);font-size:1.7rem;color:var(--brass2);text-shadow:0 0 30px rgba(201,151,63,.5)}
 #cardfx .cfx{font-family:var(--label);letter-spacing:.06em;color:var(--warren2)}
 #cardfx .ct{font-family:var(--prose);font-style:italic;color:var(--ash);max-width:40ch}
@@ -741,8 +742,8 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <div id="fly" role="dialog" aria-modal="true" aria-label="A flight over the city" hidden></div>
 <div class="flash" id="flash"></div>
 <div class="red" id="red"></div>
-<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.20'){sessionStorage.setItem('ftr-load','13.101.20');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
-<script src="js/010_preamble.2618624b4c.js" onerror="ftrMiss()"></script>
+<script>function ftrMiss(){if(window.ftrMissed)return;window.ftrMissed=1;try{window.stop()}catch(e){}try{if(sessionStorage.getItem('ftr-load')!=='13.101.21'){sessionStorage.setItem('ftr-load','13.101.21');location.reload();return}}catch(e){}var s=document.querySelector('.bootline span');if(s){s.textContent='The game could not load. Check the connection, then reload.';s.style.animation='none'}}</script>
+<script src="js/010_preamble.2dd3e97642.js" onerror="ftrMiss()"></script>
 <script src="js/011_utilities.32f615116b.js" onerror="ftrMiss()"></script>
 <script src="js/011b_count.3166d72158.js" onerror="ftrMiss()"></script>
 <script src="js/012_settings.421faabe79.js" onerror="ftrMiss()"></script>
@@ -796,7 +797,7 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 <script src="js/031c_stakes.15970bb34e.js" onerror="ftrMiss()"></script>
 <script src="js/033_character_sheets_one_at_a_time.577b878740.js" onerror="ftrMiss()"></script>
 <script src="js/034_settings.c61424a766.js" onerror="ftrMiss()"></script>
-<script src="js/035_pack_journal_save.ceae296808.js" onerror="ftrMiss()"></script>
+<script src="js/035_pack_journal_save.745aa4cd24.js" onerror="ftrMiss()"></script>
 <script src="js/035b_backup.c307254a1a.js" onerror="ftrMiss()"></script>
 <script src="js/035c_move.a6d300e706.js" onerror="ftrMiss()"></script>
 <script src="js/035c_safety.6d324d9cd4.js" onerror="ftrMiss()"></script>

@@ -199,6 +199,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.21', ['On a sideways phone, or a small phone at Larger text, a Deck reading that is taller than the screen now scrolls, starting at the card\'s name. Before, the name and what the card does could sit above the top of the screen where nothing could reach them. Readings that fit look just as they did.'], 'm'],
   ['13.101.20', ['On the About page (the link to share), a screen reader no longer meets a "Link copied" note before anything is copied. Nothing in the game changes.'], 'm'],
   ['13.101.19', ['The About page (the link to share) uses curly apostrophes like the game, and its Difficulty line now says Story can skip the fights. Nothing in the game changes.'], 'm'],
   ['13.101.18', ['The game takes less of your device\u2019s memory: its code files now hold only plain characters, so a browser keeps them at one byte a letter instead of two, about 9 MB less. Nothing in the game changes. About a third of the game\u2019s files download once more with this update.'], 'm'],

@@ -200,6 +200,7 @@ h2.m{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0;color
 #cardfx .cf{position:relative;z-index:2;padding:40px max(28px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px));box-sizing:border-box;background:linear-gradient(180deg,transparent,var(--tbl,rgba(3,3,3,.92)) 30%);width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;opacity:0;transition:opacity .6s}
 #cardfx .cf.show{opacity:1}
 #cardfx .cf>*{max-width:520px} /* v7.4.1: the panel runs to the screen's edges and bottom (no strip of table showing round it); the words stay inset */
+#cardfx .cf{max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin} /* v13.101.21: on a small or sideways phone at a large text size the words can be taller than the screen; they scroll from the card's name down, instead of the name going off the top where nothing could reach it */
 #cardfx .cn{font-family:var(--display);font-size:1.7rem;color:var(--brass2);text-shadow:0 0 30px rgba(201,151,63,.5)}
 #cardfx .cfx{font-family:var(--label);letter-spacing:.06em;color:var(--warren2)}
 #cardfx .ct{font-family:var(--prose);font-style:italic;color:var(--ash);max-width:40ch}
