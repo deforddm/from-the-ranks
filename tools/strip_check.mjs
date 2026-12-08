@@ -32,5 +32,16 @@ for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.
   if (j >= 0) { bad.push(`${f}: function ${j} reads differently to the game's source tests`); continue; }
   ok++;
 }
-console.log((bad.length ? 'FAIL' : 'ok  ') + ` strip check: ${ok} file(s) the same code as src/` + (bad.length ? '; ' + bad.slice(0, 10).join(' | ') : ''));
+// v13.101.29: the page's own inline scripts lose their comments too (jsstrip.py strip_page_comments): the head's scripts and 999_boot2.js
+// (after build.py's one line in front of it) keep every token, and no comment is left in any inline script
+{ const tok = (c, n) => { try { return espree.parse(c, {ecmaVersion:'latest', sourceType:'script', tokens:true, comment:true}); } catch (e) { bad.push(n + ': ' + e.message); return null; } };
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), inl = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  const head = [...fs.readFileSync(path.join(root, 'src', '000_head.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  const pre = tok("try{sessionStorage.removeItem('ftr-load')}catch(e){}", 'build.py line').tokens.length;
+  const pairs = head.map((h, k) => [h, inl[k], 0, '000_head.html script ' + (k + 1)]).concat([[fs.readFileSync(path.join(root, 'src', '999_boot2.js'), 'utf8'), inl[inl.length - 1], pre, '999_boot2.js']]);
+  inl.forEach((c, k) => { const B = tok(c, 'inline script ' + (k + 1)); if (B && B.comments.length) bad.push('index.html inline script ' + (k + 1) + ': a comment is left'); });
+  for (const [a, b, skip, n] of pairs) { const A = tok(a, n), B = b == null ? null : tok(b, 'index.html, ' + n); if (!A || !B) { if (b == null) bad.push(n + ': not in the page'); continue; }
+    const bt = B.tokens.slice(skip); if (A.tokens.length !== bt.length || A.tokens.some((t, i) => t.type !== bt[i].type || (LIT.has(t.type) ? latin1(t.value) : t.value) !== bt[i].value)) { bad.push(n + ': its tokens differ in the page'); continue; }
+    ok++; } }
+console.log((bad.length ? 'FAIL' : 'ok  ') + ` strip check: ${ok} file(s) and inline script(s) the same code as src/` + (bad.length ? '; ' + bad.slice(0, 10).join(' | ') : ''));
 process.exit(bad.length ? 1 : 0);

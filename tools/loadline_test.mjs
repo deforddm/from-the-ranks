@@ -28,7 +28,10 @@ const visit = async (net, ms = 120000) => { const ctx = await br.newContext({ se
   pc.every(([, v], i) => !i || v >= pc[i - 1][1]) ? ok('it never went back') : no('it went back: ' + pc.map(x => x[1]).join(' '));
   pc.length && pc[0][0] >= 800 ? ok(`it first spoke after 0.8 s (at ${(pc[0][0] / 1000).toFixed(2)} s)`) : no('it spoke before 0.8 s');
   pc.length && pc[pc.length - 1][1] >= 90 && pc.every(([, v]) => v <= 99) ? ok(`it reached ${pc[pc.length - 1][1]}% and never said 100%`) : no('the last count: ' + (pc.length ? pc[pc.length - 1][1] : '-'));
-  line.every(([, t]) => t === null || t === 'Loading the ten books' || /^Loading the ten books · \d+%$/.test(t)) ? ok('the line only ever read "Loading the ten books", then with a count') : no('it read: ' + [...new Set(line.map(x => x[1]))].slice(0, 5).join(' | '));
+  // v13.101.29: until the whole line has arrived, the browser may show the start of it ("Loading the "), as the page streams in
+  const whole = line.findIndex(([, t]) => t === 'Loading the ten books'), early = whole < 0 ? [] : line.slice(0, whole).filter(([, t]) => t !== null);
+  early.every(([, t]) => 'Loading the ten books'.startsWith(t)) ? ok('before the line was whole, it read only its start' + (early.length ? ` (${early.map(x => JSON.stringify(x[1])).join(', ')})` : '')) : no('before the line was whole, it read: ' + early.map(x => x[1]).join(' | '));
+  whole >= 0 && line.slice(whole).every(([, t]) => t === null || t === 'Loading the ten books' || /^Loading the ten books · \d+%$/.test(t)) ? ok('then it only read "Loading the ten books", then with a count') : no('it read: ' + [...new Set(line.slice(Math.max(0, whole)).map(x => x[1]))].slice(0, 5).join(' | '));
   await ctx.close(); }
 // 2. a quick launch: no count
 { const { ctx, up, line } = await visit(null); const pc = line.filter(([, t]) => t && /%$/.test(t)); const t = line.find(([, x]) => x === null);

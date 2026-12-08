@@ -103,3 +103,25 @@ def strip_js_comments(s):
         out.append(c); i += 1; last = c
     if stack: raise ValueError('unclosed template expression')
     return ''.join(out)
+def strip_css_comments(s):
+    """Drop every comment from a style sheet (v13.101.29). Quoted strings are kept whole. A comment is no token in CSS (the
+    selector .a/**/.b is .a.b), so it leaves nothing; a line left empty goes with it. tools/pagestrip_test.mjs checks that the
+    browser reads every rule the same."""
+    out = []; i = 0; n = len(s)
+    while i < n:
+        c = s[i]
+        if c in '"\'':
+            j = i + 1
+            while j < n and s[j] != c:
+                j += 2 if s[j] == '\\' else 1
+            out.append(s[i:j+1]); i = j + 1; continue
+        if c == '/' and s.startswith('/*', i):
+            j = s.find('*/', i + 2); i = n if j < 0 else j + 2; continue
+        out.append(c); i += 1
+    return '\n'.join(l.rstrip() for l in ''.join(out).split('\n') if l.strip()) + ('\n' if s.endswith('\n') else '')
+def strip_page_comments(page):
+    """The page's own comments (v13.101.29): HTML comments, comments inside each <style>, and inside each inline <script>
+    (strip_js_comments, so its lines stay where they were)."""
+    page = re.sub(r'<!--.*?-->\n?', '', page, flags=re.S)
+    page = re.sub(r'(<style>)(.*?)(</style>)', lambda m: m.group(1) + strip_css_comments(m.group(2)) + m.group(3), page, flags=re.S)
+    return re.sub(r'(<script>)(.*?)(</script>)', lambda m: m.group(1) + strip_js_comments(m.group(2)) + m.group(3), page, flags=re.S)
