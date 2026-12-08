@@ -199,6 +199,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.24', ['In fights, a thrown sharper, burner, smoker or cusser, and a Quorl\'s drop, flies as a small clay munition again. Since November 18 it had shown as a faint wavering line instead. Shadow Lash\'s chain looks just as it did.'], 'm'],
   ['13.101.23', ['Updates download less: the game\'s icons, which rarely change, are now only checked rather than downloaded again with every new version. Nothing you see changes.'], 'm'],
   ['13.101.22', ['Playing with a keyboard, Tab and Shift+Tab now stay among a Deck reading\'s own buttons. Before, Shift+Tab could slip to buttons hidden behind the reading, where Enter would open things you could not see. A screen reader also now hears the reading as its own window.'], 'm'],
   ['13.101.21', ['On a sideways phone, or a small phone at Larger text, a Deck reading that is taller than the screen now scrolls, starting at the card\'s name. Before, the name and what the card does could sit above the top of the screen where nothing could reach them. Readings that fit look just as they did.'], 'm'],

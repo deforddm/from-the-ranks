@@ -43,8 +43,9 @@ const r = await page.evaluate(async () => { const wait = ms => new Promise(r => 
   B.def = realDef; await wait(500); const realEnd = endTurn; window.endTurn = () => {}; B.over = true; await wait(300);
   const g = B.units.find(u => u.id === 'sgt'), e = foes()[0]; const realAtk = attack; window.attack = () => ({hit:true, dmg:1});
   e.boss = false; e.immortal = false; B.units.filter(u => u !== g && u !== e).forEach((u, i) => { u.x = i; u.y = 9; });
-  // made the save: prone at the lip, still in the fight
-  for (let n = 0; n < 6; n++) { g.x = 3; g.y = 3; e.x = 3; e.y = 4; e.hp = e.maxhp = 40; e.prone = false; e.atk = 60; g.cdShove = -1; await AB.shove.run(g, e.x, e.y); if (e.prone) break; }
+  // made the save: prone at the lip, still in the fight. Since v13.66.0 an enemy's save at a drop is a flat chance (34 in 100 for a
+  // soldier), not its attack against 12, so this tries up to 30 times: six tries all went over about one run in twelve
+  for (let n = 0; n < 30; n++) { g.x = 3; g.y = 3; e.x = 3; e.y = 4; e.hp = e.maxhp = 40; e.prone = false; e.atk = 60; g.cdShove = -1; await AB.shove.run(g, e.x, e.y); if (e.prone) break; }
   out.saved = {x:e.x, y:e.y, hp:e.hp, prone:!!e.prone};
   // failed: over, out of the fight
   B.log = []; for (let n = 0; n < 6; n++) { g.x = 3; g.y = 3; e.x = 3; e.y = 4; e.hp = e.maxhp = 40; e.prone = false; e.fell = false; e.atk = -40; g.cdShove = -1; await AB.shove.run(g, e.x, e.y); if (e.hp <= 0) break; }

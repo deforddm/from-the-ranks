@@ -108,7 +108,7 @@ const tapped = await page.evaluate(async (ids) => {
       exploreTap(p.x, p.y); await new Promise(r => setTimeout(r, 400)); r.line = (S.log[0] || ''); r.same = JSON.stringify(S.f) === f0 && S.silver === s0 && JSON.stringify(S.inv || S.pack || null) === i0; r.sheet = $('#sheet').hidden; }
     out.push(r); }
   return out; }, dressed.map(a => [a.id, ...a.where]));
-for (const r of tapped) ok(r.drawn && (!r.folk || (/<em>.+:<\/em> "/.test(r.line) && r.same && r.sheet)), `${r.id}: drawn${r.folk ? `; ${r.folk} figures, one tapped: "${r.line.replace(/<[^>]+>/g, '')}", no flag, no silver, no item, no talk opened` : ' (no figures)'}`);
+for (const r of tapped) ok(r.drawn && (!r.folk || (/<em>.+:<\/em> ["\u201c]/.test(r.line) && r.same && r.sheet)), `${r.id}: drawn${r.folk ? `; ${r.folk} figures, one tapped: "${r.line.replace(/<[^>]+>/g, '')}", no flag, no silver, no item, no talk opened` : ' (no figures)'}`);
 ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await br.close(); srv.kill();
 process.exit(fail);

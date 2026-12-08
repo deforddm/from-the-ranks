@@ -1,4 +1,4 @@
-const VERSION = '13.101.23';
+const VERSION = '13.101.24';
 
 
 
@@ -8737,7 +8737,7 @@ const AB = {
   shadowlash:{name:'Shadow Lash', strain:4, desc:()=>`Meanas at an enemy within 5: 1d8+${2 + lvDmg()} on a hit, then it leaps to the nearest other enemy within 2 tiles of the last one struck, 2 less each leap, striking up to ${lashN()} enemies. Never a squadmate. Grows with level. Strain 4.`,
     tiles:u=>foes().filter(f => cheb(u,f) <= 5 && sees(u,f)),
     async run(u,x,y){ let t = unitAt(x,y); if (!t) return; const hit = new Set(); let from = {x:u.x, y:u.y}, less = 0; AUDIO.play('shadow');
-      for (let i = 0; i < lashN() && t && B; i++) { hit.add(t); B.fx.push({kind:'bolt', from, to:{x:t.x, y:t.y}, col:'#8a74d8', t:performance.now(), dur:300, wob:true}); B.fx.push({kind:'arc', from, to:{x:t.x, y:t.y}, col:'#8a74d8', t:performance.now(), dur:pace(220)*(lashN() - i) + 500});
+      for (let i = 0; i < lashN() && t && B; i++) { hit.add(t); B.fx.push({kind:'bolt', from, to:{x:t.x, y:t.y}, col:'#8a74d8', t:performance.now(), dur:300, wob:true}); B.fx.push({kind:'link', from, to:{x:t.x, y:t.y}, col:'#8a74d8', t:performance.now(), dur:pace(220)*(lashN() - i) + 500});
  
         attack(u, t, {dmg:[1, 8, Math.max(0, 2 + lvDmg() - less)], verb:i ? 'and the lash leaps on to' : 'lashes Meanas across', spell:true, nobolt:true}); sparks(t.x, t.y, 10, '#6a58b0', .4);
         await wait(pace(220)); if (!B) return; from = {x:t.x, y:t.y}; less += 2;
@@ -9434,7 +9434,7 @@ function drawBattle(t){
     if (f.kind === 'boom') { ctx.globalAlpha = (1 - k) * .9; ctx.fillStyle = f.col; const s = (f.r + .5) * T * (0.4 + k*.7); ctx.beginPath(); ctx.arc(f.x*T + T/2, f.y*T + T/2, s, 0, 7); ctx.fill(); ctx.globalAlpha = (1 - k) * .5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x*T + T/2, f.y*T + T/2, s*1.3, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; glow(ctx, f.x*T + T/2, f.y*T + T/2, s*2.5, f.col, (1-k)*.4); }
     else if (f.kind === 'teeth') { if (f.fr !== now) { const x = f.x*T + T/2, y = f.y*T + T*.6; drawTeeth(ctx, f, x, y, 0, now, T); drawTeeth(ctx, f, x, y, 1, now, T); } }
     else if (f.kind === 'ring') { ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x*T + T/2, f.y*T + T*.6, T*(.3 + k*.7), T*(.12 + k*.28), 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
-    else if (f.kind === 'arc') { const fade = k < .15 ? k/.15 : 1 - (k - .15)/.85, x0 = f.from.x*T + T/2, y0 = f.from.y*T + T/2, x1 = f.to.x*T + T/2, y1 = f.to.y*T + T/2, n = 7; ctx.save(); ctx.globalAlpha = Math.max(0, fade)*.8; ctx.strokeStyle = f.col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0);
+    else if (f.kind === 'link') { const fade = k < .15 ? k/.15 : 1 - (k - .15)/.85, x0 = f.from.x*T + T/2, y0 = f.from.y*T + T/2, x1 = f.to.x*T + T/2, y1 = f.to.y*T + T/2, n = 7; ctx.save(); ctx.globalAlpha = Math.max(0, fade)*.8; ctx.strokeStyle = f.col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0);
       for (let i = 1; i < n; i++) { const q = i/n, w = Math.sin(q*Math.PI)*T*.14*Math.sin(q*9 + f.t/90); ctx.lineTo(lerp(x0, x1, q) + (y1 - y0 ? w : 0), lerp(y0, y1, q) + (x1 - x0 ? w : 0)); } ctx.lineTo(x1, y1); ctx.stroke(); ctx.globalAlpha = Math.max(0, fade)*.35; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }
     else if (f.kind === 'bolt') { const x = lerp(f.from.x, f.to.x, k)*T + T/2, y = lerp(f.from.y, f.to.y, k)*T + T*.5 + (f.wob ? Math.sin(k*20)*T*.15 : 0); ctx.strokeStyle = f.col; ctx.lineWidth = f.wob ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(lerp(f.from.x, f.to.x, Math.max(0,k-.15))*T + T/2, lerp(f.from.y, f.to.y, Math.max(0,k-.15))*T + T*.5); ctx.lineTo(x, y); ctx.stroke(); if (f.wob) glow(ctx, x, y, T*.6, f.col, .5); }
     else if (f.kind === 'lance') { const x0 = f.from.x*T + T/2, y0 = f.from.y*T + T*.3, x1 = f.to.x*T + T/2, y1 = f.to.y*T + T*.45, a = k < .6 ? 1 : 1 - (k - .6)/.4, reach = clamp(k*3, 0, 1);
@@ -9442,7 +9442,7 @@ function drawBattle(t){
       for (let j=0;j<3;j++){ ctx.strokeStyle = j === 2 ? `rgba(255,255,255,${a*.9})` : rgba(f.col, a*(j ? .7 : .3)); ctx.lineWidth = j === 0 ? T*.34 : j === 1 ? T*.12 : T*.04; ctx.beginPath(); ctx.moveTo(x0, y0);
         for (let q=1;q<=8;q++){ const kk = q/8; ctx.lineTo(lerp(x0, xe, kk) + (q < 8 ? (hash(q, j, Math.floor(now/60)) - .5)*T*.3 : 0), lerp(y0, ye, kk) + (q < 8 ? (hash(j, q, Math.floor(now/60)) - .5)*T*.3 : 0)); } ctx.stroke(); }
       glow(ctx, x0, y0, T*1.2, f.col, a*.5); glow(ctx, xe, ye, T*1.6, f.col, a*.6); ctx.restore(); }
-    else if (f.kind === 'arc') { const x = lerp(f.from.x, f.to.x, k)*T + T/2, y = lerp(f.from.y, f.to.y, k)*T + T/2 - (f.drop ? 0 : Math.sin(k*Math.PI)*T*1.6); if (k < 1) { ell(ctx, x, y, T*.12, T*.12, '#3a3230'); ctx.fillStyle = '#ffb060'; ctx.fillRect(x + T*.08, y - T*.16 - Math.random()*3, 2, 2); } }
+    else if (f.kind === 'arc') { const x = lerp(f.from.x, f.to.x, k)*T + T/2, y = lerp(f.from.y, f.to.y, k)*T + T/2 - (f.drop ? 0 : Math.sin(k*Math.PI)*T*1.6); if (k < 1) ell(ctx, x, y, T*.12, T*.12, '#3a3230'); }
     else if (f.kind === 'txt') { const big = f.big, fs = Math.round(T*(big ? .5 : .36)); ctx.globalAlpha = 1 - k*k; ctx.fillStyle = f.col; ctx.font = `700 ${fs}px 'Alegreya Sans', sans-serif`; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
       const pop = big && !RM ? 1 + Math.max(0, .35 - k)*1.2 : 1; if (pop !== 1) { ctx.save(); ctx.translate(f.x*T + T/2, f.y*T + T*.3 - k*T*.55); ctx.scale(pop, pop); ctx.fillText(f.txt, 0, 0); ctx.restore(); }
       else ctx.fillText(f.txt, f.x*T + T/2, f.y*T + T*.3 - k*T*.55); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } });
@@ -10531,6 +10531,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.24', ['In fights, a thrown sharper, burner, smoker or cusser, and a Quorl\'s drop, flies as a small clay munition again. Since November 18 it had shown as a faint wavering line instead. Shadow Lash\'s chain looks just as it did.'], 'm'],
   ['13.101.23', ['Updates download less: the game\'s icons, which rarely change, are now only checked rather than downloaded again with every new version. Nothing you see changes.'], 'm'],
   ['13.101.22', ['Playing with a keyboard, Tab and Shift+Tab now stay among a Deck reading\'s own buttons. Before, Shift+Tab could slip to buttons hidden behind the reading, where Enter would open things you could not see. A screen reader also now hears the reading as its own window.'], 'm'],
   ['13.101.21', ['On a sideways phone, or a small phone at Larger text, a Deck reading that is taller than the screen now scrolls, starting at the card\'s name. Before, the name and what the card does could sit above the top of the screen where nothing could reach them. Readings that fit look just as they did.'], 'm'],
@@ -46609,7 +46610,7 @@ ${c4In('brisk') ? `Brisk, behind you, quietly: "I'll wake the line."` : `You'll 
       ch:[{t:'Back to the stretch.', go:()=>startExplore()}]}),
 
  
-    b3_c4_fire:()=>({sp:'The Fourth\'s fire', again:'The fire, low, with the frost at the edge of it. The howling comes and goes.', again:'The fire, low, with the frost at the edge of it. The howling comes and goes.', txt:
+    b3_c4_fire:()=>({sp:'The Fourth\'s fire', again:'The fire, low, with the frost at the edge of it. The howling comes and goes.', txt:
 `The fire is low and the frost comes right up to it and stops. ${c4In('brisk') ? `Brisk sits facing the ditch with the shield on her arm. "Stakes'll hold," she says, to the ditch. ` : ''}${c4In('kettle') ? `Kettle is lying on her back with the satchel under her head, eyes open. "I'm not counting," she says, before anyone asks. "I'm listening. It's worse." ` : ''}${c4In('ohl') ? `Ohl is boiling something that will be tea in the technical sense. "Not tonight," he tells the pot, or somebody behind it. ` : ''}${c4In('tuft') ? `Tuft is sitting up with her knees drawn in and her cards in her lap, not reading them. ` : ''}${c4In('sohra') ? `Sohra faces south-east, past the fire, and keeps a hand on her bag of bones. ` : ''}${c4In('greysword') ? `Dannet is wiping the frost off the half-painted wolf with her sleeve, again, every time it comes back. ` : ''}${c4In('ellis') ? `Ellis sits a little apart with her back to the fire, so the fire won't spoil her night eyes, and watches the gap. ` : ''}${c4In('vell') ? `Vell is asleep sitting up against the cart wheel, or making a good show of it.` : ''}
 
 ${b3Mind() === 'haunted' ? `The squad has not slept since the gully. Everyone keeps looking south-east, at nothing.` : b3Mind() === 'shaken' ? `Every time the howling starts, every head at the fire turns the same way, and then turns back.` : `The howling comes and goes. You find, after a while, that you have started to be able to talk over it.`}`,

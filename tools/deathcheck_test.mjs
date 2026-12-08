@@ -9,7 +9,7 @@ const o = await page.evaluate(async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), r = {}, rnd = Math.random;
   const fix = v => { Math.random = () => v; }, unfix = () => { Math.random = rnd; };
   const nat = n => (n - 1) / 20 + .001; // Math.random for a d20 of n
-  const fresh = (diff, lvl) => { S = newState('Hask'); S.diff = diff || 'soldier'; S.chapter = 3; S.lvl = lvl || 4; S.squad = ['sgt', 'brisk', 'kettle', 'tuft', 'ohl']; migrate(S); save(); };
+  const fresh = (diff, lvl) => { S = newState('Hask'); S.diff = diff || 'soldier'; S.chapter = 3; S.lvl = lvl || 4; S.squad = ['sgt', 'brisk', 'kettle', 'tuft', 'ohl']; S.skipFights = false; migrate(S); save(); }; // skipFights: v13.101.0's Story question at the first fight would stay open over every fight after it
   const fight = async (id) => { startBattle(id || 'knives', {}); await wait(500); B.busy = true; B.over = false; return B.units.find(u => u.id === 'brisk'); };
   const down = u => { u.hp = 0; u.dc = null; };
   fresh(); let bk = await fight();

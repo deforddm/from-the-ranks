@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.23'; // an update checks the icons instead of downloading them again
+const CACHE = 'ftr-v13.101.24'; // thrown munitions fly as a clay ball again, not a thin line
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
