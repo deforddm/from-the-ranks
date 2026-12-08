@@ -27,6 +27,14 @@ ok(!bad.length, 'the addons\' own imports resolve ' + bad.join(' '));
 ok(!/Rake|Anomander|Tiste Andii|Son of Darkness/.test(html), 'the flyover names no one Book One holds back at Chapter 3 (Rake is first named in Chapter 5)');
 ok(!/!\s*<|!['"]/.test((html.match(/const CAPTIONS = \{[\s\S]*?\};/) || [''])[0]), 'no exclamation marks in the captions');
 
+/* v13.101.30: no flyover page asks another address for its typefaces, and every font file it names is in fonts/ */
+{ const dir = path.join(root, 'flyover'), pages = fs.readdirSync(dir).filter(f => f.endsWith('.html')), off = [], lost = [];
+  for (const f of pages) { const s = fs.readFileSync(path.join(dir, f), 'utf8'); if (/fonts\.googleapis|fonts\.gstatic/.test(s)) off.push(f);
+    const urls = [...s.matchAll(/url\(\.\.\/fonts\/([^)]+)\)/g)].map(m => m[1]); if (!urls.length) lost.push(f + ' (no faces)');
+    for (const u of urls) if (!fs.existsSync(path.join(root, 'fonts', u))) lost.push(f + ' -> ' + u); }
+  ok(pages.length >= 10 && !off.length, `none of the ${pages.length} flyover pages links Google Fonts ${off.join(' ')}`);
+  ok(!lost.length, 'every font file a flyover names is in fonts/ ' + lost.slice(0, 5).join(' ')); }
+
 /* the game */
 const srv = await server(); const br = await browser();
 const { page, errors } = await openGame(br, srv.url, { fast:true, width:412, height:915 });

@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [ // v13.101.28: newest first; the notes before 13.101.0 are in 035d_notes_earlier.js, which adds them to the end
+  ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],
   ['13.101.29', ['The game\'s page downloads about 17% smaller. Nothing you see changes.'], 'm'],
   ['13.101.28', ['Updates download less. The notes on earlier versions now sit in a file of their own that never changes, so an update no longer brings them all again: about 52 KB less with each one. The notes read as before.'], 'm'],
   ['13.101.27', ['On a slow first visit, the loading line now counts up as the game arrives ("Loading the ten books · 42%"), so you can see it coming. A quick launch looks as before.'], 'm'],
