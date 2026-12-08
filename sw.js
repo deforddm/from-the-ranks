@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.22'; // a Deck reading keeps the keyboard among its own buttons
+const CACHE = 'ftr-v13.101.23'; // an update checks the icons instead of downloading them again
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)
@@ -20,14 +20,17 @@ const plain = res => !res.redirected ? Promise.resolve(res) : res.blob().then(b 
 /* v13.95.0: the game is one file per source file, in js/, each named for its contents (build.py), and which files make this
    version is read from its page. A file that an earlier version already holds (the same name is the same contents) is copied from
    that version's cache, not downloaded: an update downloads only the files that changed. The rest come through the HTTP cache: on
-   a first visit the page has just downloaded them, so nothing is sent twice. The page and the icons come past it, as before. */
+   a first visit the page has just downloaded them, so nothing is sent twice. The page comes past it, as before.
+   v13.101.23: the icons and the manifest keep their names from version to version, so they are asked "changed since?" (no-cache)
+   rather than downloaded whole (reload): unchanged, the host answers in about 300 bytes in place of 163 KB (310 KB on the other
+   address), and a changed one still arrives whole. */
 const FILES = /<script src="(js\/[^"]+\.js)"/g;
 const got = u => res => { if (!res.ok) throw new Error('precache ' + u + ' ' + res.status); return plain(res); };
 const precache = c => fetch(new Request(PAGE, {cache:'reload'})).then(got(PAGE)).then(page => page.clone().text().then(html => {
   const files = [...html.matchAll(FILES)].map(m => './' + m[1]);
   if (!files.length) throw new Error('precache: the page names no game files');
   return Promise.all([c.put(PAGE, page)]
-    .concat(ASSETS.filter(u => u !== PAGE).map(u => fetch(new Request(u, {cache:'reload'})).then(got(u)).then(r => c.put(u, r))))
+    .concat(ASSETS.filter(u => u !== PAGE).map(u => fetch(new Request(u, {cache:'no-cache'})).then(got(u)).then(r => c.put(u, r))))
     .concat(files.map(u => caches.match(u).then(hit => hit || fetch(u).then(got(u))).then(r => c.put(u, r)))));
 }));
 const oldBroken = () => caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ftr-v') && k !== CACHE).map(k => caches.open(k).then(c => c.match(PAGE)).then(r => !!(r && r.redirected))))).then(a => a.some(Boolean)).catch(() => false);
