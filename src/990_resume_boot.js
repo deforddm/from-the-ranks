@@ -171,7 +171,7 @@ window.addEventListener('keydown', e => {
 });
 /* the overlays are dialogs: when one opens, focus moves into it (Tab stays inside the top one); when it closes, focus goes back to
    what opened it, if that was reached by keyboard. The board viewer (#artview) is made on demand, so it is wired up when it appears. */
-const DLGS = ['#artview', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {};
+const DLGS = ['#artview', '#cardfx', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {}; // top first; v13.101.22: a reading too, so Tab stays among its buttons and never reaches the page behind it
 const dlgTop = () => DLGS.map(s => $(s)).find(el => el && !el.hidden) || null;
 function dlgWire(el){ if (!el || el.dataset.dlg) return; el.dataset.dlg = 1;
   if (!el.getAttribute('role')) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); if (el.id === 'artview') el.setAttribute('aria-label', 'Picture'); }

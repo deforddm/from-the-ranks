@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 .btn:active{transform:translateY(1px)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .tab:focus-visible{outline-offset:-2px}
-#modal:focus,#settings:focus,#chars:focus,#mg:focus,#artview:focus{outline:none} /* the dialog itself takes focus when it opens; its buttons show the ring */
+#modal:focus,#settings:focus,#chars:focus,#mg:focus,#artview:focus,#cardfx:focus{outline:none} /* the dialog itself takes focus when it opens; its buttons show the ring */
 .btn:disabled{opacity:.35;cursor:default;border-color:var(--line)}
 .btn.primary{background:linear-gradient(180deg,#e0b262,#a97b2c);color:#1a1208;border-color:#f0cf86;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.25)}
 .btn.on{border-color:var(--warren);box-shadow:inset 0 0 0 1px var(--warren),0 0 14px rgba(154,134,224,.35);color:#fff}

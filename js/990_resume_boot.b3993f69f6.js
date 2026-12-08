@@ -171,7 +171,7 @@ window.addEventListener('keydown', e => {
 });
 
 
-const DLGS = ['#artview', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {};
+const DLGS = ['#artview', '#cardfx', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {};
 const dlgTop = () => DLGS.map(s => $(s)).find(el => el && !el.hidden) || null;
 function dlgWire(el){ if (!el || el.dataset.dlg) return; el.dataset.dlg = 1;
   if (!el.getAttribute('role')) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); if (el.id === 'artview') el.setAttribute('aria-label', 'Picture'); }

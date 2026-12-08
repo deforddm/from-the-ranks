@@ -1,4 +1,4 @@
-const CACHE = 'ftr-v13.101.21'; // a Deck reading too tall for the screen scrolls from the card's name
+const CACHE = 'ftr-v13.101.22'; // a Deck reading keeps the keyboard among its own buttons
 const FONTS = 'ftr-fonts'; // Google Fonts, kept across versions so the typography survives offline play
 const PAGE = './index.html'; // the page. Precached once; './' and every navigation are answered from it. The game's files (js/) are read from it at install.
 const OFFICIAL = /(^|\.)playfromtheranks\.com$/.test(self.location.hostname) && !/^trygalle\./.test(self.location.hostname); // the official address has its own icon set (v13.65.2)

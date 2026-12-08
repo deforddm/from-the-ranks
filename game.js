@@ -1,4 +1,4 @@
-const VERSION = '13.101.21';
+const VERSION = '13.101.22';
 
 
 
@@ -10531,6 +10531,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.101.22', ['Playing with a keyboard, Tab and Shift+Tab now stay among a Deck reading\'s own buttons. Before, Shift+Tab could slip to buttons hidden behind the reading, where Enter would open things you could not see. A screen reader also now hears the reading as its own window.'], 'm'],
   ['13.101.21', ['On a sideways phone, or a small phone at Larger text, a Deck reading that is taller than the screen now scrolls, starting at the card\'s name. Before, the name and what the card does could sit above the top of the screen where nothing could reach them. Readings that fit look just as they did.'], 'm'],
   ['13.101.20', ['On the About page (the link to share), a screen reader no longer meets a "Link copied" note before anything is copied. Nothing in the game changes.'], 'm'],
   ['13.101.19', ['The About page (the link to share) uses curly apostrophes like the game, and its Difficulty line now says Story can skip the fights. Nothing in the game changes.'], 'm'],
@@ -125655,7 +125656,7 @@ window.addEventListener('keydown', e => {
 });
 
 
-const DLGS = ['#artview', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {};
+const DLGS = ['#artview', '#cardfx', '#mg', '#settings', '#chars', '#modal'], dlgFrom = {};
 const dlgTop = () => DLGS.map(s => $(s)).find(el => el && !el.hidden) || null;
 function dlgWire(el){ if (!el || el.dataset.dlg) return; el.dataset.dlg = 1;
   if (!el.getAttribute('role')) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); if (el.id === 'artview') el.setAttribute('aria-label', 'Picture'); }
