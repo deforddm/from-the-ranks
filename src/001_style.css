@@ -682,6 +682,13 @@ img.worldmap:not([src]){visibility:hidden} /* v13.98.0: a folded plate unfolded 
 .safety p{margin:0 0 10px;line-height:1.4}
 .safety pre{margin:0 0 10px;max-height:9.5em;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.72rem;line-height:1.35;background:#0d0b0a;border:1px solid #3a3028;border-radius:4px;padding:8px;user-select:text;-webkit-user-select:text}
 .safety .row{display:flex;gap:8px;flex-wrap:wrap}
+.report form{display:flex;flex-direction:column;gap:14px}
+.report textarea{font-family:inherit;line-height:1.45;min-height:130px;word-break:normal;overflow-wrap:anywhere}
+.report .rcheck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.report .rcheck input{width:22px;height:22px;flex:none;accent-color:var(--brass)}
+.report pre{margin:-8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:9.5em;overflow:auto;font-size:.72rem;line-height:1.4;color:var(--mute);background:#0d0b0a;border:1px solid var(--line);padding:8px}
+.report p{margin:0}.report #rSay:empty{display:none}
+.report .rtrap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 /* v13.50: what shows while the page loads (about six seconds on a slow phone); the first screen replaces it */
 .bootline{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0d0b0a;color:#c9a35a;font-family:Georgia,serif;text-align:center}
 .bootline b{font-size:1.5rem;font-weight:normal;letter-spacing:.08em}

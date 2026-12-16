@@ -22,11 +22,12 @@ function showOops(msg, stack){ msg = String(msg || 'Unknown error');
   oopsSeen[msg] = 1; oopsCount++;
   const old = document.getElementById('oops'); if (old) old.remove();
   const w = document.createElement('div'); w.id = 'oops'; w.className = 'safety'; w.setAttribute('role', 'alert');
-  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
+  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsSend">Report it</button><button class="btn" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
   const txt = crashText(msg, stack); w.querySelector('pre').textContent = txt; safetyBox().appendChild(w);
   document.getElementById('oopsCopy').onclick = ev => { const b = ev.currentTarget, done = ok => { b.textContent = ok ? 'Copied' : 'Select the text and copy it'; };
     const old2 = () => { try { const r = document.createRange(); r.selectNodeContents(w.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(document.execCommand('copy')); } catch(e) { done(false); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), old2); else old2(); };
+  document.getElementById('oopsSend').onclick = () => { w.remove(); openReport('bug', txt); }; // v13.102.0 (035e)
   document.getElementById('oopsX').onclick = () => w.remove(); }
 if (typeof window !== 'undefined') {
   window.addEventListener('error', ev => { if (ev && ev.message) showOops(ev.message, ev.error && ev.error.stack); });

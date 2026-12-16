@@ -199,6 +199,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],
   ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],
   ['13.101.29', ['The game\'s page downloads about 17% smaller. Nothing you see changes.'], 'm'],
   ['13.101.28', ['Updates download less. The notes on earlier versions now sit in a file of their own that never changes, so an update no longer brings them all again: about 52 KB less with each one. The notes read as before.'], 'm'],

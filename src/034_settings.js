@@ -25,6 +25,7 @@ function openSettings(){
       ${installWay() === 'prompt' ? `<div class="opt"><label>${FINE() ? 'Desktop app' : 'Install'}</label><button class="btn" id="sInst">Install as an app</button><small>${FINE() ? 'Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.' : 'On your home screen, full screen, and it works offline.'}</small></div>`
         : installWay() === 'dock' ? `<div class="opt"><label>Mac app</label><small>In Safari's menu bar: File \u203a Add to Dock. The Dock app keeps its own saves: copy your sergeant's save code first (Settings \u203a Saves and backups) and load it there.</small></div>` : ''}
       <div class="opt"><label>About</label><button class="btn" id="sAbout">About this game</button><small>Installing it as an app, credits, and how to support the developer.</small></div>
+      <div class="opt"><label>Bugs and feedback</label><button class="btn" id="sReport">Report or suggest</button><small>Tell the developer what broke, or what you think. It is private, and you don't have to give a name.</small></div>
       <div class="opt"><label>Saves and backups</label><button class="btn" id="sSaves">Backups and save codes</button><small>A backup file keeps every sergeant safe from a cleared browser. A save code moves one sergeant to another device.</small></div>
       ${S || roster().list.length ? `<div class="opt"><label>This device</label><button class="btn" id="sReset">${S ? `Erase Sergeant ${esc(S.name)}` : 'Erase every sergeant'}</button><small>${S ? 'Only this sergeant\'s save. Anyone else on this device keeps theirs.' : 'Every sergeant saved on this device.'} Settings are kept separately and survive this.</small></div>` : ''}
       <div class="opt"><label>Version ${VERSION}</label><button class="btn" id="sNotes">What's new</button><small>Every change, newest first.</small></div>
@@ -38,6 +39,7 @@ function openSettings(){
     if (b.dataset.arm) { if (S) dropSlot(S.sid); else roster().list.forEach(e => dropSlot(e.id)); S = null; m.hidden = true; m.innerHTML = ''; showTitle(); }
     else { b.textContent = tapWord('Tap again to erase'); b.classList.add('warn'); b.dataset.arm = 1; } };
   $('#sAbout').onclick = () => { AUDIO.play('click'); try { window.open('about/', '_blank', 'noopener'); } catch(e) { location.href = 'about/'; } }; // v13.73.2: the About page, with the tip line
+  $('#sReport').onclick = () => { AUDIO.play('click'); openReport(); }; // v13.102.0 (035e)
   $('#sSaves').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openModal('save'); }; // v13.73.0: Save left the tab row (038d)
   $('#sNotes').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openNotes(null); };
   $('#sClose').onclick = () => { AUDIO.play('close'); m.hidden = true; m.innerHTML = ''; };

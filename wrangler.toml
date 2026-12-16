@@ -1,0 +1,10 @@
+# The Cloudflare Pages project (v13.102.0). The site is the repo root, served as it is; functions/ holds its one server piece,
+# the report box's address (/api/report). DB is where reports are kept: private, read only from the account.
+name = "from-the-ranks"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ftr-reports"
+database_id = "22cb33c0-43cd-414d-86c9-8da39fb89fb1"

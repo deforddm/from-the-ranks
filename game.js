@@ -1,4 +1,4 @@
-const VERSION = '13.101.30';
+const VERSION = '13.102.0';
 
 
 
@@ -10310,6 +10310,7 @@ function openSettings(){
       ${installWay() === 'prompt' ? `<div class="opt"><label>${FINE() ? 'Desktop app' : 'Install'}</label><button class="btn" id="sInst">Install as an app</button><small>${FINE() ? 'Its own window with no browser bars, and a shortcut on your desktop and taskbar. Your sergeants come with it.' : 'On your home screen, full screen, and it works offline.'}</small></div>`
         : installWay() === 'dock' ? `<div class="opt"><label>Mac app</label><small>In Safari's menu bar: File \u203a Add to Dock. The Dock app keeps its own saves: copy your sergeant's save code first (Settings \u203a Saves and backups) and load it there.</small></div>` : ''}
       <div class="opt"><label>About</label><button class="btn" id="sAbout">About this game</button><small>Installing it as an app, credits, and how to support the developer.</small></div>
+      <div class="opt"><label>Bugs and feedback</label><button class="btn" id="sReport">Report or suggest</button><small>Tell the developer what broke, or what you think. It is private, and you don't have to give a name.</small></div>
       <div class="opt"><label>Saves and backups</label><button class="btn" id="sSaves">Backups and save codes</button><small>A backup file keeps every sergeant safe from a cleared browser. A save code moves one sergeant to another device.</small></div>
       ${S || roster().list.length ? `<div class="opt"><label>This device</label><button class="btn" id="sReset">${S ? `Erase Sergeant ${esc(S.name)}` : 'Erase every sergeant'}</button><small>${S ? 'Only this sergeant\'s save. Anyone else on this device keeps theirs.' : 'Every sergeant saved on this device.'} Settings are kept separately and survive this.</small></div>` : ''}
       <div class="opt"><label>Version ${VERSION}</label><button class="btn" id="sNotes">What's new</button><small>Every change, newest first.</small></div>
@@ -10323,6 +10324,7 @@ function openSettings(){
     if (b.dataset.arm) { if (S) dropSlot(S.sid); else roster().list.forEach(e => dropSlot(e.id)); S = null; m.hidden = true; m.innerHTML = ''; showTitle(); }
     else { b.textContent = tapWord('Tap again to erase'); b.classList.add('warn'); b.dataset.arm = 1; } };
   $('#sAbout').onclick = () => { AUDIO.play('click'); try { window.open('about/', '_blank', 'noopener'); } catch(e) { location.href = 'about/'; } };
+  $('#sReport').onclick = () => { AUDIO.play('click'); openReport(); };
   $('#sSaves').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openModal('save'); };
   $('#sNotes').onclick = () => { AUDIO.play('click'); m.hidden = true; m.innerHTML = ''; openNotes(null); };
   $('#sClose').onclick = () => { AUDIO.play('close'); m.hidden = true; m.innerHTML = ''; };
@@ -10531,6 +10533,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],
   ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],
   ['13.101.29', ['The game\'s page downloads about 17% smaller. Nothing you see changes.'], 'm'],
   ['13.101.28', ['Updates download less. The notes on earlier versions now sit in a file of their own that never changes, so an update no longer brings them all again: about 52 KB less with each one. The notes read as before.'], 'm'],
@@ -10751,11 +10754,12 @@ function showOops(msg, stack){ msg = String(msg || 'Unknown error');
   oopsSeen[msg] = 1; oopsCount++;
   const old = document.getElementById('oops'); if (old) old.remove();
   const w = document.createElement('div'); w.id = 'oops'; w.className = 'safety'; w.setAttribute('role', 'alert');
-  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
+  w.innerHTML = `<p>Something broke. The game may carry on; if it does not, reload the page. Your last save is kept.</p><pre></pre><div class="row"><button class="btn primary" id="oopsSend">Report it</button><button class="btn" id="oopsCopy">Copy the details</button><button class="btn" id="oopsX">Carry on</button></div>`;
   const txt = crashText(msg, stack); w.querySelector('pre').textContent = txt; safetyBox().appendChild(w);
   document.getElementById('oopsCopy').onclick = ev => { const b = ev.currentTarget, done = ok => { b.textContent = ok ? 'Copied' : 'Select the text and copy it'; };
     const old2 = () => { try { const r = document.createRange(); r.selectNodeContents(w.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(document.execCommand('copy')); } catch(e) { done(false); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), old2); else old2(); };
+  document.getElementById('oopsSend').onclick = () => { w.remove(); openReport('bug', txt); };
   document.getElementById('oopsX').onclick = () => w.remove(); }
 if (typeof window !== 'undefined') {
   window.addEventListener('error', ev => { if (ev && ev.message) showOops(ev.message, ev.error && ev.error.stack); });
@@ -11188,6 +11192,67 @@ NOTES.push(...[
   ['3.7.3', ['The road from Pale is eleven days everywhere. The Moranth crate holds twelve cussers and the dud. The Phoenix is up the alley in the Daru District. Plus a sweep of Chapters 3 to 7.']],
   ['3.7.2', ['Maps and book beats: the Worry Gate, Rake and the Hounds in the hills, Coll on the slope, five dragons at the Fete, the Pannion Seer.']],
 ]);
+
+
+
+
+
+
+
+const REPORTKEY = 'from-the-ranks-report';
+const reportURL = () => (/(^|\.)github\.io$/.test(location.hostname) ? 'https://playfromtheranks.com' : '') + '/api/report';
+let reportCrash = '';
+function reportWhere(){ let s = 'title';
+  try { if (S) s = `book ${S.book || 'gotm'}, chapter ${S.chapter}, ${view}${S.node ? ', page ' + S.node : ''}${B && B.id ? ', fight ' + B.id : ''}, ${S.diff || 'soldier'}, level ${S.level || 1}`; } catch(e) {}
+  return s; }
+function reportDetails(){
+  return (reportCrash || `From the Ranks v${VERSION}\n${reportWhere()}\n${navigator.userAgent}`) + `\nwindow ${innerWidth}x${innerHeight}, text ${SET.fs}, artwork ${SET.art ? 'painted' : 'classic'}${countAsApp() ? ', installed app' : ''}`; }
+const reportDraft = () => { try { return JSON.parse(localStorage.getItem(REPORTKEY)) || {}; } catch(e) { return {}; } };
+function openReport(kind, crash){
+  reportCrash = crash || '';
+  const m = $('#settings'), d = reportDraft(), details = reportDetails(); let k = kind || d.kind || 'bug', busy = false;
+  if (m.hidden) AUDIO.play('open'); m.hidden = false;
+  m.innerHTML = smartq(`<div class="mbox report"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="m">Bugs and feedback</h2><button class="btn icon" id="rClose" aria-label="Close">×</button></div>
+    <form id="rForm" novalidate>
+      <div class="seg" role="group" aria-label="What kind"><button type="button" class="btn" data-rk="bug">A bug</button><button type="button" class="btn" data-rk="feedback">Feedback</button></div>
+      <div class="field"><label for="rMsg" id="rMsgL"></label><textarea id="rMsg" rows="6" maxlength="4000"></textarea></div>
+      <div class="field"><label for="rWho">Name or email, if you'd like a reply (optional)</label><input type="text" id="rWho" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+      <div class="rtrap" aria-hidden="true"><input type="text" id="rWeb" tabindex="-1" autocomplete="off"></div>
+      <label class="rcheck"><input type="checkbox" id="rDet" checked><span>Send these details too. They help find the fault.</span></label>
+      <pre id="rDetT"></pre>
+      <p class="hint" id="rSay" role="status"></p>
+      <div class="row"><button type="submit" class="btn primary" id="rSend">Send</button><button type="button" class="btn" id="rCopy" hidden>Copy it instead</button></div>
+      <p class="fine">It goes privately to the developer. Your saves are not sent.</p>
+    </form></div>`);
+  m.scrollTop = 0;
+  const msg = $('#rMsg'), who = $('#rWho'), say = t => { $('#rSay').textContent = smartq(t); };
+  msg.value = d.message || ''; who.value = d.contact || ''; $('#rDetT').textContent = details;
+  const keep = () => { try { localStorage.setItem(REPORTKEY, JSON.stringify({kind:k, message:msg.value, contact:who.value})); } catch(e) {} };
+  const pick = v => { k = v; m.querySelectorAll('[data-rk]').forEach(b => { const on = b.dataset.rk === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('#rMsgL').textContent = k === 'bug' ? 'What went wrong, and what were you doing?' : 'What would you like to say?'; };
+  pick(k);
+  m.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { AUDIO.play('click'); pick(b.dataset.rk); keep(); });
+  msg.oninput = who.oninput = keep;
+  $('#rDet').onchange = () => { $('#rDetT').hidden = !$('#rDet').checked; };
+  const close = () => { AUDIO.play('close'); m.hidden = true; m.innerHTML = ''; };
+  $('#rClose').onclick = close; m.onclick = e => { if (e.target === m) close(); };
+  const full = () => [k === 'bug' ? 'Bug' : 'Feedback', msg.value.trim(), who.value.trim(), $('#rDet').checked ? details : ''].filter(Boolean).join('\n\n');
+  $('#rCopy').onclick = () => { const done = ok => say(ok ? 'Copied.' : 'It could not be copied. Select your words above and copy them.');
+    try { navigator.clipboard.writeText(full()).then(() => done(true), () => done(false)); } catch(e) { done(false); } };
+  $('#rForm').onsubmit = async e => { e.preventDefault(); if (busy) return;
+    if (msg.value.trim().length < 3) { say('Write a few words first.'); msg.focus(); return; }
+    busy = true; AUDIO.play('click'); const b = $('#rSend'), form = $('#rForm'); b.disabled = true; say('Sending\u2026');
+    const body = JSON.stringify({kind:k, message:msg.value, contact:who.value, website:$('#rWeb').value, version:VERSION, details:$('#rDet').checked ? details : ''});
+    let ok = false, st = 0; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+    try { const r = await fetch(reportURL(), {method:'POST', headers:{'Content-Type':'application/json'}, body, credentials:'omit', signal:ctl.signal}); st = r.status; ok = r.ok && (await r.json()).ok === true; } catch(err) {}
+    clearTimeout(t); busy = false;
+    if (ok) try { localStorage.removeItem(REPORTKEY); } catch(err) {}
+    if (!form.isConnected) return;
+    if (!ok) { b.disabled = false; b.textContent = 'Try again'; $('#rCopy').hidden = false;
+      say(st === 429 ? 'The box is full for today. Your words are kept here; try again tomorrow.' : 'It did not go through. Your words are kept on this device, so you can try again when you have a signal.'); return; }
+    form.innerHTML = smartq(`<p id="rDone" role="status">Sent. Thank you, it helps.</p><div class="row"><button type="button" class="btn primary" id="rOk">Carry on</button></div>`);
+    m.scrollTop = 0; $('#rOk').onclick = close; $('#rOk').focus({preventScroll:true}); };
+}
 
 
 
