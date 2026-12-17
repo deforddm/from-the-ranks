@@ -6,7 +6,7 @@ function startExplore(areaId){
   G.said = null; // the map between two talks: a new sitting (16)
   if (areaId && areaId !== S.area) { S.area = areaId; const a = AREAS[areaId]; S.pos = {...a.start}; S.trail = [[-1,0],[1,0],[-1,1],[0,1],[1,1],[0,-1]].map(([dx,dy]) => ({x:a.start.x+dx, y:a.start.y+dy})); }
   const a = AREA(), [kick, ttl] = splitTitle(a.title);
-  view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a));
+  view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a)); proMark('map:' + S.area); // v13.102.2 (011b)
   toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${smartq(kick)}</div>` : ''}<div class="loc">${smartq(ttl)}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
     <div class="hudr">${hudButtons()}</div></header>
     <div class="cvwrap"><canvas id="cv" aria-label="Map"></canvas></div>

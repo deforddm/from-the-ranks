@@ -67,6 +67,7 @@ Chapters are content modules (`src/040_chapter1.js`, …) registered at boot; ea
 
 Newest first.
 
+- v13.102.2 — The prologue's steps are counted (`PROMARK`, 011b), to see where new players stop between a new game and Chapter One: nine steps and losing either fight; no cookie, no id, nothing from the save. `count_test`.
 - v13.102.1 — Kettle's portrait (019): the two sharpers on her strap lose their wicks; munitions have no fuse (David, Dec 16, 2026: "Yup yup"). Quick lane.
 - v13.102.0 — Report a bug or send feedback from inside the game (David, Dec 16, 2026). Settings › Bugs and feedback, and Report it on the crash panel (`src/035e_report.js`, `035c`). It posts to `/api/report` (`functions/api/report.js`, a Cloudflare Pages Function), which keeps it in the private D1 database `ftr-reports` bound in `wrangler.toml`: kind, words, optional name or email, the details shown on the form, the version and the time; no IP address. At most 200 a day. `tools/report_test.mjs`.
 - v13.101.30 — flyover/*.html (all ten): the Google Fonts links (two preconnects and a stylesheet each) are replaced by the 15 @font-face rules the flyovers use (IM Fell English SC 400, Alegreya Sans 400 and 500; ../fonts/, the files the game has served since v13.101.25), so a flyover loads nothing from another address (David, Dec 8, 2026: "1 and 2 yes"). tools/flyover_test.mjs checks every page for it. sw.js's Google Fonts handler is left in place for copies of a flyover page already cached. Quick lane.

@@ -164,7 +164,7 @@ function talk(id){
      another sergeant loaded, in the same run dropped a one-time choice heard the first time round (Book Two's whistle; aren_test) */
   if (G.heardFor !== S || G.heardCh !== S.chapter) { G.heard = {}; G.heardFor = S; G.heardCh = S.chapter; }
   const n = DLG[id]();
-  S.node = id; save();
+  S.node = id; save(); proMark('talk:' + id); // v13.102.2 (011b)
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } } // v13.45.0: fxAgain, for an fx that sets a flag only once its condition holds (run once, a visit before the condition left the flag unset for good)
   if (n.scene) { sceneShell(n.scene); }
   const sh = $('#sheet'); sh.hidden = false;

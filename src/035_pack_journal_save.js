@@ -199,6 +199,7 @@ function glossHTML(){
 /* v13.72.0: a third element 'm' marks a minor note (looks, wording, housekeeping). Minor notes never open the box by
    themselves and sit under "All changes"; the box leads with at most three notable versions. */
 const NOTES = [ // v13.101.28: newest first; the notes before 13.101.0 are in 035d_notes_earlier.js, which adds them to the end
+  ['13.102.2', ['The anonymous count of how far players get now includes the steps of Book One\'s prologue, to show where new players stop. It carries no name, no cookie and nothing from your save. Nothing you see changes.'], 'm'],
   ['13.102.1', ['In Kettle\'s portrait, the two sharpers on her strap no longer have little wicks. Moranth munitions have no fuse to light; they go off when the shell breaks.'], 'm'],
   ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],
   ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],

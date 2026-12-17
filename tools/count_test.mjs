@@ -14,6 +14,16 @@ ok(!r.cf, 'no Cloudflare beacon in a test browser');
 ok(r.intro === 'intro' && r.fin === 'finale' && r.book === 'gotm', 'a chapter start and a finale run with the counter in them ' + JSON.stringify(r));
 ok(!hits.length, 'nothing sent to a counter ' + hits.join(' '));
 ok(!errors.length, 'no page errors ' + errors.join(' | '));
+/* v13.102.2: the prologue's steps, each once for a sergeant, in order, and none once Chapter One has begun or in another book */
+const pr = await page.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), got = []; const real = ftrCount; ftrCount = (p, t) => { got.push(p + '|' + t); };
+  setBook('gotm'); S = newState('Pro'); S.picksDue = []; migrate(S); save();
+  const run = () => { talk('intro_tat'); $('#sheet').hidden = true; startExplore(); talk('approach'); startBattle('deserters'); startBattle('deserters', {stage:2}); lose(); talk('deep1'); startBattle('stone'); lose(); talk('journal'); talk('final'); };
+  run(); const one = got.slice(); run(); const again = got.length - one.length; B = null;
+  S.chapter = 1; proSeen.clear(); talk('final'); startExplore('pale'); const later = got.length - one.length - again;
+  S = newStateDG('Two'); S.chapter = 0; proSeen.clear(); proMark('talk:final'); const other = got.length - one.length - again - later; ftrCount = real; await wait(50); return { one, again, later, other }; });
+ok(pr.one.map(x => x.split('|')[0].replace('/book/gotm/', '')).join() === 'p1-tattersail,p2-camp,p3-tunnel,p4-first-fight,p5-second-ground,p-lost-first-fight,p6-past-the-deserters,p7-stonebound,p-lost-stonebound,p8-journal,p9-back-to-her', 'the prologue counts its steps in order ' + pr.one.join('  '));
+ok(!pr.again && !pr.later && !pr.other, 'each step once for a sergeant, never after the prologue or in another book ' + JSON.stringify([pr.again, pr.later, pr.other]));
+ok(!pr.one.some(x => /Pro\b.*Pro\b|Sergeant/.test(x)), 'nothing from the save in them');
 /* v13.80.2: the About page counts too (a visit, Play now, Copy link), and the same rules hold there */
 const ap = await br.newPage(); const aerr = []; const ahits = [];
 ap.on('pageerror', e => aerr.push(e.message)); ap.on('request', q => { if (/goatcounter|cloudflareinsights|zgo\.at/.test(q.url())) ahits.push(q.url()); });

@@ -164,7 +164,7 @@ function talk(id){
 
   if (G.heardFor !== S || G.heardCh !== S.chapter) { G.heard = {}; G.heardFor = S; G.heardCh = S.chapter; }
   const n = DLG[id]();
-  S.node = id; save();
+  S.node = id; save(); proMark('talk:' + id);
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } }
   if (n.scene) { sceneShell(n.scene); }
   const sh = $('#sheet'); sh.hidden = false;

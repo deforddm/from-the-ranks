@@ -38,4 +38,13 @@ if (countOn) {
   });
   window.addEventListener('appinstalled', () => countInstalled('install prompt'));
 }
+/* v13.102.2: where new players stop in the prologue (David, Wed Dec 16, 2026, 8:43 PM PST: "Anything to do here?", of nothing being
+   counted between a new Book One game and Chapter One; of 60 new games since Dec 2 about a dozen had reached it). An event for each step, in order, as
+   /book/gotm/p1-tattersail … p9-back-to-her, and one for losing either fight. Book One's prologue only (chapter 0), once a step for a
+   sergeant in a sitting; the same rules as the rest: no cookie, no id, nothing from the save, off in tests and under ?nocount=1. */
+const PROMARK = {'talk:intro_tat':'p1-tattersail', 'map:pale':'p2-camp', 'talk:approach':'p3-tunnel', 'fight:deserters':'p4-first-fight', 'fight:deserters2':'p5-second-ground',
+  'talk:deep1':'p6-past-the-deserters', 'fight:stone':'p7-stonebound', 'talk:journal':'p8-journal', 'talk:final':'p9-back-to-her', 'lost:deserters':'p-lost-first-fight', 'lost:stone':'p-lost-stonebound'};
+const proSeen = new Set();
+function proMark(k){ try { const p = PROMARK[k]; if (!p || !S || S.chapter || countBook() !== 'gotm') return; const id = S.sid + '|' + p; if (proSeen.has(id)) return; proSeen.add(id);
+  ftrCount('/book/gotm/' + p, 'Book gotm, prologue: ' + p.replace(/^p\d?-/, '').replace(/-/g, ' '), true); } catch(e) {} }
 const countBook = () => { try { return (S && S.book) || 'gotm'; } catch(e) { return 'gotm'; } };

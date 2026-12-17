@@ -106,7 +106,7 @@ function startBattle(id, opt={}){
 
   if (S.scene === 'battle' && S.battle === id && S.binv) S.inv = Object.assign({}, S.binv); else S.binv = Object.assign({}, S.inv);
   S.scene = 'battle'; S.battle = id; S.bopt = opt; S.node = null; S.bg = 'tunnel'; if (def.mortal) S.f.lastFallen = []; save();
-  const snap = JSON.stringify(S);
+  const snap = JSON.stringify(S); proMark('fight:' + id + (opt.stage ? '2' : ''));
   view = 'battle'; AUDIO.setScene(def.music || 'battle'); if (def.mortal && !opt.carry) AUDIO.play('mortal');
   B = {def, id, opt, snap, warren:def.warren || {meanas:1, denul:1}, units:[], order:[], idx:-1, round:0, fires:[], smoke:[], fx:[], parts:[], log:[], used:Object.assign({}, opt.used || {}), cur:null, moved:false, acted:false, mode:null, aim:null, busy:true, over:false, turn:0, anim:null};
   SQUAD().forEach((pid,i) => { const p = def.party[i] || def.party[def.party.length - 1]; const at = freeNear(p[0], p[1]) || {x:p[0], y:p[1]}; B.units.push(mkParty(pid, at.x, at.y)); });
@@ -229,7 +229,7 @@ function win(){
   talk(B.def.after);
 }
 function lose(){
-  AUDIO.play('lose'); tally('retries');
+  AUDIO.play('lose'); tally('retries'); proMark('lost:' + S.battle);
   const who = patronNext(), P = who && PATRONS[who], sh = $('#sheet'); sh.hidden = false;
   if (P) { S.gods.used.push(who); S.godsMet ??= []; if (!S.godsMet.includes(who)) S.godsMet.push(who); tally('godsAnswered'); }
   save();

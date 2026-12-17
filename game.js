@@ -1,4 +1,4 @@
-const VERSION = '13.102.1';
+const VERSION = '13.102.2';
 
 
 
@@ -86,6 +86,15 @@ if (countOn) {
   });
   window.addEventListener('appinstalled', () => countInstalled('install prompt'));
 }
+
+
+
+
+const PROMARK = {'talk:intro_tat':'p1-tattersail', 'map:pale':'p2-camp', 'talk:approach':'p3-tunnel', 'fight:deserters':'p4-first-fight', 'fight:deserters2':'p5-second-ground',
+  'talk:deep1':'p6-past-the-deserters', 'fight:stone':'p7-stonebound', 'talk:journal':'p8-journal', 'talk:final':'p9-back-to-her', 'lost:deserters':'p-lost-first-fight', 'lost:stone':'p-lost-stonebound'};
+const proSeen = new Set();
+function proMark(k){ try { const p = PROMARK[k]; if (!p || !S || S.chapter || countBook() !== 'gotm') return; const id = S.sid + '|' + p; if (proSeen.has(id)) return; proSeen.add(id);
+  ftrCount('/book/gotm/' + p, 'Book gotm, prologue: ' + p.replace(/^p\d?-/, '').replace(/-/g, ' '), true); } catch(e) {} }
 const countBook = () => { try { return (S && S.book) || 'gotm'; } catch(e) { return 'gotm'; } };
 
  
@@ -1769,7 +1778,7 @@ function talk(id){
 
   if (G.heardFor !== S || G.heardCh !== S.chapter) { G.heard = {}; G.heardFor = S; G.heardCh = S.chapter; }
   const n = DLG[id]();
-  S.node = id; save();
+  S.node = id; save(); proMark('talk:' + id);
   if (n.fx) { S.fxd = S.fxd || {}; if (n.fxAgain || !S.fxd[id]) { S.fxd[id] = 1; keyWatch(n.fx); } }
   if (n.scene) { sceneShell(n.scene); }
   const sh = $('#sheet'); sh.hidden = false;
@@ -8101,7 +8110,7 @@ function startExplore(areaId){
   G.said = null;
   if (areaId && areaId !== S.area) { S.area = areaId; const a = AREAS[areaId]; S.pos = {...a.start}; S.trail = [[-1,0],[1,0],[-1,1],[0,1],[1,1],[0,-1]].map(([dx,dy]) => ({x:a.start.x+dx, y:a.start.y+dy})); }
   const a = AREA(), [kick, ttl] = splitTitle(a.title);
-  view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a));
+  view = 'explore'; S.scene = 'explore'; S.bg = 'explore'; B = null; save(); AUDIO.setScene(a.amb || decorAmb(a)); proMark('map:' + S.area);
   toTop(); $('#app').innerHTML = `<header class="hud"><div>${kick ? `<div class="kick">${smartq(kick)}</div>` : ''}<div class="loc">${smartq(ttl)}</div><div class="sub qline"><span id="quest"></span><span id="silver"></span><span id="chainp"></span></div></div>
     <div class="hudr">${hudButtons()}</div></header>
     <div class="cvwrap"><canvas id="cv" aria-label="Map"></canvas></div>
@@ -8504,7 +8513,7 @@ function startBattle(id, opt={}){
 
   if (S.scene === 'battle' && S.battle === id && S.binv) S.inv = Object.assign({}, S.binv); else S.binv = Object.assign({}, S.inv);
   S.scene = 'battle'; S.battle = id; S.bopt = opt; S.node = null; S.bg = 'tunnel'; if (def.mortal) S.f.lastFallen = []; save();
-  const snap = JSON.stringify(S);
+  const snap = JSON.stringify(S); proMark('fight:' + id + (opt.stage ? '2' : ''));
   view = 'battle'; AUDIO.setScene(def.music || 'battle'); if (def.mortal && !opt.carry) AUDIO.play('mortal');
   B = {def, id, opt, snap, warren:def.warren || {meanas:1, denul:1}, units:[], order:[], idx:-1, round:0, fires:[], smoke:[], fx:[], parts:[], log:[], used:Object.assign({}, opt.used || {}), cur:null, moved:false, acted:false, mode:null, aim:null, busy:true, over:false, turn:0, anim:null};
   SQUAD().forEach((pid,i) => { const p = def.party[i] || def.party[def.party.length - 1]; const at = freeNear(p[0], p[1]) || {x:p[0], y:p[1]}; B.units.push(mkParty(pid, at.x, at.y)); });
@@ -8627,7 +8636,7 @@ function win(){
   talk(B.def.after);
 }
 function lose(){
-  AUDIO.play('lose'); tally('retries');
+  AUDIO.play('lose'); tally('retries'); proMark('lost:' + S.battle);
   const who = patronNext(), P = who && PATRONS[who], sh = $('#sheet'); sh.hidden = false;
   if (P) { S.gods.used.push(who); S.godsMet ??= []; if (!S.godsMet.includes(who)) S.godsMet.push(who); tally('godsAnswered'); }
   save();
@@ -10533,6 +10542,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.102.2', ['The anonymous count of how far players get now includes the steps of Book One\'s prologue, to show where new players stop. It carries no name, no cookie and nothing from your save. Nothing you see changes.'], 'm'],
   ['13.102.1', ['In Kettle\'s portrait, the two sharpers on her strap no longer have little wicks. Moranth munitions have no fuse to light; they go off when the shell breaks.'], 'm'],
   ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],
   ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],
