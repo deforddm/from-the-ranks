@@ -173,7 +173,7 @@ function drawPinup(cv){
   ell(ctx, 64, -70, 16, 3.4, PR.lin(ctx, 48, 0, 80, 0, [[0, '#ece6d8'], [.5, '#aaa292'], [1, '#585248']])); ctx.strokeStyle = line; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(64, -70, 16, 3.4, 0, 0, 7); ctx.stroke(); // the tray
   const bun = (x, y, s) => { ell(ctx, x, y, s, s*.8, PR.rad(ctx, x - s*.3, y - s*.4, .5, s*1.2, [[0, '#f8d070'], [.6, '#d88a2c'], [1, '#7a3c10']])); ctx.strokeStyle = line; ctx.lineWidth = .7; ctx.beginPath(); ctx.ellipse(x, y, s, s*.8, 0, 0, 7); ctx.stroke(); PR.soft(ctx, x - s*.35, y - s*.35, s*.45, s*.3, '#fff8e0', .7); };
   bun(57, -75, 5.6); bun(71, -75, 5.6); bun(64, -82.6, 5.6);
-  PR.stroke(ctx, '#2a1a0e', .9, () => { ctx.moveTo(64.5, -87.4); ctx.quadraticCurveTo(64.5, -92, 68.5, -94); }); // the fuse
+  PR.stroke(ctx, '#2a1a0e', .9, () => { ctx.moveTo(64.5, -87.4); ctx.quadraticCurveTo(64.5, -92, 68.5, -94); }); // the fuse: a joke on a pin-up, and it stays (David, Dec 16, 2026: "a comical representation")
   glow(ctx, 69.5, -95, 7, '#ffd060', .8); star(69.5, -95, 2.6, '#fff4b0');
   ctx.restore(); ctx.restore();
 

@@ -1,4 +1,4 @@
-const VERSION = '13.102.0';
+const VERSION = '13.102.1';
 
 
 
@@ -3108,7 +3108,7 @@ const POR = {
     PR.stroke(ctx, 'rgba(30,14,6,.55)', .7, () => { ctx.moveTo(-3, -36); ctx.lineTo(-2, 2); ctx.moveTo(3, -36); ctx.lineTo(2, 2); }); PR.stroke(ctx, '#2a1a0e', .5, () => { for (let i=0;i<6;i++){ ctx.moveTo(-3, -32 + i*6); ctx.lineTo(3, -29 + i*6); ctx.moveTo(3, -32 + i*6); ctx.lineTo(-3, -29 + i*6); } });
     [[-20, -22, 3], [-26, -34, 2.2], [20, -14, 3.6], [12, -36, 2]].forEach(([x, y, r], i) => { PR.soft(ctx, x, y, r*2.6, r*1.8, '#140a04', .55, i); if (i%2 === 0) { ell(ctx, x + .4, y, r*.4, r*.3, '#0a0604', i); ctx.strokeStyle = 'rgba(255,150,70,.4)'; ctx.lineWidth = .35; ctx.beginPath(); ctx.ellipse(x + .4, y, r*.4, r*.3, i, 0, 7); ctx.stroke(); } });
     ctx.strokeStyle = PR.lit(ctx, '#3a2616', '#140c06', -20, 30); ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(-22, -44); ctx.lineTo(28, 2); ctx.stroke();
-    [[-8, -30], [-1, -23.5]].forEach(([x, y], i) => { ell(ctx, x, y + 3.4, 3.4, 3.6, PR.rad(ctx, x - 1.2, y + 2, .5, 4, [[0,'#b8a888'], [1,'#4a3e2e']])); ctx.fillStyle = '#6a1e14'; ctx.fillRect(x - 1.4, y - 1, 2.8, 1.6); PR.stroke(ctx, '#2a2018', .5, () => { ctx.moveTo(x, y - 1); ctx.quadraticCurveTo(x + 1.5, y - 3, x + .5, y - 4.4); }); });
+    [[-8, -30], [-1, -23.5]].forEach(([x, y], i) => { ell(ctx, x, y + 3.4, 3.4, 3.6, PR.rad(ctx, x - 1.2, y + 2, .5, 4, [[0,'#b8a888'], [1,'#4a3e2e']])); ctx.fillStyle = '#6a1e14'; ctx.fillRect(x - 1.4, y - 1, 2.8, 1.6); });
     ctx.strokeStyle = '#8a7450'; ctx.lineWidth = .7; for (let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse(11, -15 + i*.6, 4.6 - i*.4, 2.2, .7, 0, 7); ctx.stroke(); }
     ctx.fillStyle = '#9a9488'; ctx.save(); ctx.translate(-27, -10); ctx.rotate(-.35); ctx.fillRect(-.5, -7, 1, 7); ell(ctx, 0, -8, 1.3, 1.9, '#9a9488'); ctx.restore();
     ctx.restore(); BP.light(ctx, F, B, true); BP.band(ctx, B, -.6, 2.2); ctx.fillStyle = PR.lit(ctx, '#7a3c1c', '#2a1006', -12, 12); ctx.fill(); PR.path(ctx, [[-2.4, B.cb - .4], [2.4, B.cb - .4], [0, B.cb + 4.4]]); ctx.fillStyle = '#c29a7e'; ctx.fill(); PR.stroke(ctx, 'rgba(0,0,0,.55)', .5, () => { ctx.moveTo(-2.6, B.cb - .4); ctx.lineTo(0, B.cb + 4.6); ctx.lineTo(2.6, B.cb - .4); }); PR.soft(ctx, 1, B.cb + 1.6, 1.6, 1.4, '#2a120c', .35);
@@ -10533,6 +10533,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.102.1', ['In Kettle\'s portrait, the two sharpers on her strap no longer have little wicks. Moranth munitions have no fuse to light; they go off when the shell breaks.'], 'm'],
   ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],
   ['13.101.30', ['The flyovers now take their lettering from this site too, as the game does, instead of from Google. They look exactly as before.'], 'm'],
   ['13.101.29', ['The game\'s page downloads about 17% smaller. Nothing you see changes.'], 'm'],
