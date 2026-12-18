@@ -151,11 +151,13 @@ const NPCS = [
 ];
  
 const AREAS = {
-  pale:{id:'pale', title:'The Pale · north quarter', sub:'', hint:'Tap ground to move · tap a figure to talk · the tunnel mouth is top left', map:PALE, walk:'.,T:', triggers:{T:'mouth'},
+  pale:{id:'pale', title:'The Pale · north quarter', sub:'', hint:'Tap ground to move · tap a figure to talk · the tunnel mouth is top left', leadAnyway:true, map:PALE,
+
+ walk:'.,T:', triggers:{T:'mouth'},
     folk:[{x:3, y:7, kind:'b2soldier', name:'A regular with a shovel', line:'Captain says this is the last pit. Captain said that about the last pit.', wander:1},
         {x:12, y:2, kind:'sapper', name:'A sapper sorting stone', line:'Good dressed stone, this. Somebody will want it for a wall one day. Somebody always wants a wall.'}],
       npcs:NPCS, start:{x:5,y:8}, decor:'pale',
-    quest:()=>S.f.gotSatchel ? `Bring Varrow's satchel to Tattersail` : S.f.quest ? `Recover Varrow's satchel from the north tunnels` : ''},
+    quest:()=>S.f.gotSatchel ? `Bring Varrow's satchel to Tattersail` : S.f.quest ? `Varrow's satchel: the tunnel mouth by the north wall, top left` : ''},
 };
 const CHAPTERS = {};
 const ITEMS = {};
@@ -262,7 +264,9 @@ ${S.f.p_desertHalf ? `The two who backed away into the dark didn't run. They wen
     map:["##....##","##....##","........","##....##","##.#..##","##....##","........","##....##","##....##","##....##"],
     party:[[3,8],[4,8],[2,9],[5,9],[3,9],[4,9]],
     foes:[['shade',2,0],['shade',5,1],['shade',3,3]],
-    waves:[{round:2,foes:[['shade',0,6],['shade',7,6]],text:'The dark comes out of the side passages, low, on both flanks.'}],xp:50,after:'journal',
+
+
+    bbWaves:[{round:2,foes:[['shade',0,6],['shade',7,6]],text:'The dark comes out of the side passages, low, on both flanks.'}],xp:50,after:'journal',
     stage2:{title:'Collapsed junction',warrenText:'Kurald Galain seeps in · Meanas surges · Denul falters',warren:{meanas:1.5,denul:0.6},
       text:()=>`The last shade goes back into the dark it came out of, and the dark lets it. The lanterns have gone the colour of weak tea. Ahead, the sapper tunnel opens into the junction, and Varrow is three paces inside it, under his beam, with the strap still wrapped round his hand.
 

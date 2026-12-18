@@ -1,4 +1,4 @@
-const VERSION = '13.102.2';
+const VERSION = '13.103.0';
 
 
 
@@ -1210,11 +1210,13 @@ const NPCS = [
 ];
  
 const AREAS = {
-  pale:{id:'pale', title:'The Pale · north quarter', sub:'', hint:'Tap ground to move · tap a figure to talk · the tunnel mouth is top left', map:PALE, walk:'.,T:', triggers:{T:'mouth'},
+  pale:{id:'pale', title:'The Pale · north quarter', sub:'', hint:'Tap ground to move · tap a figure to talk · the tunnel mouth is top left', leadAnyway:true, map:PALE,
+
+ walk:'.,T:', triggers:{T:'mouth'},
     folk:[{x:3, y:7, kind:'b2soldier', name:'A regular with a shovel', line:'Captain says this is the last pit. Captain said that about the last pit.', wander:1},
         {x:12, y:2, kind:'sapper', name:'A sapper sorting stone', line:'Good dressed stone, this. Somebody will want it for a wall one day. Somebody always wants a wall.'}],
       npcs:NPCS, start:{x:5,y:8}, decor:'pale',
-    quest:()=>S.f.gotSatchel ? `Bring Varrow's satchel to Tattersail` : S.f.quest ? `Recover Varrow's satchel from the north tunnels` : ''},
+    quest:()=>S.f.gotSatchel ? `Bring Varrow's satchel to Tattersail` : S.f.quest ? `Varrow's satchel: the tunnel mouth by the north wall, top left` : ''},
 };
 const CHAPTERS = {};
 const ITEMS = {};
@@ -1321,7 +1323,9 @@ ${S.f.p_desertHalf ? `The two who backed away into the dark didn't run. They wen
     map:["##....##","##....##","........","##....##","##.#..##","##....##","........","##....##","##....##","##....##"],
     party:[[3,8],[4,8],[2,9],[5,9],[3,9],[4,9]],
     foes:[['shade',2,0],['shade',5,1],['shade',3,3]],
-    waves:[{round:2,foes:[['shade',0,6],['shade',7,6]],text:'The dark comes out of the side passages, low, on both flanks.'}],xp:50,after:'journal',
+
+
+    bbWaves:[{round:2,foes:[['shade',0,6],['shade',7,6]],text:'The dark comes out of the side passages, low, on both flanks.'}],xp:50,after:'journal',
     stage2:{title:'Collapsed junction',warrenText:'Kurald Galain seeps in · Meanas surges · Denul falters',warren:{meanas:1.5,denul:0.6},
       text:()=>`The last shade goes back into the dark it came out of, and the dark lets it. The lanterns have gone the colour of weak tea. Ahead, the sapper tunnel opens into the junction, and Varrow is three paces inside it, under his beam, with the strap still wrapped round his hand.
 
@@ -8175,7 +8179,7 @@ function updWays(){
   const sw = said.split(/[^a-z']+/).filter(x => x.length > 4 && !STOP.includes(x));
   const told = w => { let t = ''; try { const n = DLG[w.node](); t = ((n.sp || '') + ' ' + String(typeof n.txt === 'function' ? n.txt() : n.txt || '').slice(0, 240)).toLowerCase(); } catch(e) {} return sw.filter(x => t.includes(x)).length; };
  
-  const fresh = (a.npcs || []).some(n => (!n.show || n.show()) && n.fresh && n.fresh());
+  const fresh = !a.leadAnyway && (a.npcs || []).some(n => (!n.show || n.show()) && n.fresh && n.fresh());
   WAYS.forEach(w => { w.score = score(w) * 2 + told(w) * .5; }); WAYS.sort((p, q) => q.score - p.score); WAYS.forEach((w, i) => { w.lead = i === 0 && score(w) > 0 && !fresh; });
   if (!el) return;
   el.innerHTML = WAYS.length ? `<span class="wk">Ways on</span>${WAYS.map((w, i) => `<button class="btn mini way${w.lead ? ' lead' : ''}" data-way="${i}">${w.exit ? '\u279C' : '\u25C6'} ${esc(w.label)}</button>`).join('')}` : '';
@@ -8200,8 +8204,10 @@ function drawWays(ctx, T, t){
     w.tiles.forEach(q => { if (!onCam(q.x, q.y, 1)) return; ctx.fillStyle = `rgba(232,192,115,${.05 + p*.05})`; ctx.fillRect(q.x*T + 2, q.y*T + 2, T - 4, T - 4); });
     if (!onCam(w.at.x, w.at.y, 2)) return;
     glow(ctx, cx, cy, T*(w.lead ? 1.3 : .9), '#e8c073', (w.lead ? .2 : .12) + p*.1);
-    ctx.strokeStyle = `rgba(232,192,115,${.45 + p*.4})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(cx, cy, T*.36 + p*2, T*.15 + p*.8, 0, 0, 7); ctx.stroke();
-    const by = cy - T*.95 - p*2; ctx.fillStyle = '#e8c073'; ctx.beginPath(); ctx.moveTo(cx - T*.12, by); ctx.lineTo(cx + T*.12, by); ctx.lineTo(cx, by + T*.16); ctx.closePath(); ctx.fill();
+ 
+    const L = w.lead ? 1.5 : 1;
+    ctx.strokeStyle = `rgba(232,192,115,${Math.min(1, (.45 + p*.4) * (w.lead ? 1.25 : 1))})`; ctx.lineWidth = 1.6 * L; ctx.beginPath(); ctx.ellipse(cx, cy, (T*.36 + p*2) * (w.lead ? 1.15 : 1), (T*.15 + p*.8) * (w.lead ? 1.15 : 1), 0, 0, 7); ctx.stroke();
+    const by = cy - T*.95 - p*2 * L, m = T*.12 * L; ctx.fillStyle = '#e8c073'; ctx.beginPath(); ctx.moveTo(cx - m, by); ctx.lineTo(cx + m, by); ctx.lineTo(cx, by + T*.16 * L); ctx.closePath(); ctx.fill();
 
   });
 }
@@ -9533,7 +9539,7 @@ Object.assign(AB, {
 
 
 function battleDef(id, stage){
-  const d0 = BATTLES[id], tw = d0 && DIFF() !== DIFFS.story && BTUNE[id] && BTUNE[id].waves && stage !== 2 ? BTUNE[id].waves : null;
+  const d00 = BATTLES[id], d0 = d00 && d00.bbWaves && stage !== 2 && DIFF() === DIFFS.bridgeburner ? Object.assign({}, d00, {waves:[...(d00.waves || []), ...d00.bbWaves]}) : d00, tw = d0 && DIFF() !== DIFFS.story && BTUNE[id] && BTUNE[id].waves && stage !== 2 ? BTUNE[id].waves : null;
   const d = tw ? Object.assign({}, d0, {waves:[...(d0.waves || []), ...tw]}) : d0;
   if (!d || stage !== 2 || !d.stage2) return d;
   const s2 = d.stage2;
@@ -9762,7 +9768,7 @@ const SOLDIER_FIGHT = {
   b2_silver:{atk:1, hp:1.74, dmg:3},
   b2_runway:{atk:1, hp:1.68, dmg:3},
   b2_postern:{atk:1, hp:1.68, dmg:3},
-  stone:{hp:1.1},
+  stone:{hp:1}, 'stone:2':{hp:0.85, atk:-1},
   accounting:{hp:0.84, dmg:-1},
   barrow:{hp:1.3, dmg:1},
   outriders:{atk:1, hp:1.75, dmg:3},
@@ -10542,6 +10548,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.103.0', ['Book One\'s prologue: the fight in the drowned tunnel is shorter on Story and Soldier (no more shades out of the side passages), and the camp now names its way on: the tunnel mouth, by the north wall, with its ring drawn bolder. Bridgeburner keeps the fight as it was.']],
   ['13.102.2', ['The anonymous count of how far players get now includes the steps of Book One\'s prologue, to show where new players stop. It carries no name, no cookie and nothing from your save. Nothing you see changes.'], 'm'],
   ['13.102.1', ['In Kettle\'s portrait, the two sharpers on her strap no longer have little wicks. Moranth munitions have no fuse to light; they go off when the shell breaks.'], 'm'],
   ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],

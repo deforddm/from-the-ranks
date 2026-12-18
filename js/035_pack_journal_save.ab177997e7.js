@@ -199,6 +199,7 @@ function glossHTML(){
 
 
 const NOTES = [
+  ['13.103.0', ['Book One\'s prologue: the fight in the drowned tunnel is shorter on Story and Soldier (no more shades out of the side passages), and the camp now names its way on: the tunnel mouth, by the north wall, with its ring drawn bolder. Bridgeburner keeps the fight as it was.']],
   ['13.102.2', ['The anonymous count of how far players get now includes the steps of Book One\'s prologue, to show where new players stop. It carries no name, no cookie and nothing from your save. Nothing you see changes.'], 'm'],
   ['13.102.1', ['In Kettle\'s portrait, the two sharpers on her strap no longer have little wicks. Moranth munitions have no fuse to light; they go off when the shell breaks.'], 'm'],
   ['13.102.0', ['You can now report a bug or send feedback from inside the game: Settings, Bugs and feedback. It goes privately to the developer. Leave a name or email if you\'d like a reply, or leave it blank. If the game ever breaks, the panel that says so has a Report it button too.']],

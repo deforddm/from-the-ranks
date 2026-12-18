@@ -71,7 +71,7 @@ function updWays(){
   const sw = said.split(/[^a-z']+/).filter(x => x.length > 4 && !STOP.includes(x));
   const told = w => { let t = ''; try { const n = DLG[w.node](); t = ((n.sp || '') + ' ' + String(typeof n.txt === 'function' ? n.txt() : n.txt || '').slice(0, 240)).toLowerCase(); } catch(e) {} return sw.filter(x => t.includes(x)).length; };
   /* only a way the line names outright is lit, and only once nobody new is waiting to be talked to (they come first) */
-  const fresh = (a.npcs || []).some(n => (!n.show || n.show()) && n.fresh && n.fresh());
+  const fresh = !a.leadAnyway && (a.npcs || []).some(n => (!n.show || n.show()) && n.fresh && n.fresh());
   WAYS.forEach(w => { w.score = score(w) * 2 + told(w) * .5; }); WAYS.sort((p, q) => q.score - p.score); WAYS.forEach((w, i) => { w.lead = i === 0 && score(w) > 0 && !fresh; });
   if (!el) return;
   el.innerHTML = WAYS.length ? `<span class="wk">Ways on</span>${WAYS.map((w, i) => `<button class="btn mini way${w.lead ? ' lead' : ''}" data-way="${i}">${w.exit ? '➜' : '◆'} ${esc(w.label)}</button>`).join('')}` : '';
@@ -96,8 +96,10 @@ function drawWays(ctx, T, t){
     w.tiles.forEach(q => { if (!onCam(q.x, q.y, 1)) return; ctx.fillStyle = `rgba(232,192,115,${.05 + p*.05})`; ctx.fillRect(q.x*T + 2, q.y*T + 2, T - 4, T - 4); });
     if (!onCam(w.at.x, w.at.y, 2)) return;
     glow(ctx, cx, cy, T*(w.lead ? 1.3 : .9), '#e8c073', (w.lead ? .2 : .12) + p*.1);
-    ctx.strokeStyle = `rgba(232,192,115,${.45 + p*.4})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(cx, cy, T*.36 + p*2, T*.15 + p*.8, 0, 0, 7); ctx.stroke();
-    const by = cy - T*.95 - p*2; ctx.fillStyle = '#e8c073'; ctx.beginPath(); ctx.moveTo(cx - T*.12, by); ctx.lineTo(cx + T*.12, by); ctx.lineTo(cx, by + T*.16); ctx.closePath(); ctx.fill();
+    /* v13.103.0: the lit way (the one the quest line names) draws a little bolder, so a new player can find it on a phone (the Pale's tunnel mouth) */
+    const L = w.lead ? 1.5 : 1;
+    ctx.strokeStyle = `rgba(232,192,115,${Math.min(1, (.45 + p*.4) * (w.lead ? 1.25 : 1))})`; ctx.lineWidth = 1.6 * L; ctx.beginPath(); ctx.ellipse(cx, cy, (T*.36 + p*2) * (w.lead ? 1.15 : 1), (T*.15 + p*.8) * (w.lead ? 1.15 : 1), 0, 0, 7); ctx.stroke();
+    const by = cy - T*.95 - p*2 * L, m = T*.12 * L; ctx.fillStyle = '#e8c073'; ctx.beginPath(); ctx.moveTo(cx - m, by); ctx.lineTo(cx + m, by); ctx.lineTo(cx, by + T*.16 * L); ctx.closePath(); ctx.fill();
     // (v4.7.3: no floating name over the beacon; the Ways on buttons under the map carry the names)
   });
 }

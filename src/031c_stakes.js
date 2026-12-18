@@ -3,7 +3,7 @@
 /* ---- second areas: a fight with def.stage2 goes on into a second map after the first is cleared. Wounds, strain, spent
    munitions and once-a-fight abilities carry; a squadmate who went down is dragged up at a quarter of their health. ---- */
 function battleDef(id, stage){
-  const d0 = BATTLES[id], tw = d0 && DIFF() !== DIFFS.story && BTUNE[id] && BTUNE[id].waves && stage !== 2 ? BTUNE[id].waves : null;
+  const d00 = BATTLES[id], d0 = d00 && d00.bbWaves && stage !== 2 && DIFF() === DIFFS.bridgeburner ? Object.assign({}, d00, {waves:[...(d00.waves || []), ...d00.bbWaves]}) : d00, tw = d0 && DIFF() !== DIFFS.story && BTUNE[id] && BTUNE[id].waves && stage !== 2 ? BTUNE[id].waves : null;
   const d = tw ? Object.assign({}, d0, {waves:[...(d0.waves || []), ...tw]}) : d0; // the tuning table's extra waves (31c)
   if (!d || stage !== 2 || !d.stage2) return d;
   const s2 = d.stage2;
@@ -232,7 +232,7 @@ const SOLDIER_FIGHT = {
   b2_silver:{atk:1, hp:1.74, dmg:3}, // dg 85% won, 40% health lost
   b2_runway:{atk:1, hp:1.68, dmg:3}, // dg 100% won, 30% health lost
   b2_postern:{atk:1, hp:1.68, dmg:3}, // dg 90% won, 35% health lost
-  stone:{hp:1.1}, // gotm 95% won, 45% health lost
+  stone:{hp:1}, 'stone:2':{hp:0.85, atk:-1}, // v13.103.0, the first fight for most new players (David, Dec 18, 2026: "Both"); was {hp:1.1}, 95% won, 45% health lost
   accounting:{hp:0.84, dmg:-1}, // gotm 85% won, 55% health lost
   barrow:{hp:1.3, dmg:1}, // gotm 95% won, 32% health lost
   outriders:{atk:1, hp:1.75, dmg:3}, // gotm 85% won, 40% health lost
