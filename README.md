@@ -67,6 +67,7 @@ Chapters are content modules (`src/040_chapter1.js`, …) registered at boot; ea
 
 Newest first.
 
+- v13.103.1 — How often munitions are used is counted (`munStart`, `munThrown`, `munEnd`, 011b): once a fight attempt, `/munitions/<book>/used` or `none`, and `/munitions/<book>/<kind>` for each kind thrown; a skipped fight sends nothing. No What's new line (David: "I wouldn't bother doing a what's new for it"); `notes_test` now lets a patch nobody sees go without a note. `count_test`.
 - v13.103.0 — Book One's prologue, from the counter's first two days (of 21 who began the Stonebound fight, 12 finished, 2 lost; 24 reached the camp, 18 the tunnel). The Stonebound's round-2 flank shades on Bridgeburner only (`bbWaves`, 014; `battleDef`, 031c), and Soldier eased (`SOLDIER_FIGHT` stone {hp:1}, 'stone:2' {hp:0.85, atk:-1}): Soldier smart 95% to 100%, careless 80% to 95%, median rounds 13.5 to 9. The camp's quest line names the tunnel mouth by the north wall, and the Pale lights it before Garrow and the grey cloak (`leadAnyway`, 030); a lit way draws a little bolder everywhere. Notable note. David's word: "Both", Dec 18, 2026.
 - v13.102.2 — The prologue's steps are counted (`PROMARK`, 011b), to see where new players stop between a new game and Chapter One: nine steps and losing either fight; no cookie, no id, nothing from the save. `count_test`.
 - v13.102.1 — Kettle's portrait (019): the two sharpers on her strap lose their wicks; munitions have no fuse (David, Dec 16, 2026: "Yup yup"). Quick lane.

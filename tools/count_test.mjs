@@ -24,6 +24,15 @@ const pr = await page.evaluate(async () => { const wait = ms => new Promise(r =>
 ok(pr.one.map(x => x.split('|')[0].replace('/book/gotm/', '')).join() === 'p1-tattersail,p2-camp,p3-tunnel,p4-first-fight,p5-second-ground,p-lost-first-fight,p6-past-the-deserters,p7-stonebound,p-lost-stonebound,p8-journal,p9-back-to-her', 'the prologue counts its steps in order ' + pr.one.join('  '));
 ok(!pr.again && !pr.later && !pr.other, 'each step once for a sergeant, never after the prologue or in another book ' + JSON.stringify([pr.again, pr.later, pr.other]));
 ok(!pr.one.some(x => /Pro\b.*Pro\b|Sergeant/.test(x)), 'nothing from the save in them');
+/* v13.103.1: munitions, once a fight: used or none, each kind once; a second ground is the same fight; a skipped fight sends nothing */
+const mu = await page.evaluate(async () => { const got = []; const real = ftrCount; ftrCount = p => got.push(p);
+  setBook('gotm'); S = newState('Mun'); migrate(S); const keepB = B; B = null;
+  munStart(); munThrown('cusser'); munThrown('cusser'); munThrown('sharper'); munEnd();
+  munStart(); munEnd();
+  munStart(0); munThrown('smoker'); munStart(2); munEnd();
+  B = {skipped:true}; munStart(); munEnd(); B = keepB; munEnd();
+  ftrCount = real; return got; });
+ok(mu.join() === '/munitions/gotm/used,/munitions/gotm/cusser,/munitions/gotm/sharper,/munitions/gotm/none,/munitions/gotm/used,/munitions/gotm/smoker', 'munitions counted once a fight, with their kinds ' + mu.join(' '));
 /* v13.80.2: the About page counts too (a visit, Play now, Copy link), and the same rules hold there */
 const ap = await br.newPage(); const aerr = []; const ahits = [];
 ap.on('pageerror', e => aerr.push(e.message)); ap.on('request', q => { if (/goatcounter|cloudflareinsights|zgo\.at/.test(q.url())) ahits.push(q.url()); });

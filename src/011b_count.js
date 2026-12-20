@@ -47,4 +47,14 @@ const PROMARK = {'talk:intro_tat':'p1-tattersail', 'map:pale':'p2-camp', 'talk:a
 const proSeen = new Set();
 function proMark(k){ try { const p = PROMARK[k]; if (!p || !S || S.chapter || countBook() !== 'gotm') return; const id = S.sid + '|' + p; if (proSeen.has(id)) return; proSeen.add(id);
   ftrCount('/book/gotm/' + p, 'Book gotm, prologue: ' + p.replace(/^p\d?-/, '').replace(/-/g, ' '), true); } catch(e) {} }
+/* v13.103.1: how often munitions are used (David, Sat Dec 19, 2026, 5:31 PM PST: "Can we tell the percentage of people using munitions?";
+   his pick: once a fight, with the kinds). At the end of each fight attempt (a second ground is the same fight), one event,
+   /munitions/<book>/used or /munitions/<book>/none, and /munitions/<book>/<kind> once for each kind thrown in it. A skipped fight
+   (Story) sends nothing. The same rules as the rest: no cookie, no id, nothing from the save, off in tests and under ?nocount=1. */
+let munFight = null;
+function munStart(stage){ if (!stage || !munFight) munFight = {}; }
+function munThrown(k){ try { if (munFight) munFight[k] = 1; } catch(e) {} }
+function munEnd(){ try { const m = munFight; munFight = null; if (!m || (B && B.skipped)) return; const b = countBook(), ks = Object.keys(m);
+  ftrCount('/munitions/' + b + '/' + (ks.length ? 'used' : 'none'), 'Munitions, book ' + b + ': ' + (ks.length ? 'used in a fight' : 'none in a fight'), true);
+  ks.forEach(k => ftrCount('/munitions/' + b + '/' + k, 'Munitions, book ' + b + ': ' + k + ' thrown in a fight', true)); } catch(e) {} }
 const countBook = () => { try { return (S && S.book) || 'gotm'; } catch(e) { return 'gotm'; } };

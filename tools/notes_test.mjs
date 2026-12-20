@@ -9,7 +9,7 @@ const r = await page.evaluate(() => {
   const out = {};
   const minor = NOTES.filter(n => n[2] === 'm'), big = NOTES.filter(n => n[2] !== 'm');
   out.tags = NOTES.every(n => n.length === 2 || n[2] === 'm');
-  out.newestBig = NOTES[0][0] === VERSION; out.firstBig = big[0][0];
+  out.newestBig = vnum(NOTES[0][0]) <= vnum(VERSION) && NOTES[0][0].split('.').slice(0, 2).join() === VERSION.split('.').slice(0, 2).join(); out.firstBig = big[0][0]; // v13.103.1: a patch nobody sees has no note (David, Dec 19, 2026)
   out.order = NOTES.every((n, i) => !i || vnum(n[0]) < vnum(NOTES[i - 1][0])); out.oldest = NOTES[NOTES.length - 1][0]; // v13.101.28: 035d adds the earlier notes at the end
   // a returning player from 13.62.0: notable versions since then lead, three at most
   $('#modal').hidden = true; openNotes('13.62.0');
@@ -27,14 +27,14 @@ const r = await page.evaluate(() => {
   return out;
 });
 ok(r.tags, 'every note is two elements or tagged m');
-ok(r.newestBig, 'the newest note is this version');
+ok(r.newestBig, 'the newest note is this version, or this minor (a patch nobody sees has none)');
 ok(r.order, 'the notes run newest first, each version once (the earlier notes from 035d_notes_earlier.js after the newer ones)');
 ok(r.oldest === '3.7.2', `the oldest note is there (${r.oldest})`);
 ok(r.heads.length >= 1 && r.heads.length <= 3, `the box leads with 1 to 3 versions (${r.heads.join(', ')})`);
 ok(r.topBig, 'the lead versions are all notable');
 ok(/Plus \d+ more changes/.test(r.more), `minor changes counted: "${r.more}"`);
 ok(r.all, 'every note is in the box, led or under All changes');
-ok(r.tap.length === 1 && r.tap[0] === 'v' + r.firstBig && !r.tapMore, 'the version number opens the newest notable version alone');
+ok(r.tap.length === 1 && r.tap[0] === 'v' + r.firstBig && !r.tapMore, 'the version number opens the newest notable version alone ' + JSON.stringify([r.tap, r.firstBig, r.tapMore]));
 // maybeNotes: a player who last saw a version with only minor notes after it gets no box
 const quiet = await page.evaluate(() => {
   $('#modal').hidden = true;

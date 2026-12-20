@@ -106,7 +106,7 @@ function startBattle(id, opt={}){
   // the satchel as it was when the fight began: a fight resumed after a reload starts over with it, whatever was saved mid-fight
   if (S.scene === 'battle' && S.battle === id && S.binv) S.inv = Object.assign({}, S.binv); else S.binv = Object.assign({}, S.inv);
   S.scene = 'battle'; S.battle = id; S.bopt = opt; S.node = null; S.bg = 'tunnel'; if (def.mortal) S.f.lastFallen = []; save();
-  const snap = JSON.stringify(S); proMark('fight:' + id + (opt.stage ? '2' : '')); // v13.102.2 (011b)
+  const snap = JSON.stringify(S); proMark('fight:' + id + (opt.stage ? '2' : '')); munStart(opt.stage); // v13.102.2, v13.103.1 (011b)
   view = 'battle'; AUDIO.setScene(def.music || 'battle'); if (def.mortal && !opt.carry) AUDIO.play('mortal'); // the book's mortal fight opens on its own sting (series polish §4); not again on its second map
   B = {def, id, opt, snap, warren:def.warren || {meanas:1, denul:1}, units:[], order:[], idx:-1, round:0, fires:[], smoke:[], fx:[], parts:[], log:[], used:Object.assign({}, opt.used || {}), cur:null, moved:false, acted:false, mode:null, aim:null, busy:true, over:false, turn:0, anim:null};
   SQUAD().forEach((pid,i) => { const p = def.party[i] || def.party[def.party.length - 1]; const at = freeNear(p[0], p[1]) || {x:p[0], y:p[1]}; B.units.push(mkParty(pid, at.x, at.y)); });
@@ -208,6 +208,7 @@ function endBeat(won){
   B.banner = {txt:won ? (ob ? 'Held' : 'Victory') : 'The Fourth is down', col:won ? '#e8c073' : '#e0574a', t:performance.now()};
   B.mode = null; B.aim = null; B.reach = null; updBattleUI();
   if (won && B.def.stage2 && !B.def.isStage2) { B.banner.txt = 'The way on'; return later(stageBreak, pace(1100)); }
+  munEnd(); // v13.103.1 (011b)
   later(won ? win : lose, pace(won ? 1300 : 1500));
 }
 function win(){
@@ -567,7 +568,7 @@ async function forcedMove(t, to, how){
 }
 function useAb(k, x, y){
   const u = B.cur, a = AB[k];
-  if (a.item) { S.inv[a.item]--; tally('thrown_' + a.item); }
+  if (a.item) { S.inv[a.item]--; tally('thrown_' + a.item); munThrown(a.item); } // v13.103.1 (011b)
   if (a.boom || k === 'quickshot' || k === 'mark' || k === 'bash') u.fired = true;
   if (a.trick && a.free) u.freeTrick = B.turn;
   if (a.trick) { if (TRICKS[a.trick].use === 'chapter') spendTrick(a.trick); else { B.used[k] = 1; tally('tricksUsed'); } }

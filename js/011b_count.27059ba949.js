@@ -47,4 +47,14 @@ const PROMARK = {'talk:intro_tat':'p1-tattersail', 'map:pale':'p2-camp', 'talk:a
 const proSeen = new Set();
 function proMark(k){ try { const p = PROMARK[k]; if (!p || !S || S.chapter || countBook() !== 'gotm') return; const id = S.sid + '|' + p; if (proSeen.has(id)) return; proSeen.add(id);
   ftrCount('/book/gotm/' + p, 'Book gotm, prologue: ' + p.replace(/^p\d?-/, '').replace(/-/g, ' '), true); } catch(e) {} }
+
+
+
+
+let munFight = null;
+function munStart(stage){ if (!stage || !munFight) munFight = {}; }
+function munThrown(k){ try { if (munFight) munFight[k] = 1; } catch(e) {} }
+function munEnd(){ try { const m = munFight; munFight = null; if (!m || (B && B.skipped)) return; const b = countBook(), ks = Object.keys(m);
+  ftrCount('/munitions/' + b + '/' + (ks.length ? 'used' : 'none'), 'Munitions, book ' + b + ': ' + (ks.length ? 'used in a fight' : 'none in a fight'), true);
+  ks.forEach(k => ftrCount('/munitions/' + b + '/' + k, 'Munitions, book ' + b + ': ' + k + ' thrown in a fight', true)); } catch(e) {} }
 const countBook = () => { try { return (S && S.book) || 'gotm'; } catch(e) { return 'gotm'; } };
